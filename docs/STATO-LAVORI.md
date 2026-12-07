@@ -79,5 +79,5 @@ Annotate alla fine della revisione dei testi, da fare in un secondo momento:
 
 ## Campagna Ethical hacking (in corso)
 
-Piano, storia, capitoli e fasi in `docs/CAMPAGNA-EH.md`. Fase 1 (struttura a due campagne e capitolo H0) fatta nella 1.35.0. **Prossimo passo: fase 2, capitoli H1-H4**, con le basi superabili con una verifica da chi le ha già fatte nella cyber security.
+Piano, storia, capitoli e fasi in `docs/CAMPAGNA-EH.md`. Fase 1 (struttura a due campagne e capitolo H0) fatta nella 1.35.0. Fase 2 (H1-H4, basi superabili, direzione anti-corporazioni) fatta nella 1.36.0. **Prossimo passo: fase 3, capitoli H5-H8** (prove che reggono, fonti aperte, smontare i prodotti, web injection), con i primi laboratori e le simulazioni della campagna EH.
 

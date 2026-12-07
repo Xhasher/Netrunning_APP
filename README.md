@@ -4,9 +4,9 @@ Un gioco per Android che insegna **ethical hacking, penetration testing e cyber 
 
 Si gioca in un **terminale Linux simulato**: comandi, file, rete e bersagli sono tutti finti, quindi si può sperimentare senza rischi e senza connessione.
 
-## Contenuti (v1.35)
+## Contenuti (v1.36)
 
-Due percorsi, da scegliere all'inizio e da cambiare quando vuoi: **Cyber security** (la tabella qui sotto) ed **Ethical hacking** (in costruzione: capitolo H0 disponibile, piano completo in `docs/CAMPAGNA-EH.md`).
+Due percorsi, da scegliere all'inizio e da cambiare quando vuoi: **Cyber security** (la tabella qui sotto) ed **Ethical hacking** (in costruzione: capitoli H0-H4 disponibili, piano completo in `docs/CAMPAGNA-EH.md`).
 
 | Capitolo | Missioni | Argomenti |
 |---|---|---|

@@ -41,10 +41,10 @@ Arco della campagna:
 | Codice | Titolo | Contenuti |
 |---|---|---|
 | H0 | La Lanterna | ✅ chi è un hacker etico, il manifesto, le strade che reggono, la prima corsa |
-| H1 | Il terminale di chi indaga | Linux per cercare ciò che è nascosto: file, ricerca, permessi |
-| H2 | Bussare alle porte | reti, porte, servizi, nmap sul portale MedNet di laboratorio |
-| H3 | Il web dall'altra parte | HTTP, curl, header, cookie e sessioni, l'idea del proxy |
-| H4 | Attrezzi propri | bash e Python per automatizzare |
+| H1 | Il terminale di chi indaga | ✅ Linux per cercare ciò che è nascosto: file, ricerca, permessi |
+| H2 | Bussare alle porte | ✅ reti, porte, servizi, nmap sul portale MedNet di laboratorio |
+| H3 | Il web dall'altra parte | ✅ HTTP, curl, header, cookie e sessioni, l'idea del proxy |
+| H4 | Attrezzi propri | ✅ bash e Python per automatizzare |
 | H5 | Prove che reggono | metodo, appunti, impronte, catena di custodia, report pubblicabile |
 | H6 | Fonti aperte | OSINT d'inchiesta: registri, società di comodo, sottodomini, metadati |
 | H7 | Smontare i loro prodotti | ricerca sui dispositivi comprati: firmware, stringhe, servizi nascosti |
@@ -83,7 +83,7 @@ Ogni tecnica offensiva è accompagnata dalla sua difesa. Niente strumenti o codi
 
 1. **Struttura** ✅ (1.35.0): due campagne, scelta all'inizio, cambio di percorso, mappa, sblocchi, prossima missione, verifica di capitolo, sfide finali e schede dei comandi per campagna; capitolo H0, riscritto nella 1.36.0 secondo la direzione concordata.
    - Da fare più avanti: esame finale separato per campagna (oggi pesca da entrambe).
-2. Capitoli H1-H4, con le basi superabili con una verifica.
+2. Capitoli H1-H4, con le basi superabili con una verifica ✅ (1.36.0).
 3. Capitoli H5-H8, primi laboratori e simulazioni EH.
 4. Capitoli H9-H12.
 5. Capitoli H13-H15.

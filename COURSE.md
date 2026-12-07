@@ -319,3 +319,13 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
   - H0.4 la prima corsa di Juno (pwd, cd, una flag nascosta tra le cartelle) e l'arrivo di Ghiaccio Nero.
 - I capitoli H1-H18 della campagna sono già nella mappa come "in arrivo", con i loro argomenti. Nuovi personaggi: Vex, Juno, l'avvocata Sato.
 
+## Aggiunto nella 1.36 (campagna Ethical hacking, fase 2)
+
+- **La direzione della campagna**, concordata con l'autore: la Lanterna lavora per le persone, mai per le corporazioni, contro chi abusa del potere (MedNet, la banda di Ghiaccio Nero e chi la copre). Combatte con metodi che reggono in tribunale e davanti all'opinione pubblica, come Citizen Lab e Bellingcat: fonti aperte, ricerca sui propri dispositivi, analisi di ciò che le vittime affidano, divulgazione come arma. Capitolo H0 riscritto di conseguenza (storia di Vex, manifesto, le strade che reggono, Pegasus, la clinica colpita attraverso il portale MedNet). Piano dei capitoli aggiornato (`docs/CAMPAGNA-EH.md`).
+- **Basi superabili**: chi ha completato i capitoli corrispondenti della cyber security (01 e 03, 02, 07, 05 e PY) può superare H1, H2, H3 e H4 passando la verifica di capitolo; le missioni restano giocabili per la storia.
+- **H1 · Il terminale di chi indaga** (5 missioni): la copia del server della clinica, affidata con consenso. Percorsi, ls -l, man, /etc/passwd e cut, un secondo account con UID 0 installato da MedNet, permessi e una configurazione leggibile da tutti con la password di supporto uguale per tutte le installazioni, find, grep, pipe, sort e uniq, la timeline dell'attacco, processi, il quaderno d'indagine (mkdir, echo, >, >>, cp, history).
+- **H2 · Bussare alle porte** (5 missioni): il portale MedNet comprato per il laboratorio. ip a, DNS, ping e il silenzio, il perimetro anche in casa propria (e la tentazione di scansionare il server di MedNet), CIDR, nmap -sn, porte e servizi, nmap -sV, i banner con nc (nuovo nel deck) e curl -I, il manuale pubblico che contiene la password, il rapporto di laboratorio, ss -tlnp.
+- **H3 · Il web dall'altra parte** (4 missioni): URL, HTTP, codici di stato, commenti HTML, robots.txt, una cartella di esportazione pubblica di default, cookie e sessioni (flag Secure, HttpOnly, SameSite), sessioni prevedibili, il proxy d'intercettazione (Burp, ZAP), il campo nascosto del prezzo, l'IDOR come prossimo bersaglio.
+- **H4 · Attrezzi propri** (5 missioni): variabili, $(...), cicli, il primo script con argomenti, if e &&, Python con Counter, e lo script che la Lanterna regala alle cliniche per controllare il **proprio** portale.
+- Nel deck: `nc HOST PORTA` legge il banner di un servizio. I file della campagna EH non interferiscono con gli esercizi della cyber security.
+
