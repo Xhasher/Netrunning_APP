@@ -73,7 +73,7 @@ const WELL_KNOWN: Record<number, string> = {
   8080: 'http-proxy',
 };
 
-const NMAP_HEADER = 'Starting Nmap 7.95 ( https://nmap.org ) at 2077-11-11 21:04 CET';
+const NMAP_HEADER = 'Starting Nmap 7.95 ( https://nmap.org ) at 2045-11-11 21:04 CET';
 
 /** Comandi veri che qui non ci sono: meglio dirlo che proporre un nome simile a caso. */
 const REAL_BUT_ABSENT: Record<string, string> = {
@@ -1800,7 +1800,7 @@ export const COMMANDS: Record<string, Command> = {
   },
 
   date(c) {
-    c.out('Thu Nov 12 21:04:00 CET 2077');
+    c.out('Sun Nov 12 21:04:00 CET 2045');
     return 0;
   },
 
@@ -1859,7 +1859,7 @@ export const COMMANDS: Record<string, Command> = {
     c.emit({ type: 'http', host, path, status: page ? 200 : 404, head: flags.has('I') });
     if (flags.has('I') || flags.has('i')) {
       c.out(`HTTP/1.1 ${status}`, page ? 'ok' : 'err');
-      c.out('Date: Thu, 12 Nov 2077 21:04:00 GMT');
+      c.out('Date: Thu, 12 Nov 2045 21:04:00 GMT');
       for (const hdr of site.headers) c.out(hdr);
       c.out(`Content-Type: ${page?.type ?? 'text/html'}; charset=UTF-8`);
       if (flags.has('I')) return 0;

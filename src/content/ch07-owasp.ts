@@ -326,7 +326,7 @@ export const PHISHING_MISSION: Mission = {
     {
       kind: 'lesson',
       title: 'Il pulsante "Segnala"',
-      body: `@nyx: Turno al SOC di Arasaka Logistics. Una dipendente dell'amministrazione ha premuto "Segnala phishing" su un'email. È il pane quotidiano di un analista di primo livello: decine al giorno. Devi dire se è vera o falsa, e se è falsa capire **quanto è grave** e **chi altro l'ha ricevuta**.
+      body: `@nyx: Turno al SOC di Militech Logistica. Una dipendente dell'amministrazione ha premuto "Segnala phishing" su un'email. È il pane quotidiano di un analista di primo livello: decine al giorno. Devi dire se è vera o falsa, e se è falsa capire **quanto è grave** e **chi altro l'ha ricevuta**.
 
 La segnalazione è in \`posta/segnalazione.txt\`, l'email originale (con tutte le intestazioni) in \`posta/fattura.eml\`.
 
@@ -400,7 +400,7 @@ Qual è il risultato di **SPF**? Invialo con \`flag\`.`,
       objective: 'Qual è il risultato di SPF?',
       hints: ['Cerca spf= nella riga.', 'flag fail'],
       answer: ['fail', 'spf=fail'],
-      success: `**SPF fail**: \`arasaka.nc\` non autorizza quell'IP a spedire a suo nome. In più DKIM è \`none\` (nessuna firma) e DMARC è \`fail\`. Il From **mente**: l'email non viene da Arasaka.
+      success: `**SPF fail**: \`militech.nc\` non autorizza quell'IP a spedire a suo nome. In più DKIM è \`none\` (nessuna firma) e DMARC è \`fail\`. Il From **mente**: l'email non viene da Militech.
 
 Perché allora è arrivata in casella? Perché il dominio ha una politica DMARC \`p=none\` ("solo osservare"). Con \`p=quarantine\` o \`p=reject\` sarebbe finita in quarantena o rifiutata. È una raccomandazione da girare a chi gestisce la posta.`,
     },
@@ -439,7 +439,7 @@ Qual è il **dominio** vero a cui porta? Invialo con \`flag\`.`,
       objective: 'Qual è il dominio vero del link?',
       hints: ['Leggi l\'indirizzo da destra verso sinistra, fino al primo /.', 'flag pagamenti-sicuri.nc'],
       answer: ['pagamenti-sicuri.nc'],
-      success: `**pagamenti-sicuri.nc**: "arasaka.nc" all'inizio è solo un sottodominio messo lì per ingannare. È una pagina che imita il login aziendale per raccogliere password (*credential harvesting*). Terzo IOC.`,
+      success: `**pagamenti-sicuri.nc**: "militech.nc" all'inizio è solo un sottodominio messo lì per ingannare. È una pagina che imita il login aziendale per raccogliere password (*credential harvesting*). Terzo IOC.`,
     },
     {
       kind: 'task',
@@ -486,10 +486,10 @@ Quale utente ha visitato la pagina e ci ha anche **inviato dati** (una richiesta
     {
       kind: 'quiz',
       title: 'Verifica',
-      question: 'Un\'email ha SPF, DKIM e DMARC tutti "pass", per il dominio `arasaka-fatture.nc`. Cosa puoi concludere?',
+      question: 'Un\'email ha SPF, DKIM e DMARC tutti "pass", per il dominio `militech-fatture.nc`. Cosa puoi concludere?',
       options: [
-        'Che è un\'email legittima di Arasaka',
-        'Solo che è stata davvero spedita da arasaka-fatture.nc: resta da capire chi possiede quel dominio',
+        'Che è un\'email legittima di Militech',
+        'Solo che è stata davvero spedita da militech-fatture.nc: resta da capire chi possiede quel dominio',
         'Che è sicuramente phishing',
         'Niente: SPF e DKIM non servono a nulla',
       ],

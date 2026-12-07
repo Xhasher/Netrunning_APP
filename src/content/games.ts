@@ -99,7 +99,7 @@ Per ogni messaggio decidi se è **phishing** o **legittimo**. Guarda sempre:
       why: { question: 'Cosa succede se inserisci la password su quella pagina?', options: ['Finisce all\'attaccante, che può entrare nella tua posta vera', 'Niente: la pagina non funziona', 'La password viene cambiata da Microsoft', 'Ricevi i 3 messaggi bloccati'], correct: 0 },
     },
     {
-      meta: [['Da', 'Amministrazione <amministrazione@cliente-fornitore.it>'], ['Oggetto', 'R: fattura 2077/118 - NUOVO IBAN']],
+      meta: [['Da', 'Amministrazione <amministrazione@cliente-fornitore.it>'], ['Oggetto', 'R: fattura 2045/118 - NUOVO IBAN']],
       title: 'Email',
       body: 'Buongiorno, vi comunichiamo che da questo mese il nostro IBAN è cambiato. Vi preghiamo di effettuare il pagamento della fattura allegata sul nuovo conto. Grazie.',
       answer: 0,
@@ -232,7 +232,7 @@ Per ogni allarme scegli **Falso allarme** o **Escalation**. Considera il contest
     {
       meta: [['Regola', 'Molte richieste 404'], ['Sorgente', 'Googlebot (66.249.x.x) → radio.lan'], ['Ora', '06:00']],
       title: 'Allarme',
-      body: '30 pagine non trovate, tutte vecchi indirizzi del sito precedente (/archivio-2075/...). User-Agent Googlebot, IP verificato di Google.',
+      body: '30 pagine non trovate, tutte vecchi indirizzi del sito precedente (/archivio-2043/...). User-Agent Googlebot, IP verificato di Google.',
       answer: 0,
       explain: `**Falso allarme.** È il motore di ricerca che ricontrolla vecchie pagine ancora nel suo indice. Nessun percorso "da attaccante" (/admin, /.env...), IP verificato. Si risolve con dei redirect, non con un incidente.`,
       after: 'ch07-m3',
@@ -292,7 +292,7 @@ const BRANDS: [string, string][] = [
   ['Corriere Sprint', 'corrieresprint.nc'],
   ['NetFlux', 'netflux.nc'],
   ['Comune di Night City', 'comune.nightcity.nc'],
-  ['Arasaka Pay', 'arasakapay.nc'],
+  ['Petrochem Energia', 'petrochem.nc'],
 ];
 
 function fakeDomain(r: R, real: string): string {

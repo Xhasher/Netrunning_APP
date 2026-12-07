@@ -160,7 +160,7 @@ Il programma previsto in questo documento è completo. Prossimi passi possibili:
 
 ## Aggiunto nella 1.19 (riscrittura per principianti, capitoli F, 02, 03, 04, AM e 05)
 
-- **Capitolo F riscritto** con una trama: il giorno dopo la notte del capitolo 01, alla scrivania di Rook nel retro di Lo Scantinato. Ogni missione è un'ora della giornata con un cliente diverso (la clinica, l'emporio Tanaka, Neon Ottica, lo studio dentistico Kabuki, il contratto della sera); alla fine Rook ti manda da Mama Reyes, il capitolo 02.
+- **Capitolo F riscritto** con una trama: il giorno dopo la notte del capitolo 01, alla scrivania di Rook nel retro di Lo Scantinato. Ogni missione è un'ora della giornata con un cliente diverso (la clinica, l'emporio Tanaka, Neon Ottica, lo studio dentistico di Little Europe, il contratto della sera); alla fine Rook ti manda da Mama Reyes, il capitolo 02.
 - Si comincia dal terminale: prima si leggono le segnalazioni dei clienti con `cat`, poi arriva la teoria della triade CIA.
 - Ogni termine spiegato dove compare (ransomware, cifrare, backup, BEC, IBAN, log, MFA, NIST, impronta della password, indirizzo IP); liste lunghe divise in lezioni più brevi, con esempi concreti.
 - Nuove lezioni: "Cosa si fa con un rischio", "Non tutti i secondi fattori sono uguali", "Altri attacchi da riconoscere" (brute force, password spraying, credential stuffing, DoS, man in the middle, supply chain).
@@ -271,9 +271,9 @@ Il programma previsto in questo documento è completo. Prossimi passi possibili:
 
 ## Aggiunto nella 1.32 (capitoli 08 → 13 rivisti)
 
-- **Trama fino alla fine**: Mama e Judy fanno girare il nome, e Arasaka Logistics offre un mese di prova al SOC (08); il turno intero da L1 (SO); Luca deve separare la rete del bar (09); il titolare di Neon Ottica arriva tramite Mama (10); Rook fa riordinare i punti deboli visti nei casi (11); il primo pentest in solitaria per Kang Tao (PT); Arasaka richiama per i PC degli uffici (12); Neon Ottica torna con il gestionale sul cloud e Luca vuole un laboratorio a casa (13).
+- **Trama fino alla fine**: Mama e Judy fanno girare il nome, e Militech Logistica offre un mese di prova al SOC (08); il turno intero da L1 (SO); Luca deve separare la rete del bar (09); il titolare di Neon Ottica arriva tramite Mama (10); Rook fa riordinare i punti deboli visti nei casi (11); il primo pentest in solitaria per Okada (PT); Militech richiama per i PC degli uffici (12); Neon Ottica torna con il gestionale sul cloud e Luca vuole un laboratorio a casa (13).
 - **Nuovi esercizi** dove mancavano: le fasi della Kill Chain sul caso della clinica (8.2, `siem/catena.txt`); la bozza della rete del bar, con la cassa nel segmento sbagliato (9.2, `rete/piano-bar.txt`); dare un nome agli errori dopo l'ingresso, tra cui una regola sudo troppo larga (11.1, `audit/dopo-ingresso.txt`); il piano del laboratorio di Luca, con la macchina vulnerabile in bridge (13.3, `carriera/laboratorio.txt`).
-- Linguaggio neutro: tolti "ragazzo" (PT), "Benvenuto nel turno" (SO), "Benvenuto nel giro" e "quando ti senti pronto" (13). Il phishing di PC-AMM-07 ora rimanda correttamente al turno al SOC di Arasaka.
+- Linguaggio neutro: tolti "ragazzo" (PT), "Benvenuto nel turno" (SO), "Benvenuto nel giro" e "quando ti senti pronto" (13). Il phishing di PC-AMM-07 ora rimanda correttamente al turno al SOC di Militech.
 
 ## Corretto nella 1.32.1 (prove di gioco)
 
@@ -346,3 +346,11 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
 - **Crediti e negozio**: i crediti degli incarichi si spendono in tre reparti. *Aspetto*: temi del terminale (fosfori verdi, ambra, ghiaccio, notte viola), stili del prompt (minimale, con l'orario, su due righe), colore del cursore, colori dell'interfaccia, titoli sotto il nome. *Postazione*: attrezzatura vera, ognuna con "perché esiste davvero": tastiera da programmatore (seconda fila di tasti rapidi), .bashrc da professionista (alias ll, la, l), agenda di studio (un incarico al giorno in più), rubrica di contatti (un cambio in più), chiave FIDO2, password manager, disco di backup cifrato, Raspberry Pi da laboratorio, copri-webcam, abbonamento VPN (con il chiarimento che non rende anonimi). *Consumabili*: giorno di riposo, che salva la serie di Memoria se salti un giorno. Niente si compra in XP o risposte.
 - Il prompt ora mostra `#` quando l'utente è root, come spiegano le lezioni.
 - Salvataggio su più dispositivi: incarichi riscossi e acquisti sono registri che si uniscono, quindi i crediti non si perdono né si raddoppiano.
+
+## Rivisto nella 1.38 (Night City 2045, revisione generale)
+
+- **Ambientazione allineata a Night City nel 2045**, gli anni del "Tempo del Rosso": tutte le date, i log, i certificati, le build e i nomi di file sono stati riportati al 2045 (con i giorni della settimana ricalcolati). Le corporazioni nominate sono quelle presenti in città in quegli anni: **Arasaka** è fuori da Night City dopo la Guerra del 2023 (compare solo come ricordo nel passato di Vex), al suo posto ci sono **Militech** (logistica, SOC), **Petrochem** (le bollette di phishing), **Continental Spedizioni** e la fittizia **Okada Logistica**. Il denaro è in **eurobuck** (eb). I quartieri citati sono quelli dell'epoca: **Little Europe** e **Old Japantown**.
+- **DataKrash**: la lezione su Internet e il glossario spiegano perché nel 2045 la Rete pubblica è frammentata in reti locali e cittadine, e perché in gioco si studiano comunque le tecnologie reali (TCP/IP, DNS, HTTP).
+- Nessun personaggio del canone: tutti i personaggi restano originali; dall'ambientazione si prendono solo luoghi, epoca e corporazioni.
+- **Esami per campagna**: l'esame parziale e il finale pescano solo dai capitoli della campagna in corso (Cybersecurity oppure Ethical hacking), con conteggio missioni e storico dei risultati separati. La prova pratica si sblocca con la prima missione che ha sfide generate.
+- **Ripetizioni rimosse**: le domande quasi identiche tra capitoli diversi (percorso assoluto, directory listing, shebang, `with open`, `Counter`) sono state riscritte su aspetti diversi dell'argomento; un controllo automatico non trova più doppioni nella banca degli esami.

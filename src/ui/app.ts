@@ -447,7 +447,7 @@ export class App {
         if (d.deleted?.length) this.shell.localFs.removePaths(d.deleted);
       }
       this.term = new TerminalView(this.shell, (ev) => this.onShellEvents(ev));
-      this.term.system('NightOS 2077 · deck di addestramento', 'banner');
+      this.term.system('NightOS 2045 · deck di addestramento', 'banner');
       this.term.system('Tutto ciò che accade qui è simulato. Scrivi "help" per i comandi.', 'info');
     }
     return this.shell;

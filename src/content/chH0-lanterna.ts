@@ -48,7 +48,7 @@ export function addLanternaFiles(sh: Shell): void {
     '',
     'B. "Sono il responsabile IT della Biblioteca Civica di Watson. In allegato la lettera firmata dalla direttrice, il perimetro (il sito catalogo.biblio.nc e la sua area utenti), le date e il mio numero per le emergenze."',
     '',
-    'C. "Siamo Arasaka. Vi paghiamo il triplo della vostra tariffa per un anno di test sui nostri server. Contratto in allegato, tutto regolare."',
+    'C. "Siamo Militech. Vi paghiamo il triplo della vostra tariffa per un anno di test sui nostri server. Contratto in allegato, tutto regolare."',
     '',
     'D. "Ghiaccio Nero paga bene chi gli trova porte aperte negli ospedali. Interessati? Nessuna domanda."',
   ]);
@@ -243,7 +243,7 @@ Si parla anche di **cappelli**, come nei vecchi film western:
 - **black hat** (nero): criminale
 - **grey hat** (grigio): entra senza permesso ma "a fin di bene"
 
-@vex: Io un tempo ero grigia. Avevo scoperto che l'università truccava le borse di studio a favore dei figli dei dirigenti di Arasaka. Sono entrata di notte nei loro server per prendere le prove, e le ho mandate ai giornali. Sai com'è finita? Le prove non valevano niente in tribunale, perché rubate. I dirigenti sono stati assolti. Io sono stata denunciata, e la notizia è diventata "hacker attacca l'università", non "l'università ruba ai poveri".
+@vex: Io un tempo ero grigia. Era prima della guerra, quando Arasaka aveva ancora la sua torre in centro: avevo scoperto che l'università truccava le borse di studio a favore dei figli dei suoi dirigenti. Sono entrata di notte nei loro server per prendere le prove, e le ho mandate ai giornali. Sai com'è finita? Le prove non valevano niente in tribunale, perché rubate. I dirigenti sono stati assolti. Io sono stata denunciata, e la notizia è diventata "hacker attacca l'università", non "l'università ruba ai poveri".
 
 @vex: Avevo ragione sul torto, e ho perso lo stesso. Ho regalato la vittoria a loro. Da allora la Lanterna combatte con prove che **reggono**: chi abusa del potere ha avvocati, giornali e polizia dalla sua parte, e aspetta solo un nostro passo falso.`,
         },
@@ -384,7 +384,7 @@ Invia la lettera con \`flag\`.`,
 
 Le altre:
 - **A**: entrare nel profilo di un'altra persona è un reato e una forma di controllo. Si rifiuta, sempre
-- **C**: è tutto legale e pagato benissimo. Ma è Arasaka: la regola 1 del manifesto dice **mai per le corporazioni**. Vex risponde con una riga: "No, grazie". Juno la incornicia
+- **C**: è tutto legale e pagato benissimo. Ma è Militech: la regola 1 del manifesto dice **mai per le corporazioni**. Vex risponde con una riga: "No, grazie". Juno la incornicia
 - **D**: è Ghiaccio Nero. Si rifiuta, si conserva il messaggio, e Sato valuta se segnalarlo alla Polizia Postale`,
         },
         {
@@ -509,7 +509,7 @@ Torna a casa con \`cd\`: la prossima missione parte da lì.`,
         {
           kind: 'lesson',
           title: 'Ghiaccio Nero',
-          body: `Quella notte, sugli schermi della Lanterna, scorre una notizia: *"Clinica di Kabuki bloccata da un ransomware. Rubati i dati di 4000 pazienti."*
+          body: `Quella notte, sugli schermi della Lanterna, scorre una notizia: *"Clinica di Little Europe bloccata da un ransomware. Rubati i dati di 4000 pazienti."*
 
 Un **ransomware** è un programma malevolo che rende i file illeggibili e chiede un riscatto per restituirli.
 

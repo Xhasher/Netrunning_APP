@@ -361,7 +361,7 @@ const CMDLETS: Record<string, Cmdlet> = {
             obj(
               {
                 Mode: isDir ? 'd----' : hidden(name) ? '-a-h-' : '-a---',
-                LastWriteTime: '13/11/2077 09:01',
+                LastWriteTime: '13/11/2045 09:01',
                 Length: isDir ? null : c.sh.fs.size(n),
                 Name: name,
                 FullName: psPath(c.sh, full),
@@ -373,7 +373,7 @@ const CMDLETS: Record<string, Cmdlet> = {
         if (isDir && a.switches.has('recurse') && !n.locked) walk(n, full);
       }
     };
-    if (node.type === 'file') out.push(obj({ Mode: '-a---', LastWriteTime: '13/11/2077 09:01', Length: c.sh.fs.size(node), Name: abs.split('/').pop()!, FullName: psPath(c.sh, abs), Directory: psPath(c.sh, abs.replace(/\/[^/]*$/, '') || '/') }, ['Mode', 'LastWriteTime', 'Length', 'Name']));
+    if (node.type === 'file') out.push(obj({ Mode: '-a---', LastWriteTime: '13/11/2045 09:01', Length: c.sh.fs.size(node), Name: abs.split('/').pop()!, FullName: psPath(c.sh, abs), Directory: psPath(c.sh, abs.replace(/\/[^/]*$/, '') || '/') }, ['Mode', 'LastWriteTime', 'Length', 'Name']));
     else if (node.locked) throw new PsError(`Get-ChildItem: Access to the path '${psPath(c.sh, abs)}' is denied.`);
     else walk(node, abs);
     return out;

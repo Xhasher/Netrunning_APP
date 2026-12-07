@@ -1,7 +1,8 @@
 // Esami simulati: elenco, esame teorico a tempo, risultati.
 
 import { track } from '../game/contracts';
-import { allMissions } from '../content';
+import { CAMPAIGNS, missionsOf } from '../content';
+import { GENERATORS } from '../content/drills';
 import { today } from '../game/cards';
 import { EXAMS, buildExam, chapterName, examPool, grade, type ExamKind, type ExamRecord } from '../game/exam';
 import type { SaveData } from '../game/state';
@@ -29,7 +30,8 @@ export function recordExam(save: SaveData, r: ExamRecord): void {
 }
 
 function historyHtml(save: SaveData, kind: ExamKind): string {
-  const list = save.exams.filter((e) => e.kind === kind);
+  const camp = save.campaign ?? 'cyber';
+  const list = save.exams.filter((e) => e.kind === kind && (kind === 'pratico' || (e.campaign ?? 'cyber') === camp));
   if (!list.length) return '<span class="ex-none">mai tentato</span>';
   const best = Math.max(...list.map((e) => e.pct));
   const last = list.slice(-5);
@@ -38,10 +40,13 @@ function historyHtml(save: SaveData, kind: ExamKind): string {
 
 export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
   const { save } = host;
-  const done = save.completed.length;
-  const total = allMissions().length;
-  const pool = examPool(save.completed, save.known, true).length;
-  const finals = save.exams.filter((e) => e.kind === 'finale').slice(-3);
+  const camp = save.campaign ?? 'cyber';
+  const mine = missionsOf(camp).map((m) => m.id);
+  const done = mine.filter((id) => save.completed.includes(id)).length;
+  const total = mine.length;
+  const pool = examPool(save.completed, save.known, true, camp).length;
+  const finals = save.exams.filter((e) => e.kind === 'finale' && (e.campaign ?? 'cyber') === camp).slice(-3);
+  const practical = Object.keys(GENERATORS).some((ch) => save.completed.some((m) => m.startsWith(`${ch}-`)));
   const ready = finals.length === 3 && finals.every((e) => e.passed);
   const card = (k: ExamKind, enabled: boolean, note: string) => {
     const e = EXAMS[k];
@@ -58,8 +63,8 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
     ${ready ? '<div class="success exam-ready"><p><strong>Hai superato gli ultimi tre esami finali.</strong> Le basi teoriche per un colloquio da junior ci sono: è il momento di allenarti su laboratori veri e di preparare una certificazione d\'ingresso (sezione Carriera).</p></div>' : ''}
     <div class="oplist">
       ${card('parziale', pool >= 20, pool >= 20 ? '' : 'Completa qualche missione in più per sbloccarlo.')}
-      ${card('pratico', save.completed.some((m) => m.startsWith('ch01')), '')}
-      ${card('finale', true, done < total ? `Hai completato ${done} missioni su ${total}: ci saranno argomenti che non hai ancora studiato.` : '')}
+      ${card('pratico', practical, practical ? '' : 'Si sblocca con la prima missione di Cybersecurity: usa le sfide generate dei capitoli.')}
+      ${card('finale', true, done < total ? `Campagna ${CAMPAIGNS[camp].name}: hai completato ${done} missioni su ${total}, ci saranno argomenti che non hai ancora studiato.` : '')}
     </div>
     <details class="mem-how">
       <summary>Come funzionano</summary>
@@ -80,7 +85,7 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
 function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind): void {
   const { save } = host;
   const spec = EXAMS[kind];
-  const qs = buildExam(examPool(save.completed, save.known, kind === 'parziale'), spec.count);
+  const qs = buildExam(examPool(save.completed, save.known, kind === 'parziale', save.campaign ?? 'cyber'), spec.count);
   const answers: (number | null)[] = qs.map(() => null);
   const flagged = new Set<number>();
   let cur = 0;
@@ -130,7 +135,7 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind): void {
     window.clearInterval(timer);
     const r = grade(qs, answers, spec.pass);
     const secs = Math.min(spec.minutes * 60, Math.round((Date.now() - started) / 1000));
-    recordExam(save, { kind, day: today(), score: r.score, total: r.total, pct: r.pct, passed: r.passed, secs });
+    recordExam(save, { kind, campaign: save.campaign ?? 'cyber', day: today(), score: r.score, total: r.total, pct: r.pct, passed: r.passed, secs });
     save.learn ??= {};
     qs.forEach((q, i) => {
       const skills = skillsInQuiz(q.question, q.options);

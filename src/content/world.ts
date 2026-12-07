@@ -45,9 +45,9 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   fs.writeFile(
     '/etc/os-release',
     [
-      'PRETTY_NAME="NightOS 2077 (basato su Debian GNU/Linux)"',
+      'PRETTY_NAME="NightOS 2045 (basato su Debian GNU/Linux)"',
       'NAME="NightOS"',
-      'VERSION_ID="2077"',
+      'VERSION_ID="2045"',
       'ID=nightos',
       'ID_LIKE=debian',
     ].join('\n'),
@@ -170,7 +170,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
     mine,
   );
   fs.writeFile(`${rook}/consegna_a/pacco.txt`, 'Dentro ci sono solo trucioli di polistirolo.\nNiente da vedere.\n', mine);
-  fs.writeFile(`${rook}/consegna_a/ricevuta.txt`, 'Ricevuta n. 2077-A. Pagato in eurodollari.\n', mine);
+  fs.writeFile(`${rook}/consegna_a/ricevuta.txt`, 'Ricevuta n. 2045-A. Pagato in eurobuck.\n', mine);
   fs.writeFile(`${rook}/consegna_b/pacco.txt`, 'Un vecchio chip rotto. Sembra inutile...\nMa il pacco è stranamente pesante.\n', mine);
   fs.writeFile(
     `${rook}/consegna_b/.doppiofondo/codice.txt`,
@@ -199,7 +199,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
       'Attività permesse: ricognizione, scansione delle porte.',
       'Attività NON permesse: attacchi che interrompano il servizio.',
       '',
-      'Firmato: M. Reyes        Data: 11/11/2077',
+      'Firmato: M. Reyes        Data: 11/11/2045',
     ].join('\n'),
     mine,
   );
@@ -221,7 +221,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   fs.writeFile(`${audit}/menu.txt`, 'Synth-burger ........ 12 €$\nNoodles al neon ...... 9 €$\nBirra Broseph ........ 5 €$\n', mine);
   fs.writeFile(
     `${audit}/config.bak`,
-    ['# configurazione del gestionale (copia di backup)', 'db_host=192.168.1.30', 'db_user=cassa', 'db_password=Sc4ntinat0!2077'].join('\n'),
+    ['# configurazione del gestionale (copia di backup)', 'db_host=192.168.1.30', 'db_user=cassa', 'db_password=Sc4ntinat0!2045'].join('\n'),
     { ...mine, perms: 'rw-rw-rw-' },
   );
   fs.writeFile(`${audit}/turni.txt`, 'Lun: Mama\nMar: Jackie\nMer: Mama\nGio: chiuso\n', { ...mine, perms: 'rw-r-----' });
@@ -230,7 +230,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
     ['#!/bin/bash', '# copia i dati del gestionale ogni notte', 'cp /var/lib/gestionale/*.db /backup/'].join('\n'),
     { ...mine, perms: 'rwxrwxrwx' },
   );
-  fs.writeFile(`${audit}/.old/listino.bak`, 'Listino prezzi 2076 (vecchio)\n', mine);
+  fs.writeFile(`${audit}/.old/listino.bak`, 'Listino prezzi 2044 (vecchio)\n', mine);
 
   // Capitolo 04 — il caso: log del server del bar
   const caso = `${home}/caso`;
@@ -371,19 +371,19 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   const allegati: Record<string, string> = {
     'listino_fornitore.pdf': '%PDF-1.7 listino prezzi fornitore (simulato)\n',
     'turni_dicembre.xlsx': 'PK foglio turni di dicembre (simulato)\n',
-    'fattura_2077_118.pdf.js': 'var s=new ActiveXObject("WScript.Shell"); /* dropper simulato */\n',
+    'fattura_2045_118.pdf.js': 'var s=new ActiveXObject("WScript.Shell"); /* dropper simulato */\n',
     'foto_evento.jpg': 'JFIF foto della festa (simulata)\n',
   };
   for (const [n, c] of Object.entries(allegati)) fs.writeFile(`${home}/siem/allegati/${n}`, c, mine);
   fs.writeFile(
     `${home}/intel/bollettino.txt`,
     [
-      '=== BOLLETTINO DI THREAT INTELLIGENCE NC-CERT 2077-114 ===',
+      '=== BOLLETTINO DI THREAT INTELLIGENCE NC-CERT 2045-114 ===',
       'Campagna: "FATTURA FANTASMA"',
       'Vettore: email con finta fattura in allegato.',
       '',
       'Indicatori di compromissione (IOC):',
-      `  hash SHA-256 allegato : ${sha256(allegati['fattura_2077_118.pdf.js'])}`,
+      `  hash SHA-256 allegato : ${sha256(allegati['fattura_2045_118.pdf.js'])}`,
       '  dominio C2            : update-checker.top',
       '  IP C2                 : 192.0.2.200',
       '',
@@ -430,13 +430,13 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
     mine,
   );
   fs.writeFile(
-    `${home}/osint/catalogo_2077.pdf`,
+    `${home}/osint/catalogo_2045.pdf`,
     [
-      '%META Title: Catalogo Neon Ottica 2077',
+      '%META Title: Catalogo Neon Ottica 2045',
       '%META Author: m.ferri',
       '%META Creator Tool: Microsoft Word 2016',
       '%META Template: \\\\srv-file01\\marketing\\modelli\\catalogo.dotx',
-      '%META Create Date: 2077:09:30 10:12:44',
+      '%META Create Date: 2045:09:30 10:12:44',
       '%PDF-1.7 (contenuto del catalogo: occhiali, lenti, montature...)',
     ].join('\n'),
     mine,
@@ -464,7 +464,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
       'Domain Users: s.neri, m.ferri, l.costa, a.bassi, stagista, svc_backup',
       'Remote Desktop Users: l.costa, a.bassi',
       '# modifiche recenti',
-      '2077-11-10 09:12 aggiunto "stagista" a Domain Admins (da m.ferri.adm)',
+      '2045-11-10 09:12 aggiunto "stagista" a Domain Admins (da m.ferri.adm)',
     ].join('\n') + '\n',
     mine,
   );
@@ -482,12 +482,12 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
       '  I medici non riescono ad aprire le cartelle dei pazienti da due giorni.',
       '',
       'CASO B - Officina Kowalski',
-      '  Il titolare ha pagato la fattura di un fornitore abituale: 18.400 eddies.',
+      '  Il titolare ha pagato la fattura di un fornitore abituale: 18.400 eb.',
       '  Il fornitore non ha ricevuto nulla. La fattura era quella vera, arrivata',
       '  per posta come sempre, ma l\'IBAN al suo interno era stato sostituito.',
       '',
       'CASO C - Studio commercialisti Hale',
-      '  Una segretaria ha inviato il file "clienti_2077.xlsx" a un indirizzo',
+      '  Una segretaria ha inviato il file "clienti_2045.xlsx" a un indirizzo',
       '  sbagliato: un concorrente con un nome simile. Il file contiene nomi,',
       '  codici fiscali e redditi di 340 clienti. Nulla è stato cancellato o alterato.',
     ].join('\n') + '\n',
@@ -509,15 +509,15 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   fs.writeFile(
     `${home}/fondamenti/accessi.txt`,
     [
-      'ACCOUNT - Studio dentistico Kabuki       (esportazione del 2077-11-12)',
+      'ACCOUNT - Studio dentistico Little Europe       (esportazione del 2045-11-12)',
       '',
       'ACCOUNT       RUOLO            MFA  PASSWORD_DEL  STATO   NOTE',
-      'a.moretti     amministratore   si   2077-09-02    attivo  titolare',
-      'g.ferri       segreteria       si   2077-06-18    attivo',
-      'p.sala        igienista        no   2077-10-01    attivo',
-      'l.conti       assistente       no   2075-03-11    attivo  ha lasciato lo studio nel 2076',
-      'svc.backup    amministratore   no   2071-04-30    attivo  creato dal vecchio fornitore, password mai cambiata',
-      'radiologia    servizio         no   2076-12-05    attivo  solo lettura sulle lastre',
+      'a.moretti     amministratore   si   2045-09-02    attivo  titolare',
+      'g.ferri       segreteria       si   2045-06-18    attivo',
+      'p.sala        igienista        no   2045-10-01    attivo',
+      'l.conti       assistente       no   2043-03-11    attivo  ha lasciato lo studio nel 2044',
+      'svc.backup    amministratore   no   2039-04-30    attivo  creato dal vecchio fornitore, password mai cambiata',
+      'radiologia    servizio         no   2044-12-05    attivo  solo lettura sulle lastre',
     ].join('\n') + '\n',
     mine,
   );
@@ -611,13 +611,13 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
     `${home}/cloud/bucket-policy.json`,
     [
       '{',
-      '  "Bucket": "neonottica-scontrini-2077",',
+      '  "Bucket": "neonottica-scontrini-2045",',
       '  "Statement": [',
       '    {',
       '      "Effect": "Allow",',
       '      "Principal": "*",',
       '      "Action": "s3:GetObject",',
-      '      "Resource": "arn:aws:s3:::neonottica-scontrini-2077/*"',
+      '      "Resource": "arn:aws:s3:::neonottica-scontrini-2045/*"',
       '    }',
       '  ]',
       '}',
@@ -628,7 +628,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   fs.writeFile(`${home}/cloud/repo/app.js`, 'const config = require("./config");\n// avvio del sito\n', mine);
   fs.writeFile(
     `${home}/cloud/repo/.env`,
-    ['# NON COMMITTARE!!! (troppo tardi)', 'AWS_ACCESS_KEY_ID=AKIA2077FAKEEXAMPLE0', 'AWS_SECRET_ACCESS_KEY=finta/chiave/segreta/solo/per/il/gioco', 'REGION=eu-south-1'].join('\n') + '\n',
+    ['# NON COMMITTARE!!! (troppo tardi)', 'AWS_ACCESS_KEY_ID=AKIA2045FAKEEXAMPLE0', 'AWS_SECRET_ACCESS_KEY=finta/chiave/segreta/solo/per/il/gioco', 'REGION=eu-south-1'].join('\n') + '\n',
     mine,
   );
 
@@ -787,7 +787,7 @@ function buildAccessLog(): string {
     const m = Math.floor((sec % 3600) / 60);
     const s = sec % 60;
     const p2 = (n: number) => String(n).padStart(2, '0');
-    lines.push(`${ip} - - [12/Nov/2077:${p2(h)}:${p2(m)}:${p2(s)} +0100] "${method} ${path} HTTP/1.1" ${status} ${size} "-" "${ua}"`);
+    lines.push(`${ip} - - [12/Nov/2045:${p2(h)}:${p2(m)}:${p2(s)} +0100] "${method} ${path} HTTP/1.1" ${status} ${size} "-" "${ua}"`);
   };
   const phone = 'Mozilla/5.0 (Linux; Android 14) Mobile';
   const pc = 'Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0';
@@ -820,7 +820,7 @@ function buildSiemEvents(): string {
   const p2 = (n: number) => String(n).padStart(2, '0');
   const add = (host: string, ev: string, user: string, src: string) => {
     t += 23 + (lines.length % 7);
-    lines.push(`2077-11-12T${p2(Math.floor(t / 3600))}:${p2(Math.floor((t % 3600) / 60))}:${p2(t % 60)} ${host} ${ev} user=${user} src=${src}`);
+    lines.push(`2045-11-12T${p2(Math.floor(t / 3600))}:${p2(Math.floor((t % 3600) / 60))}:${p2(t % 60)} ${host} ${ev} user=${user} src=${src}`);
   };
   add('vpn', 'LOGIN_OK', 'anna', '10.0.0.21');
   add('mail', 'LOGIN_OK', 'paolo', '10.0.0.22');
@@ -848,7 +848,7 @@ function buildDnsLog(): string {
     ['pc-direzione', 'calendar.nc-company.net'],
     ['pc-reception', 'update-checker.top'],
   ];
-  return q.map(([h, d], i) => `2077-11-12T09:${String(10 + i * 3).padStart(2, '0')}:00 ${h} query ${d}`).join('\n') + '\n';
+  return q.map(([h, d], i) => `2045-11-12T09:${String(10 + i * 3).padStart(2, '0')}:00 ${h} query ${d}`).join('\n') + '\n';
 }
 
 /** Una cattura di traffico in stile tcpdump -n -A (semplificata). */
@@ -869,7 +869,7 @@ function buildCapture(): string {
   L.push(`${ts()} IP 192.168.1.33.50512 > 192.168.1.20.80: Flags [P.], length 98: HTTP: POST /pannello/login HTTP/1.1`);
   L.push('        Host: jukebox.lan');
   L.push('        Content-Type: application/x-www-form-urlencoded');
-  L.push('        utente=mama&password=Scantinato2077');
+  L.push('        utente=mama&password=Scantinato2045');
   L.push(`${ts()} IP 192.168.1.20.80 > 192.168.1.33.50512: Flags [P.], length 140: HTTP: HTTP/1.1 302 Found`);
   L.push(`${ts()} IP 192.168.1.12.44120 > 192.168.1.30.443: Flags [P.], length 517`);
   L.push('        ..\\.......=..j.Q*.....(dati TLS cifrati: illeggibili)....z..');
@@ -888,7 +888,7 @@ function buildWinEvents(): string {
   let t = 22 * 60;
   const ev = (id: number, host: string, user: string, det: string) => {
     t += 1;
-    L.push(`2077-11-12 ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')},${id},${host},${user},${det}`);
+    L.push(`2045-11-12 ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')},${id},${host},${user},${det}`);
   };
   ev(4624, 'DC01', 's.neri', 'accesso riuscito tipo 2 (interattivo)');
   ev(4624, 'PC-COSTA', 'l.costa', 'accesso riuscito tipo 10 (RDP)');
@@ -937,17 +937,17 @@ function addShopAndMail(sh: Shell, home: string, mine: { owner: string; group: s
       },
       '/.well-known/security.txt': {
         type: 'text/plain',
-        body: ['Contact: mailto:sicurezza@judybd.nc', 'Expires: 2078-12-31T23:59:00.000Z', 'Preferred-Languages: it, en', 'Policy: http://negozio.lan/sicurezza', 'Acknowledgments: http://negozio.lan/grazie'].join('\n'),
+        body: ['Contact: mailto:sicurezza@judybd.nc', 'Expires: 2046-12-31T23:59:00.000Z', 'Preferred-Languages: it, en', 'Policy: http://negozio.lan/sicurezza', 'Acknowledgments: http://negozio.lan/grazie'].join('\n'),
       },
       '/ordine.php?id=1041': {
-        body: ['<html><body>', '<h2>Ordine 1041</h2>', '<p>Cliente: Account di prova (contratto di audit)</p>', '<p>Articolo: BD "Pioggia su Japantown" x1</p>', '<p>Pagamento: carta di prova **** 0000</p>', '</body></html>'].join('\n'),
+        body: ['<html><body>', '<h2>Ordine 1041</h2>', '<p>Cliente: Account di prova (contratto di audit)</p>', '<p>Articolo: BD "Pioggia su Old Japantown" x1</p>', '<p>Pagamento: carta di prova **** 0000</p>', '</body></html>'].join('\n'),
       },
       '/ordine.php?id=1042': {
         body: [
           '<html><body>',
           '<h2>Ordine 1042</h2>',
           '<p>Cliente: Evelyn P.</p>',
-          '<p>Indirizzo: Jig-Jig Street 12, Japantown</p>',
+          '<p>Indirizzo: Via Hirohito 12, Old Japantown</p>',
           '<p>Articolo: BD "Lizzie\'s Bar, notte" x2</p>',
           '<p>Pagamento: carta **** 4421</p>',
           '</body></html>',
@@ -955,7 +955,7 @@ function addShopAndMail(sh: Shell, home: string, mine: { owner: string; group: s
       },
       '/config.php.bak': {
         type: 'text/plain',
-        body: ['<?php', '// configurazione del negozio (copia prima delle modifiche)', "define('DB_HOST', 'localhost');", "define('DB_NAME', 'negozio');", "define('DB_USER', 'shop_admin');", "define('DB_PASS', 'Braindance2077!');", '?>'].join('\n'),
+        body: ['<?php', '// configurazione del negozio (copia prima delle modifiche)', "define('DB_HOST', 'localhost');", "define('DB_NAME', 'negozio');", "define('DB_USER', 'shop_admin');", "define('DB_PASS', 'Braindance2045!');", '?>'].join('\n'),
       },
       '/robots.txt': { type: 'text/plain', body: 'User-agent: *\nDisallow:' },
     },
@@ -999,10 +999,10 @@ function addShopAndMail(sh: Shell, home: string, mine: { owner: string; group: s
     mine,
   );
   const L: string[] = [];
-  const t = (m: number, sec: number) => `[13/Nov/2077:21:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')} +0100]`;
+  const t = (m: number, sec: number) => `[13/Nov/2045:21:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')} +0100]`;
   const UA = '"Mozilla/5.0 (Linux; Android 14)"';
   L.push(`192.168.7.21 - - ${t(0, 4)} "GET / HTTP/1.1" 200 812 "-" ${UA}`);
-  L.push(`192.168.7.21 - - ${t(0, 9)} "GET /login.php?user=judy&pass=Kabuki2077 HTTP/1.1" 302 0 "-" ${UA}`);
+  L.push(`192.168.7.21 - - ${t(0, 9)} "GET /login.php?user=judy&pass=Europa2045 HTTP/1.1" 302 0 "-" ${UA}`);
   L.push(`192.168.7.33 - - ${t(1, 2)} "GET /ordine.php?id=1038 HTTP/1.1" 200 640 "-" ${UA}`);
   L.push(`192.168.7.33 - - ${t(1, 40)} "GET /anteprima.php?url=https://nightcity.nc/news HTTP/1.1" 200 2210 "-" ${UA}`);
   for (let i = 0; i < 9; i++) L.push(`203.0.113.9 - - ${t(3, 10 + i)} "GET /login.php?user=admin&pass=${['admin', '123456', 'password', 'judy', 'negozio', 'qwerty', 'letmein', 'admin1', 'shop'][i]} HTTP/1.1" 200 410 "-" "python-requests/2.31"`);
@@ -1019,7 +1019,7 @@ function addShopAndMail(sh: Shell, home: string, mine: { owner: string; group: s
       'SEGNALAZIONE PHISHING #4471 - ricevuta alle 09:42',
       'Da: m.ruiz (amministrazione)',
       '',
-      '"Mi è arrivata una fattura scaduta da Arasaka con minaccia di sospensione.',
+      '"Mi è arrivata una bolletta scaduta di Petrochem con minaccia di sospensione.',
       ' Non mi risulta nessun debito. Non ho cliccato. Allego l\'email originale."',
     ].join('\n') + '\n',
     mine,
@@ -1028,46 +1028,46 @@ function addShopAndMail(sh: Shell, home: string, mine: { owner: string; group: s
     `${home}/posta/fattura.eml`,
     [
       'Received: from mx1.arasaka-logistics.nc (10.4.0.25)',
-      '        by mailbox.arasaka-logistics.nc; Fri, 13 Nov 2077 09:31:07 +0100',
+      '        by mailbox.arasaka-logistics.nc; Fri, 13 Nov 2045 09:31:07 +0100',
       'Received: from relay.cheap-mail.nc (198.51.100.17)',
-      '        by mx1.arasaka-logistics.nc; Fri, 13 Nov 2077 09:31:05 +0100',
+      '        by mx1.arasaka-logistics.nc; Fri, 13 Nov 2045 09:31:05 +0100',
       'Received: from mail.arasaka-pagamenti.nc (203.0.113.88)',
-      '        by relay.cheap-mail.nc; Fri, 13 Nov 2077 09:31:02 +0100',
+      '        by relay.cheap-mail.nc; Fri, 13 Nov 2045 09:31:02 +0100',
       'Authentication-Results: mx1.arasaka-logistics.nc;',
-      '        spf=fail (arasaka.nc does not designate 203.0.113.88 as permitted sender)',
-      '        dkim=none; dmarc=fail (p=none) header.from=arasaka.nc',
+      '        spf=fail (militech.nc does not designate 203.0.113.88 as permitted sender)',
+      '        dkim=none; dmarc=fail (p=none) header.from=militech.nc',
       'Return-Path: <billing@arasaka-pagamenti.nc>',
-      'From: "Arasaka - Ufficio Pagamenti" <pagamenti@arasaka.nc>',
+      'From: "Petrochem - Ufficio Pagamenti" <pagamenti@petrochem.nc>',
       'Reply-To: <recupero.crediti77@mailbox.nc>',
       'To: m.ruiz@arasaka-logistics.nc',
       'Subject: URGENTE: fattura scaduta - sospensione del servizio entro 24 ore',
-      'Date: Fri, 13 Nov 2077 09:31:00 +0100',
+      'Date: Fri, 13 Nov 2045 09:31:00 +0100',
       'Content-Type: text/html; charset=UTF-8',
       '',
       '<p>Gentile cliente,</p>',
-      '<p>la fattura n. 2077-5512 risulta <b>non pagata</b>. Senza regolarizzazione entro 24 ore',
+      '<p>la fattura n. 2045-5512 risulta <b>non pagata</b>. Senza regolarizzazione entro 24 ore',
       'il servizio verrà sospeso e la pratica passerà al recupero crediti.</p>',
-      '<p><a href="https://arasaka.nc.pagamenti-sicuri.nc/fatture/login">Visualizza e paga la fattura</a></p>',
-      '<p>Ufficio Pagamenti - Arasaka</p>',
+      '<p><a href="https://militech.nc.pagamenti-sicuri.nc/fatture/login">Visualizza e paga la fattura</a></p>',
+      '<p>Ufficio Pagamenti - Petrochem</p>',
     ].join('\n') + '\n',
     mine,
   );
   const users = ['m.ruiz', 'k.tanaka', 't.okafor', 'l.moreau', 'd.santos', 'p.ivanova'];
   const D: string[] = [];
   let n = 0;
-  for (const u of ['a.berg', 'r.cole']) D.push(`2077-11-13 08:${String(10 + n++).padStart(2, '0')}:00 delivered to=${u} from=newsletter@nightcity.nc subject="Novità della settimana"`);
-  users.forEach((u, i) => D.push(`2077-11-13 09:31:${String(5 + i).padStart(2, '0')} delivered to=${u} from=pagamenti@arasaka.nc subject="URGENTE: fattura scaduta - sospensione del servizio entro 24 ore"`));
-  D.push('2077-11-13 09:40:12 delivered to=k.tanaka from=it@arasaka-logistics.nc subject="Manutenzione stampanti"');
+  for (const u of ['a.berg', 'r.cole']) D.push(`2045-11-13 08:${String(10 + n++).padStart(2, '0')}:00 delivered to=${u} from=newsletter@nightcity.nc subject="Novità della settimana"`);
+  users.forEach((u, i) => D.push(`2045-11-13 09:31:${String(5 + i).padStart(2, '0')} delivered to=${u} from=pagamenti@militech.nc subject="URGENTE: fattura scaduta - sospensione del servizio entro 24 ore"`));
+  D.push('2045-11-13 09:40:12 delivered to=k.tanaka from=it@arasaka-logistics.nc subject="Manutenzione stampanti"');
   fs.writeFile(`${home}/posta/consegne.log`, D.join('\n') + '\n', mine);
   fs.writeFile(
     `${home}/posta/proxy.log`,
     [
-      '2077-11-13 09:33:41 user=k.tanaka GET https://intranet.arasaka-logistics.nc/ 200',
-      '2077-11-13 09:35:02 user=l.moreau GET https://arasaka.nc.pagamenti-sicuri.nc/fatture/login 200',
-      '2077-11-13 09:36:17 user=t.okafor GET https://arasaka.nc.pagamenti-sicuri.nc/fatture/login 200',
-      '2077-11-13 09:36:58 user=t.okafor POST https://arasaka.nc.pagamenti-sicuri.nc/fatture/login 302',
-      '2077-11-13 09:37:00 user=t.okafor GET https://www.arasaka.nc/ 200',
-      '2077-11-13 09:51:20 user=m.ruiz GET https://intranet.arasaka-logistics.nc/segnala 200',
+      '2045-11-13 09:33:41 user=k.tanaka GET https://intranet.arasaka-logistics.nc/ 200',
+      '2045-11-13 09:35:02 user=l.moreau GET https://militech.nc.pagamenti-sicuri.nc/fatture/login 200',
+      '2045-11-13 09:36:17 user=t.okafor GET https://militech.nc.pagamenti-sicuri.nc/fatture/login 200',
+      '2045-11-13 09:36:58 user=t.okafor POST https://militech.nc.pagamenti-sicuri.nc/fatture/login 302',
+      '2045-11-13 09:37:00 user=t.okafor GET https://www.militech.nc/ 200',
+      '2045-11-13 09:51:20 user=m.ruiz GET https://intranet.arasaka-logistics.nc/segnala 200',
     ].join('\n') + '\n',
     mine,
   );
@@ -1077,7 +1077,7 @@ function addShopAndMail(sh: Shell, home: string, mine: { owner: string; group: s
 function addIncident(sh: Shell, home: string, mine: { owner: string; group: string }): void {
   const fs = sh.fs;
   const A = '198.51.100.23';
-  const day = '2077-11-14';
+  const day = '2045-11-14';
   fs.writeFile(
     `${home}/ir/allarme.txt`,
     [
@@ -1116,7 +1116,7 @@ function addIncident(sh: Shell, home: string, mine: { owner: string; group: stri
     `${day} 02:15:03 proc user=www-data pid=31302 cmd=cp /tmp/sfondo_mare.jpg /tmp/.x/kworker`,
     `${day} 02:15:10 proc user=www-data pid=31337 cmd=/tmp/.x/kworker`,
     `${day} 02:15:44 proc user=root pid=31340 cmd=tee /etc/cron.d/php-sess (cron: */10 * * * * www-data /tmp/.x/kworker)`,
-    `${day} 02:15:50 proc user=root pid=31342 cmd=touch -d 2071-06-02 /etc/cron.d/php-sess`,
+    `${day} 02:15:50 proc user=root pid=31342 cmd=touch -d 2039-06-02 /etc/cron.d/php-sess`,
     `${day} 02:31:07 proc user=www-data pid=31337 cmd=/tmp/.x/kworker net=connect ${A}:4444`,
   ];
   fs.writeFile(`${home}/ir/web.log`, web.join('\n') + '\n', mine);
@@ -1149,20 +1149,20 @@ function addIncident(sh: Shell, home: string, mine: { owner: string; group: stri
   );
 
   // --- prove forensi
-  const disk = ['DISKIMG web01.kiroshi.nc /dev/sda (simulata)', 'settori 0-41943039', 'partizione 1: ext4 /', 'acquisita con write blocker, 2077-11-14 04:02'].join('\n') + '\n';
+  const disk = ['DISKIMG web01.kiroshi.nc /dev/sda (simulata)', 'settori 0-41943039', 'partizione 1: ext4 /', 'acquisita con write blocker, 2045-11-14 04:02'].join('\n') + '\n';
   const diskB = disk.replace('settori 0-41943039', 'settori 0-41943038');
   fs.writeFile(
     `${home}/forense/custodia.txt`,
     [
-      'CATENA DI CUSTODIA - Caso KIR-2077-014',
+      'CATENA DI CUSTODIA - Caso KIR-2045-014',
       '',
       'REPERTO 1: disco del server web01.kiroshi.nc',
-      '  2077-11-14 03:50  ritirato da: V. Rook (sala server Kiroshi), sigillo n. 0441',
-      '  2077-11-14 04:02  acquisito con write blocker da: N. Kaur, immagine disco.img',
+      '  2045-11-14 03:50  ritirato da: V. Rook (sala server Kiroshi), sigillo n. 0441',
+      '  2045-11-14 04:02  acquisito con write blocker da: N. Kaur, immagine disco.img',
       `  SHA-256 originale: ${sha256(disk)}`,
-      '  2077-11-14 04:40  creata copia-a.img (N. Kaur)',
-      '  2077-11-14 04:41  creata copia-b.img (N. Kaur)',
-      '  2077-11-14 06:15  copie consegnate al laboratorio (firma: Nyx)',
+      '  2045-11-14 04:40  creata copia-a.img (N. Kaur)',
+      '  2045-11-14 04:41  creata copia-b.img (N. Kaur)',
+      '  2045-11-14 06:15  copie consegnate al laboratorio (firma: Nyx)',
       '  originale conservato nella cassaforte 2, sigillo n. 0442',
     ].join('\n') + '\n',
     mine,
@@ -1182,12 +1182,12 @@ function addIncident(sh: Shell, home: string, mine: { owner: string; group: stri
   const est = `${home}/forense/estratti`;
   fs.writeFile(`${est}/sfondo_mare.jpg`, elf, mine);
   fs.writeFile(`${est}/profilo_judy.jpg`, 'ÿØÿà\u0000\u0010JFIF\u0000\u0001\u0001\u0000\u0000\u0001', mine);
-  fs.writeFile(`${est}/listino_2077.pdf`, '%PDF-1.7\n1 0 obj << /Title (Listino Kiroshi 2077) >> endobj\n', mine);
+  fs.writeFile(`${est}/listino_2045.pdf`, '%PDF-1.7\n1 0 obj << /Title (Listino Kiroshi 2045) >> endobj\n', mine);
   fs.writeFile(`${est}/leggimi.txt`, 'Cartella degli upload del sito: foto profilo dei clienti.\n', mine);
   fs.writeFile(
     `${home}/forense/bollettino.txt`,
     [
-      '# CERT di Night City - IOC condivisi, settimana 46/2077',
+      '# CERT di Night City - IOC condivisi, settimana 46/2045',
       '# SHA-256                                                          FAMIGLIA        NOTE',
       `${sha256('neonlocker sample 1')}  NeonLocker      ransomware, cifra con estensione .neon`,
       `${sha256(elf)}  NightCrawler    backdoor Linux, persistenza via cron, C2 su porta 4444`,
@@ -1198,16 +1198,16 @@ function addIncident(sh: Shell, home: string, mine: { owner: string; group: stri
   fs.writeFile(
     `${home}/forense/timeline.csv`,
     [
-      '2077-11-14 02:15:44,B,root,/etc/cron.d/php-sess',
-      '2077-11-14 02:12:18,B,www-data,/var/www/html/uploads/avatar.php',
-      '2077-11-14 02:16:30,B,www-data,/tmp/.x/kworker.log',
-      '2077-11-13 23:10:00,M,www-data,/var/www/html/cache/index.tmp',
-      '2077-11-14 02:15:03,B,www-data,/tmp/.x/kworker',
-      '2071-06-02 10:00:00,M,root,/etc/cron.d/php-sess',
-      '2077-11-14 02:15:50,C,root,/etc/cron.d/php-sess',
-      '2077-11-14 02:14:23,B,www-data,/tmp/sfondo_mare.jpg',
-      '2077-11-14 02:31:07,A,www-data,/tmp/.x/kworker',
-      '2077-11-12 08:00:00,M,root,/etc/cron.d/logrotate',
+      '2045-11-14 02:15:44,B,root,/etc/cron.d/php-sess',
+      '2045-11-14 02:12:18,B,www-data,/var/www/html/uploads/avatar.php',
+      '2045-11-14 02:16:30,B,www-data,/tmp/.x/kworker.log',
+      '2045-11-13 23:10:00,M,www-data,/var/www/html/cache/index.tmp',
+      '2045-11-14 02:15:03,B,www-data,/tmp/.x/kworker',
+      '2039-06-02 10:00:00,M,root,/etc/cron.d/php-sess',
+      '2045-11-14 02:15:50,C,root,/etc/cron.d/php-sess',
+      '2045-11-14 02:14:23,B,www-data,/tmp/sfondo_mare.jpg',
+      '2045-11-14 02:31:07,A,www-data,/tmp/.x/kworker',
+      '2045-11-12 08:00:00,M,root,/etc/cron.d/logrotate',
     ].join('\n') + '\n',
     mine,
   );
@@ -1221,7 +1221,7 @@ function addIncident(sh: Shell, home: string, mine: { owner: string; group: stri
       'mkdir -p /tmp/.x && cp sfondo_mare.jpg /tmp/.x/kworker',
       'chmod +x /tmp/.x/kworker && /tmp/.x/kworker &',
       'echo "*/10 * * * * www-data /tmp/.x/kworker" | sudo tee /etc/cron.d/php-sess',
-      'sudo touch -d 2071-06-02 /etc/cron.d/php-sess',
+      'sudo touch -d 2039-06-02 /etc/cron.d/php-sess',
       'history -c',
     ].join('\n') + '\n',
     mine,
@@ -1289,7 +1289,7 @@ function addPython(sh: Shell, home: string, mine: { owner: string; group: string
     `${py}/storage.json`,
     JSON.stringify(
       [
-        { nome: 'neon-promo-2077', lettori: ['*'], note: 'immagini del sito, pubbliche per scelta' },
+        { nome: 'neon-promo-2045', lettori: ['*'], note: 'immagini del sito, pubbliche per scelta' },
         { nome: 'neon-fatture', lettori: ['ruolo-amministrazione'] },
         { nome: 'neon-backup-clienti', lettori: ['ruolo-backup', '*'] },
         { nome: 'neon-log', lettori: ['ruolo-sicurezza'] },
@@ -1306,7 +1306,7 @@ function addPython(sh: Shell, home: string, mine: { owner: string; group: string
   );
 }
 
-/** Capitolo PT: il server di Kang Tao da sottoporre a penetration test, e la sua versione corretta. */
+/** Capitolo PT: il server di Okada da sottoporre a penetration test, e la sua versione corretta. */
 function addRange(sh: Shell, home: string, mine: { owner: string; group: string }): void {
   const host = (ip: string, names: string[], ports: [number, string, string][]): Host => ({
     ip,
@@ -1334,7 +1334,7 @@ function addRange(sh: Shell, home: string, mine: { owner: string; group: string 
   addSite('10.20.0.120', {
     headers: ['Server: Apache/2.4.29 (Ubuntu)'],
     pages: {
-      '/': { body: '<html><head><title>Kang Tao Logistica</title></head><body><h1>Kang Tao Logistica</h1><p>Portale spedizioni - in allestimento.</p></body></html>' },
+      '/': { body: '<html><head><title>Okada Logistica</title></head><body><h1>Okada Logistica</h1><p>Portale spedizioni - in allestimento.</p></body></html>' },
       '/robots.txt': { type: 'text/plain', body: 'User-agent: *\nDisallow: /old/' },
       '/old/': {
         body: [
@@ -1342,21 +1342,21 @@ function addRange(sh: Shell, home: string, mine: { owner: string; group: string 
           '<h1>Index of /old</h1>',
           '<pre>',
           '<a href="../">Parent Directory</a>',
-          '<a href="config.php.save">config.php.save</a>      2077-10-02 11:40  412',
-          '<a href="logo_vecchio.png">logo_vecchio.png</a>     2077-09-20 09:12  18K',
+          '<a href="config.php.save">config.php.save</a>      2045-10-02 11:40  412',
+          '<a href="logo_vecchio.png">logo_vecchio.png</a>     2045-09-20 09:12  18K',
           '</pre></body></html>',
         ].join('\n'),
       },
       '/old/config.php.save': {
         type: 'text/plain',
-        body: ['<?php', '// configurazione del portale (copia di nano prima delle modifiche)', "$db_host = 'localhost';", "$db_user = 'webapp';", "$db_pass = 'Spedizioni2077!';", '// TODO: stessa password dell\'utente di sistema webapp, cambiarla', '?>'].join('\n'),
+        body: ['<?php', '// configurazione del portale (copia di nano prima delle modifiche)', "$db_host = 'localhost';", "$db_user = 'webapp';", "$db_pass = 'Spedizioni2045!';", '// TODO: stessa password dell\'utente di sistema webapp, cambiarla', '?>'].join('\n'),
       },
     },
   });
   addSite('10.20.0.121', {
     headers: ['Server: Apache'],
     pages: {
-      '/': { body: '<html><head><title>Kang Tao Logistica</title></head><body><h1>Kang Tao Logistica</h1><p>Portale spedizioni.</p></body></html>' },
+      '/': { body: '<html><head><title>Okada Logistica</title></head><body><h1>Okada Logistica</h1><p>Portale spedizioni.</p></body></html>' },
       '/robots.txt': { type: 'text/plain', body: 'User-agent: *\nDisallow:' },
     },
   });
@@ -1375,12 +1375,12 @@ function addRange(sh: Shell, home: string, mine: { owner: string; group: string 
     v.writeFile('/opt/backup/backup.sh', '#!/bin/bash\n# copia notturna del portale\ntar czf /var/backups/portale.tgz /var/www/html\n', { perms: 'rwxrwxrwx' });
     v.writeFile(
       '/etc/sudoers.d/webapp',
-      fixed ? '# 2077-11-15 rimosso dopo il pentest (rischio: vim come root)\n# webapp ALL=(root) NOPASSWD: /usr/bin/vim\n' : 'webapp ALL=(root) NOPASSWD: /usr/bin/vim\n',
+      fixed ? '# 2045-11-15 rimosso dopo il pentest (rischio: vim come root)\n# webapp ALL=(root) NOPASSWD: /usr/bin/vim\n' : 'webapp ALL=(root) NOPASSWD: /usr/bin/vim\n',
       { perms: 'r--r-----' },
     );
     v.mkdirp(`/home/${user}`, { owner: user, group: user });
     v.writeFile(`/home/${user}/LEGGIMI.txt`, fixed ? 'Account per la riverifica del pentest. Sola lettura.\n' : 'Portale spedizioni. Non toccare /old senza avvisare.\n', { owner: user });
-    v.writeFile('/var/www/html/index.html', '<h1>Kang Tao Logistica</h1>\n', { owner: 'www-data' });
+    v.writeFile('/var/www/html/index.html', '<h1>Okada Logistica</h1>\n', { owner: 'www-data' });
     v.writeFile('/var/log/auth.log', 'Nov 14 15:40:02 range sshd[2201]: Accepted password for webapp from 192.168.1.50 port 50544 ssh2\n', { perms: 'rw-r-----', locked: true });
     sh.remotes.set(fixed ? '10.20.0.121' : '10.20.0.120', {
       hostname: name,
@@ -1399,7 +1399,7 @@ function addRange(sh: Shell, home: string, mine: { owner: string; group: string 
   fs(sh).writeFile(
     `${home}/pentest/regole.txt`,
     [
-      'CONTRATTO DI PENETRATION TEST - Kang Tao Logistica',
+      'CONTRATTO DI PENETRATION TEST - Okada Logistica',
       'Autorizza: T. Hanako, direttrice IT (firma digitale allegata). Esegue: team di Rook.',
       '',
       'TIPO DI TEST',
@@ -1430,13 +1430,13 @@ function addRange(sh: Shell, home: string, mine: { owner: string; group: string 
   fs(sh).writeFile(
     `${home}/pentest/report.md`,
     [
-      '# Penetration test - Kang Tao Logistica (range.lan)',
+      '# Penetration test - Okada Logistica (range.lan)',
       '',
       '## Sintesi per la direzione',
       'Il server non è pronto per la produzione: un problema critico e una catena di problemi che porta ai pieni poteri.',
       '',
       '## Perimetro e metodo',
-      'Grey box, 14/11/2077, range.lan (10.20.0.120). Escluso 10.20.0.122.',
+      'Grey box, 14/11/2045, range.lan (10.20.0.120). Escluso 10.20.0.122.',
       '',
       '## Problemi',
       '',
@@ -1454,7 +1454,7 @@ const fs = (sh: Shell) => sh.fs;
 function addNetDefense(sh: Shell, home: string, mine: { owner: string; group: string }): void {
   const d = `${home}/rete/difese`;
   const P: string[] = [];
-  const add = (t: string, ip: string, user: string, act: string, cat: string, url: string) => P.push(`2077-11-13 ${t} ${ip} ${user} ${act} ${cat} ${url}`);
+  const add = (t: string, ip: string, user: string, act: string, cat: string, url: string) => P.push(`2045-11-13 ${t} ${ip} ${user} ${act} ${cat} ${url}`);
   add('08:58:12', '10.0.3.12', 'a.berg', 'ALLOW', 'news', 'https://nightcity-today.nc/');
   add('09:01:40', '10.0.3.21', 'k.tanaka', 'ALLOW', 'business', 'https://intranet.arasaka-logistics.nc/');
   add('09:03:02', '10.0.3.44', 'r.costa', 'BLOCK', 'malware', 'http://cdn-upd4te.nc:8443/beacon?id=7f3a');
@@ -1472,7 +1472,7 @@ function addNetDefense(sh: Shell, home: string, mine: { owner: string; group: st
 
   const A: string[] = [];
   const al = (t: string, sid: number, msg: string, cls: string, pr: number, proto: string, src: string, dst: string) =>
-    A.push(`11/13/2077-${t}  [**] [1:${sid}:2] ${msg} [**] [Classification: ${cls}] [Priority: ${pr}] {${proto}} ${src} -> ${dst}`);
+    A.push(`11/13/2045-${t}  [**] [1:${sid}:2] ${msg} [**] [Classification: ${cls}] [Priority: ${pr}] {${proto}} ${src} -> ${dst}`);
   al('02:11:04.221', 2010935, 'ET SCAN Suspicious inbound to MSSQL port 1433', 'Potentially Bad Traffic', 2, 'TCP', '198.51.100.71:44120', '203.0.113.10:1433');
   al('02:11:05.017', 2010936, 'ET SCAN Suspicious inbound to Oracle SQL port 1521', 'Potentially Bad Traffic', 2, 'TCP', '198.51.100.71:44121', '203.0.113.10:1521');
   al('02:13:44.902', 2001219, 'ET SCAN Potential SSH Scan', 'Attempted Information Leak', 2, 'TCP', '198.51.100.71:44150', '203.0.113.10:22');
@@ -1491,7 +1491,7 @@ function addNetDefense(sh: Shell, home: string, mine: { owner: string; group: st
   sh.fs.writeFile(
     `${d}/locale.rules`,
     [
-      '# Regole locali scritte dal SOC di Arasaka Logistics',
+      '# Regole locali scritte dal SOC di Militech Logistica',
       '# 1000042: il malware di 10.0.3.44 chiama il suo server ogni 5 minuti',
       'alert tcp $HOME_NET any -> $EXTERNAL_NET 8443 (msg:"LOCALE Beacon verso cdn-upd4te.nc"; flow:to_server,established; content:"/beacon?id="; http_uri; sid:1000042; rev:1;)',
     ].join('\n') + '\n',

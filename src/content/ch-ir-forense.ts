@@ -63,7 +63,7 @@ cat ir/allarme.txt
       title: 'La linea del tempo',
       body: `Lo strumento più potente dell'analisi è la **timeline**: tutti gli eventi di tutte le fonti, messi in un'unica fila in ordine di tempo. Da lì la storia si legge da sola.
 
-Il trucco: se ogni riga dei log inizia con la data in formato **ISO** (\`2077-11-14 02:14:07\`), l'ordine alfabetico coincide con l'ordine di tempo. Quindi basta unire i file e ordinarli:
+Il trucco: se ogni riga dei log inizia con la data in formato **ISO** (\`2045-11-14 02:14:07\`), l'ordine alfabetico coincide con l'ordine di tempo. Quindi basta unire i file e ordinarli:
 
 \`\`\`
 cat fonte1.log fonte2.log | sort
@@ -85,7 +85,7 @@ cat logs/*.log | sort | grep 10.0.0.7
 Qual è l'**ora** (\`HH:MM:SS\`) del primo contatto di quell'indirizzo con il server? Inviala con \`flag\`.`,
       objective: 'A che ora l\'attaccante ha contattato il server per la prima volta?',
       hints: ['Unisci e ordina: cat ir/*.log | sort', 'Poi filtra l\'IP dell\'allarme: cat ir/*.log | sort | grep 198.51.100.23', 'flag 02:09:41'],
-      answer: ['02:09:41', '2077-11-14 02:09:41'],
+      answer: ['02:09:41', '2045-11-14 02:09:41'],
       success: `**02:09:41**: ventidue minuti prima dell'allarme, e non sul processo sospetto ma sul **sito web**. La linea del tempo racconta: prima l'esplorazione del sito, poi un caricamento, poi il comando. Andiamo a vedere quale pagina ha usato.`,
     },
     {
@@ -456,11 +456,11 @@ Il programma è stato scaricato in \`/tmp\` e poi **copiato** altrove con un nom
 grep php-sess forense/timeline.csv
 \`\`\`
 
-La sua data di modifica (\`M\`) dice 2071, ma un'altra data lo smentisce. In che **anno** risulta davvero toccato (data \`C\`)? Invialo con \`flag\`.`,
+La sua data di modifica (\`M\`) dice 2039, ma un'altra data lo smentisce. In che **anno** risulta davvero toccato (data \`C\`)? Invialo con \`flag\`.`,
           objective: 'In che anno è stato davvero modificato il file di persistenza?',
-          hints: ['Confronta la riga M con la riga C.', 'flag 2077'],
-          answer: ['2077'],
-          success: `**2077**, la notte dell'attacco. Il file "dice" di avere sei anni, ma i suoi metadati sono stati cambiati stanotte: è **timestomping**. Una regola utile in un'indagine: quando date diverse dello stesso file non sono coerenti, la più difficile da falsificare vince.`,
+          hints: ['Confronta la riga M con la riga C.', 'flag 2045'],
+          answer: ['2045'],
+          success: `**2045**, la notte dell'attacco. Il file "dice" di avere sei anni, ma i suoi metadati sono stati cambiati stanotte: è **timestomping**. Una regola utile in un'indagine: quando date diverse dello stesso file non sono coerenti, la più difficile da falsificare vince.`,
         },
         {
           kind: 'task',
@@ -497,7 +497,7 @@ Ogni riga è sostenuta da una prova, con la sua fonte e la sua impronta. Questo 
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Un file ha Modified: 2069-03-01 e Changed: ieri alle 03:12. Cosa sospetti?',
+          question: 'Un file ha Modified: 2037-03-01 e Changed: ieri alle 03:12. Cosa sospetti?',
           options: [
             'Niente: è un file vecchio',
             'Timestomping: qualcuno ha falsificato la data di modifica',

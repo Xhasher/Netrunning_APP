@@ -714,7 +714,7 @@ const G07: Gen[] = [
       let t = r.int(0, 3000);
       const add = (ip: string, path: string, st: number) => {
         t += r.int(1, 30);
-        L.push(`${ip} - - [12/Nov/2077:${time(72000 + t)} +0100] "GET ${path} HTTP/1.1" ${st} ${r.int(150, 2000)} "-" "Mozilla/5.0"`);
+        L.push(`${ip} - - [12/Nov/2045:${time(72000 + t)} +0100] "GET ${path} HTTP/1.1" ${st} ${r.int(150, 2000)} "-" "Mozilla/5.0"`);
       };
       const normal = () => add(intIp(r), r.pick(['/', '/menu', '/contatti', '/playlist.php?id=' + r.int(1, 9)]), 200);
       for (let i = 0; i < 4 + lv * 4; i++) normal();
@@ -771,7 +771,7 @@ const G08: Gen[] = [
       let t = 3600;
       const add = (host: string, ev: string, u: string, src: string) => {
         t += r.int(5, 60);
-        L.push(`2077-11-12T${time(t)} ${host} ${ev} user=${u} src=${src}`);
+        L.push(`2045-11-12T${time(t)} ${host} ${ev} user=${u} src=${src}`);
       };
       for (let i = 0; i < 3 + lv * 2; i++) add(r.pick(['vpn', 'mail']), 'LOGIN_OK', r.pick(NAMES), intIp(r));
       const clumsy = intIp(r);
@@ -818,9 +818,9 @@ const G08: Gen[] = [
       const L: string[] = [];
       for (let i = 0; i < 8 + lv * 6; i++) {
         const beacon = r.next() < 0.3;
-        L.push(`2077-11-12T09:${pad2(i % 60)}:00 ${beacon ? infected : r.pick(pcs)} query ${beacon ? ioc : r.pick(['mail.azienda.nc', 'www.nc-news.net', 'update.nightos.net', 'calendar.azienda.nc'])}`);
+        L.push(`2045-11-12T09:${pad2(i % 60)}:00 ${beacon ? infected : r.pick(pcs)} query ${beacon ? ioc : r.pick(['mail.azienda.nc', 'www.nc-news.net', 'update.nightos.net', 'calendar.azienda.nc'])}`);
       }
-      L.push(`2077-11-12T10:00:00 ${infected} query ${ioc}`);
+      L.push(`2045-11-12T10:00:00 ${infected} query ${ioc}`);
       write(c, 'dns.log', L.join('\n') + '\n');
       return {
         title: 'Il battito',
@@ -913,8 +913,8 @@ const G10: Gen[] = [
       const { r, lv } = c;
       const domain = `${r.pick(WORDS)}${r.int(1, 99)}.nc`;
       const subs = r.shuffle(['www', 'mail', 'vpn', 'shop', 'api', 'portale', 'cdn', 'intranet']).slice(0, 3 + lv);
-      const old = `${r.pick(['dev-old', 'test', 'vecchio', 'beta', 'staging-2073'])}.${domain}`;
-      const list = r.shuffle([...subs.map((s) => ({ logged: `2077-${pad2(r.int(1, 10))}-${pad2(r.int(1, 28))}`, name: `${s}.${domain}` })), { logged: `${r.int(2069, 2073)}-${pad2(r.int(1, 12))}-01`, name: old }]);
+      const old = `${r.pick(['dev-old', 'test', 'vecchio', 'beta', 'staging-2041'])}.${domain}`;
+      const list = r.shuffle([...subs.map((s) => ({ logged: `2045-${pad2(r.int(1, 10))}-${pad2(r.int(1, 28))}`, name: `${s}.${domain}` })), { logged: `${r.int(2037, 2041)}-${pad2(r.int(1, 12))}-01`, name: old }]);
       addDomain(domain, { A: [pubIp(r)] }, undefined, list);
       return {
         title: 'Il sottodominio dimenticato',
@@ -981,7 +981,7 @@ const G12: Gen[] = [
       let t = 600;
       const ev = (id: number, host: string, u: string, d: string) => {
         t += r.int(1, 9);
-        L.push(`2077-11-12 ${time(t * 60).slice(0, 5)},${id},${host},${u},${d}`);
+        L.push(`2045-11-12 ${time(t * 60).slice(0, 5)},${id},${host},${u},${d}`);
       };
       const hosts = r.shuffle(['PC-01', 'PC-02', 'PC-07', 'PC-12', 'WS-03', 'WS-21']).slice(0, 2 + lv);
       let fails = 0;
@@ -1019,7 +1019,7 @@ const G13: Gen[] = [
       const names = r.shuffle(['foto', 'backup', 'fatture', 'log', 'sito', 'export', 'clienti', 'archivio']).slice(0, 3 + lv).map((n) => `${r.pick(WORDS)}-${n}-${r.int(10, 99)}`);
       const pub = r.pick(names);
       const lines = names.map(
-        (n) => `  { "Bucket": "${n}", "Statement": [{ "Effect": "Allow", "Principal": ${n === pub ? '"*"' : `{"AWS": "arn:aws:iam::2077:role/${r.pick(['sito', 'backup', 'app'])}"}`}, "Action": "s3:GetObject" }] }`,
+        (n) => `  { "Bucket": "${n}", "Statement": [{ "Effect": "Allow", "Principal": ${n === pub ? '"*"' : `{"AWS": "arn:aws:iam::2045:role/${r.pick(['sito', 'backup', 'app'])}"}`}, "Action": "s3:GetObject" }] }`,
       );
       write(c, 'storage.json', '[\n' + lines.join(',\n') + '\n]\n');
       return {
@@ -1051,7 +1051,7 @@ export const REPAIRS: Gen[] = [
     make: (c) => {
       const { r } = c;
       const dest = r.pick(['copie', 'salvataggi', 'archivio', 'backup']);
-      const day = `2077-11-${pad2(r.int(10, 28))}`;
+      const day = `2045-11-${pad2(r.int(10, 28))}`;
       write(c, 'errore.log', [`${day} 01:15:02 backup: avvio copia di dati.txt`, `${day} 01:15:02 backup: cp: impossibile creare '${c.dir}/${dest}/dati.txt': No such file or directory`, `${day} 01:15:02 backup: FALLITO`].join('\n') + '\n');
       write(c, 'dati.txt', 'ordini del giorno\n');
       const target = `${c.sh.home}/${c.dir}/${dest}/dati.txt`;
@@ -1226,7 +1226,7 @@ export const STORIES: Record<string, string[]> = {
     `@rook: Un cliente ha ereditato il portatile di un ex socio e giura che "non c'è niente". Io non mi fido delle cartelle che sembrano vuote. Tu?`,
   ],
   'conta-file': [
-    `@rook: Il ripperdoc di Kabuki chiude l'ambulatorio e deve consegnare l'archivio al nuovo proprietario. Vuole un inventario preciso prima di firmare.`,
+    `@rook: Il ripperdoc di Little Europe chiude l'ambulatorio e deve consegnare l'archivio al nuovo proprietario. Vuole un inventario preciso prima di firmare.`,
     `@nyx: Prima di toccare un sistema si fa l'inventario: cosa c'è e quanto. Se non sai cosa avevi, non saprai mai cosa ti manca dopo un incidente.`,
   ],
   crea: [
@@ -1278,7 +1278,7 @@ export const STORIES: Record<string, string[]> = {
     `@nyx: Il sito è su, ma qualcuno ci ha frugato. Il log degli accessi racconta tutto, se sai leggerlo.`,
   ],
   spraying: [
-    `@nyx: Turno al SOC di Arasaka Logistics. Nessun account è stato bloccato, eppure qualcosa non torna: pochi tentativi, ma su tanti utenti. Indaga.`,
+    `@nyx: Turno al SOC di Militech Logistica. Nessun account è stato bloccato, eppure qualcosa non torna: pochi tentativi, ma su tanti utenti. Indaga.`,
     `@rook: Il cliente dice che "le password sbagliate capitano". Vero. Ma non a venti dipendenti nello stesso minuto.`,
   ],
   beacon: [

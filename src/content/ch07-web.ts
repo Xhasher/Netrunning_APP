@@ -221,7 +221,7 @@ Per il report del jukebox:
           body: `Anche il server web scrive un log: ogni richiesta ricevuta diventa una riga in \`access.log\`. Mama te ne ha copiato uno in \`web/access.log\`. Il formato standard è questo:
 
 \`\`\`
-203.0.113.50 - - [12/Nov/2077:20:01:13 +0100] "GET /admin/ HTTP/1.1" 404 196 "-" "Mozilla/5.0 ..."
+203.0.113.50 - - [12/Nov/2045:20:01:13 +0100] "GET /admin/ HTTP/1.1" 404 196 "-" "Mozilla/5.0 ..."
 \`\`\`
 
 Contando le parole separate da spazi:

@@ -105,7 +105,7 @@ La difesa numero uno si chiama **backup**: una copia dei dati, tenuta **scollega
         {
           kind: 'task',
           title: 'Il secondo cliente',
-          body: `@rook: Caso B, l'officina. La fattura era quella vera, è arrivata come sempre, si leggeva benissimo. Ma un dato dentro non era più quello giusto, e diciottomila eddies sono finiti a qualcun altro.
+          body: `@rook: Caso B, l'officina. La fattura era quella vera, è arrivata come sempre, si leggeva benissimo. Ma un dato dentro non era più quello giusto, e diciottomila eurobuck sono finiti a qualcun altro.
 
 Quale proprietà?`,
           objective: 'Caso B: quale proprietà è stata violata?',
@@ -453,7 +453,7 @@ Perché ti serve: chi attacca deve riuscire in **tutte** le fasi. A chi difende 
 
 **Contro le password:**
 - **brute force** ("forza bruta"): provare migliaia di password, una dopo l'altra, sullo stesso account
-- **password spraying**: provare poche password comunissime ("Estate2077!") su tanti account diversi
+- **password spraying**: provare poche password comunissime ("Estate2045!") su tanti account diversi
 - **credential stuffing**: prendere email e password rubate a un sito e riprovarle su tutti gli altri
 
 **Contro i servizi:**
@@ -516,7 +516,7 @@ Perché ti serve: chi attacca deve riuscire in **tutte** le fasi. A chi difende 
           title: 'Nessuna finestra rotta',
           body: `Le sei. Il telefono di Rook squilla. Lui ascolta, chiude, e ti guarda.
 
-@rook: Lo studio dentistico di via Kabuki è stato svuotato stanotte. Archivi dei pazienti, fatture, tutto. Nessuna finestra rotta, nessun allarme. Sono entrati con un account **valido**. Voglio sapere quale, e perché era così facile.
+@rook: Lo studio dentistico di Little Europe è stato svuotato stanotte. Archivi dei pazienti, fatture, tutto. Nessuna finestra rotta, nessun allarme. Sono entrati con un account **valido**. Voglio sapere quale, e perché era così facile.
 
 @nyx: Oggi gli attaccanti quasi non "bucano" più niente. **Entrano con la password di qualcuno.** Per questo la difesa più importante, oggi, è proteggere l'identità.
 
@@ -553,7 +553,7 @@ L'**autenticazione a più fattori**, **MFA** in sigla, ne chiede almeno **due di
 - **la lunghezza conta più dei simboli strani**. \`cavallo-batteria-graffetta-corretto\` è molto più robusta di \`P@ssw0rd!\`, ed è anche più facile da ricordare
 - **una password diversa per ogni servizio**. Sempre
 - **un gestore di password** (*password manager*) che le ricorda tutte per te. Tu ne ricordi una sola, lunga
-- **niente cambio obbligato ogni tre mesi**. Produce solo \`Estate2077!\` seguita da \`Autunno2077!\`. Si cambia quando c'è il sospetto che sia stata rubata
+- **niente cambio obbligato ogni tre mesi**. Produce solo \`Estate2045!\` seguita da \`Autunno2045!\`. Si cambia quando c'è il sospetto che sia stata rubata
 - **rifiutare le password già rubate**: quelle che compaiono in elenchi trapelati da altri siti
 
 Perché una password diversa per ogni servizio? Per il **credential stuffing** che hai visto prima. Quando un sito viene violato, le coppie email e password finiscono in vendita. Dei programmi le riprovano in automatico su posta, banca, social. Se la riusi, cadono tutte insieme.
@@ -595,7 +595,7 @@ Uno di questi era la porta perfetta: molti permessi, nessun secondo fattore, pas
           objective: 'Quale account era il più esposto?',
           hints: [
             'Cerca tra gli account con ruolo di amministratore quello senza MFA.',
-            'Guarda anche la data della password: una è del 2071.',
+            'Guarda anche la data della password: una è del 2039.',
             'flag svc.backup',
           ],
           answer: ['svc.backup'],

@@ -302,7 +302,7 @@ doc('file', {
     'È fondamentale in sicurezza: un file chiamato "fattura.pdf" potrebbe essere in realtà un eseguibile o uno script. L\'estensione si cambia in un secondo, il contenuto no.',
   ],
   examples: [
-    ['file osint/catalogo_2077.pdf', 'è davvero un PDF?'],
+    ['file osint/catalogo_2045.pdf', 'è davvero un PDF?'],
     ['file cripto/messaggio.txt', 'riconosce un testo che sembra Base64'],
     ['file /bin/ls /etc/passwd', 'un eseguibile e un file di testo, a confronto'],
   ],

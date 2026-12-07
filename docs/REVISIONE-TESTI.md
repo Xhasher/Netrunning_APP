@@ -13,7 +13,7 @@ Per ogni capitolo ho guardato tre cose:
 Il gioco è adatto all'insegnamento, dal livello zero fino al livello junior.
 
 - **Progressione**: ogni comando arriva quando serve, con un esempio vero, gli errori tipici e un esercizio subito dopo. Le idee difficili, come la pipe, i permessi, la crittografia e Active Directory, sono introdotte con immagini concrete prima del termine tecnico.
-- **Metodo prima dello strumento**: lo stesso schema torna più volte, dal bar di Mama al SOC di Arasaka:
+- **Metodo prima dello strumento**: lo stesso schema torna più volte, dal bar di Mama al SOC di Militech:
   - guardare prima di toccare;
   - conservare le prove;
   - contenere prima di cancellare;

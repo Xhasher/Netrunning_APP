@@ -1,7 +1,8 @@
 // Esami simulati: domande da quiz delle missioni, banca di scenari e carte di Memoria,
 // bilanciate per capitolo, a tempo, con soglia di superamento come nelle certificazioni.
 
-import { CHAPTERS } from '../content';
+import { CHAPTERS, chaptersOf } from '../content';
+import type { CampaignId } from './types';
 import { EXAM_BANK } from '../content/exam-bank';
 import { buildCards, exerciseFor, shuffle } from './cards';
 
@@ -63,21 +64,31 @@ function fromOptions(chapter: string, question: string, options: string[], corre
 }
 
 /** Tutte le domande disponibili. Con onlyDone, solo dai capitoli con almeno una missione completata. */
-export function examPool(completed: readonly string[], known: readonly string[], onlyDone: boolean, rnd: Rnd = Math.random): ExamQ[] {
-  const done = new Set(completed);
-  const allIds = CHAPTERS.flatMap((c) => c.missions.map((m) => m.id));
-  const studied = new Set(CHAPTERS.filter((c) => c.missions.some((m) => done.has(m.id))).map((c) => c.id));
+export function examPool(
+  completed: readonly string[],
+  known: readonly string[],
+  onlyDone: boolean,
+  campaign: CampaignId = 'cyber',
+  rnd: Rnd = Math.random,
+): ExamQ[] {
+  // solo i capitoli della campagna in corso: un esame di Cybersecurity non chiede di web hacking e viceversa
+  const chapters = chaptersOf(campaign);
+  const allIds = chapters.flatMap((c) => c.missions.map((m) => m.id));
+  const inCampaign = new Set(allIds);
+  const done = new Set(completed.filter((id) => inCampaign.has(id)));
+  const studied = new Set(chapters.filter((c) => c.missions.some((m) => done.has(m.id))).map((c) => c.id));
   const pool: ExamQ[] = [];
 
-  for (const c of CHAPTERS)
+  for (const c of chapters)
     for (const m of c.missions) {
       if (onlyDone && !done.has(m.id)) continue;
       for (const s of m.steps) if (s.kind === 'quiz') pool.push(fromOptions(c.id, s.question, s.options, s.correct, s.explain, rnd));
     }
-  for (const q of EXAM_BANK) if (!onlyDone || studied.has(q.chapter)) pool.push(fromOptions(q.chapter, q.question, q.options, q.correct, q.explain, rnd));
+  const chIds = new Set(chapters.map((c) => c.id));
+  for (const q of EXAM_BANK) if (chIds.has(q.chapter) && (!onlyDone || studied.has(q.chapter))) pool.push(fromOptions(q.chapter, q.question, q.options, q.correct, q.explain, rnd));
 
   // carte di Memoria a scelta multipla (solo codici e concetti, non i comandi)
-  const cards = buildCards(onlyDone ? completed : allIds, onlyDone ? known : []).filter((c) => c.kind === 'fact');
+  const cards = buildCards(onlyDone ? [...done] : allIds, onlyDone ? known : []).filter((c) => c.kind === 'fact');
   for (const card of cards) {
     const ex = exerciseFor(card, 0, rnd);
     if (ex.type !== 'choice') continue;
@@ -156,6 +167,8 @@ export function chapterName(id: string): string {
 
 export interface ExamRecord {
   kind: ExamKind;
+  /** campagna dell'esame teorico (assente nei salvataggi vecchi = cyber) */
+  campaign?: CampaignId;
   /** giorno (vedi today()) */
   day: number;
   score: number;

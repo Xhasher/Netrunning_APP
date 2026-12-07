@@ -24,7 +24,7 @@ export function addSocFiles(sh: Shell): void {
   const mine = { owner: sh.user, group: sh.user };
   const w = (rel: string, lines: string[]) => sh.localFs.writeFile(`${sh.home}/soc/${rel}`, lines.join('\n') + '\n', mine);
   w('LEGGIMI.txt', [
-    '=== ARASAKA LOGISTICS · SOC · TURNO DEL MATTINO (13/11/2077) ===',
+    '=== ARASAKA LOGISTICS · SOC · TURNO DEL MATTINO (13/11/2045) ===',
     '',
     'Ruolo nel turno: L1 (primo livello). Smisti gli allarmi,',
     'chiudi quelli che non sono un problema, passi al L2 quelli seri.',
@@ -67,9 +67,9 @@ export function addSocFiles(sh: Shell): void {
     'LAB-TEST-03   BASSO     laboratorio, nessun dato reale',
   ]);
   w('vpn.log', [
-    '2077-11-13 07:55:10 VPN-GW utente=a.berg     ip=10.0.3.12     esito=ok  paese=IT',
-    '2077-11-13 08:14:51 VPN-GW utente=k.tanaka   ip=203.0.113.140 esito=ok  paese=DE  mfa=ok  dispositivo=PORT-KT-01',
-    '2077-11-13 08:40:02 VPN-GW utente=l.moreau   ip=10.0.3.33     esito=ok  paese=IT',
+    '2045-11-13 07:55:10 VPN-GW utente=a.berg     ip=10.0.3.12     esito=ok  paese=IT',
+    '2045-11-13 08:14:51 VPN-GW utente=k.tanaka   ip=203.0.113.140 esito=ok  paese=DE  mfa=ok  dispositivo=PORT-KT-01',
+    '2045-11-13 08:40:02 VPN-GW utente=l.moreau   ip=10.0.3.33     esito=ok  paese=IT',
   ]);
   w('trasferte.txt', ['# trasferte della settimana', 'k.tanaka    Francoforte (DE)   11-14 novembre   fiera della logistica', 'p.ivanova   Milano (IT)        13 novembre      cliente']);
   w('manutenzioni.txt', [
@@ -78,7 +78,7 @@ export function addSocFiles(sh: Shell): void {
     'CHG-2235  14/11 22:00-23:00  aggiornamento firewall perimetrale                            resp: Rete',
   ]);
   w('edr-PC-AMM-07.txt', [
-    'EDR · PC-AMM-07 · utente r.costa · 13/11/2077',
+    'EDR · PC-AMM-07 · utente r.costa · 13/11/2045',
     '',
     '09:01:47  OUTLOOK.EXE     apre allegato "fattura_novembre.docm"',
     `09:01:47  file            fattura_novembre.docm  sha256=${DOCM_HASH}`,
@@ -123,7 +123,7 @@ export const CHSOC: Chapter = {
         {
           kind: 'lesson',
           title: 'Primo giorno da L1',
-          body: `@rook: Il SIEM, ATT&CK, la caccia e il primo incidente li hai visti. Ora Arasaka Logistics vuole vedere se reggi un turno intero nel suo SOC: turno del mattino, livello 1. Niente eroismi, devi far scorrere la coda.
+          body: `@rook: Il SIEM, ATT&CK, la caccia e il primo incidente li hai visti. Ora Militech Logistica vuole vedere se reggi un turno intero nel suo SOC: turno del mattino, livello 1. Niente eroismi, devi far scorrere la coda.
 
 @nyx: Un SOC è organizzato a livelli:
 - **L1** (primo livello): guarda ogni allarme, chiude quelli innocui, documenta, passa al L2 quelli seri. È qui che si entra.

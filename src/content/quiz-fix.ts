@@ -78,7 +78,7 @@ export const FIX: Record<string, Fix> = {
   'Cambiando `ordine.php?id=1038` in `id=1037` vedi l\'ordine di un altro cliente. Come si chiama?': { r: 'IDOR', w: ['XSS', 'SQL injection', 'Phishing'] },
 
   // ---------------------------------------------------------------- 06 · PY · PT · 08 · SOC · 09 · 10 · 11 · PT (blocco 2)
-  'Quale di queste password è la più robusta?': { w: ['qwertyuiopasdfghjklzxcvbnm', 'Mario-Rossi-Torino-1985!', 'P@ssw0rd-2077-Admin!!'] },
+  'Quale di queste password è la più robusta?': { w: ['qwertyuiopasdfghjklzxcvbnm', 'Mario-Rossi-Torino-1985!', 'P@ssw0rd-2045-Admin!!'] },
   'Cosa stampa questo codice?\n```\nporte = [22, 80, 443]\nfor p in porte:\n    if p == 80:\n        continue\n    print(p)\n```': { w: ['22, 80 e 443, su tre righe', 'solo 80, su una riga', 'niente: il ciclo non stampa'] },
   'Quale elenco descrive bene una segnalazione in un report?': { r: 'Titolo, gravità, impatto, rimedio', w: ['Solo il comando usato e il suo output', 'Nome del cliente, data e firma', 'Un giudizio sugli sviluppatori'] },
   'Una regola dice "allarme se un utente ha 5 login falliti in 10 minuti". Perché non rileva il password spraying?': { r: 'Lo spraying fa un tentativo per utente', w: ['Lo spraying usa password molto lunghe', 'Lo spraying non lascia tracce nei log', 'Lo spraying colpisce un utente solo'] },
@@ -88,7 +88,7 @@ export const FIX: Record<string, Fix> = {
   'Perché un dominio contattato "ogni 10 minuti, sempre allo stesso modo" è sospetto?': { r: 'La regolarità è tipica di un beacon C2', w: ['Il DNS non va mai usato dai server', 'Un dominio non va contattato due volte', 'Non è sospetto: è un aggiornamento'] },
   'Cos\'è un IOC?': { r: 'Una traccia riconoscibile di un attacco', w: ['Un programma antivirus gratuito', 'Un tipo di firewall per server', 'Un livello del SOC (dopo il L3)'] },
   'Qual è la differenza tra threat hunting e gestione degli allarmi?': { r: 'Nel hunting cerchi da un\'ipotesi, senza allarme', w: ['Nessuna: sono due nomi della stessa attività', 'Il hunting si fa solo dopo un incidente chiuso', 'Il hunting lo fa il L1, gli allarmi il L3'] },
-  'Un\'email ha SPF, DKIM e DMARC tutti "pass", per il dominio `arasaka-fatture.nc`. Cosa puoi concludere?': { r: 'Solo che viene da quel dominio, non chi è', w: ['Che è un\'email legittima di Arasaka', 'Che è sicuramente phishing', 'Niente: questi controlli non servono'] },
+  'Un\'email ha SPF, DKIM e DMARC tutti "pass", per il dominio `militech-fatture.nc`. Cosa puoi concludere?': { r: 'Solo che viene da quel dominio, non chi è', w: ['Che è un\'email legittima di Militech', 'Che è sicuramente phishing', 'Niente: questi controlli non servono'] },
   'Un utente ha inserito la password in una pagina di phishing 20 minuti fa. Qual è la prima azione?': { r: 'Nuova password e sessioni chiuse', w: ['Cancellare l\'email dalla sua casella', 'Iscriverlo a un corso di formazione', 'Aspettare di vedere cosa succede'] },
   'Hai confermato che un server è compromesso e l\'attaccante è ancora collegato. Qual è la scelta migliore come primo contenimento?': { r: 'Isolarlo dalla rete, lasciandolo acceso', w: ['Spegnerlo subito dal pulsante', 'Cancellare i file sospetti e riavviare', 'Aspettare la fine del turno'] },
   'Perché si raggruppano gli allarmi uguali in un solo ticket?': { r: 'Sono un solo evento: si gestisce una volta', w: ['Il SIEM mostra un allarme per regola', 'Per chiuderli tutti come falsi positivi', 'Per non far vedere quanti sono al capo'] },
@@ -155,7 +155,7 @@ export const FIX: Record<string, Fix> = {
   'A cosa serve calcolare lo SHA-256 dell\'immagine di un disco subito dopo l\'acquisizione?': { r: 'A dimostrare che la copia non cambia', w: ['A comprimere l\'immagine del disco', 'A recuperare i file cancellati', 'A cifrare il disco per proteggerlo'] },
   'Cosa sono i "magic bytes"?': { r: 'I primi byte, che dicono il vero tipo', w: ['Gli ultimi byte, che dicono la data', 'Byte cifrati con una chiave segreta', 'Un errore del disco nei primi settori'] },
   'A cosa serve `strings` su un file sospetto?': { r: 'A estrarre i testi leggibili, senza eseguirlo', w: ['A cancellarlo in modo sicuro dal disco', 'A cambiargli estensione in .txt', 'A cifrarlo prima di spedirlo al SOC'] },
-  'Un file ha Modified: 2069-03-01 e Changed: ieri alle 03:12. Cosa sospetti?': { r: 'Timestomping: la data è falsificata', w: ['Niente: è un file molto vecchio', 'Che il file è stato solo letto', 'Che l\'orologio del server è rotto'] },
+  'Un file ha Modified: 2037-03-01 e Changed: ieri alle 03:12. Cosa sospetti?': { r: 'Timestomping: la data è falsificata', w: ['Niente: è un file molto vecchio', 'Che il file è stato solo letto', 'Che l\'orologio del server è rotto'] },
   'Cos\'è il timestomping?': { r: 'Falsificare le date di un file', w: ['Comprimere i log più vecchi', 'Sincronizzare l\'orologio del server', 'Cancellare la cronologia dei comandi'] },
   'Cos\'è il processo joiner-mover-leaver?': { r: 'Gli accessi di chi entra, cambia ruolo, esce', w: ['Un turno a rotazione del SOC su tre livelli', 'Un metodo di backup in tre passaggi', 'Una tecnica di movimento laterale'] },
   'Perché un account di servizio non si protegge con la MFA?': { r: 'Lo usa un programma, non una persona', w: ['È meno importante degli altri account', 'È sempre disabilitato di notte', 'Non ha nessuna password da proteggere'] },

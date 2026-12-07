@@ -326,7 +326,7 @@ Hai trovato **tutte** e tre le forme di persistenza (account, cron, beacon). Se 
       hostname: 'clinica',
       fs,
       users: ['root'],
-      banner: ['Welcome to Ubuntu 18.04.6 LTS (GNU/Linux)', '', ' * Last login: Thu Nov 12 22:42:11 2077 from 198.51.100.66'],
+      banner: ['Welcome to Ubuntu 18.04.6 LTS (GNU/Linux)', '', ' * Last login: Sun Nov 12 22:42:11 2045 from 198.51.100.66'],
     });
   },
 };
@@ -407,7 +407,7 @@ const OP03: Operation = {
             '<html><head><title>Area staff</title></head><body>',
             '  <h2>Area staff</h2>',
             '  <form method="POST">Utente <input name="u"> Password <input type="password" name="p"></form>',
-            '  <!-- account di prova per il tecnico: tecnico / Radio2077 (ricordarsi di toglierlo!) -->',
+            '  <!-- account di prova per il tecnico: tecnico / Radio2045 (ricordarsi di toglierlo!) -->',
             '</body></html>',
           ].join('\n'),
         },
@@ -520,7 +520,7 @@ Raccomandazioni per l'autorità portuale:
     const p2 = (n: number) => String(n).padStart(2, '0');
     const web: string[] = [];
     const add = (m: number, ip: string, req: string, st: number) =>
-      web.push(`${ip} - - [10/Nov/2077:14:${p2(m)}:00 +0100] "${req} HTTP/1.1" ${st} 512 "-" "Mozilla/5.0"`);
+      web.push(`${ip} - - [10/Nov/2045:14:${p2(m)}:00 +0100] "${req} HTTP/1.1" ${st} 512 "-" "Mozilla/5.0"`);
     add(1, '10.0.3.4', 'GET /', 200);
     add(3, '10.0.3.9', 'GET /orari-navi', 200);
     add(10, '192.0.2.200', 'GET /upload/', 200);
@@ -645,7 +645,7 @@ Raccomandazioni:
     fs.writeFile(
       `${d}/inventario.txt`,
       [
-        '# inventario ufficiale dei dispositivi di rete (aggiornato 01/11/2077)',
+        '# inventario ufficiale dei dispositivi di rete (aggiornato 01/11/2045)',
         '10.30.0.1   02:aa:00:00:00:01  router-depositi',
         '10.30.0.10  02:aa:00:00:00:10  server-monitoraggio',
         '10.30.0.21  02:aa:00:00:00:21  controller-linea-1',
@@ -675,7 +675,7 @@ Raccomandazioni:
         '02:10:01.300000 IP 10.30.0.21.23 > 10.30.0.40.51000: Flags [P.], length 9: login: ',
         '02:10:02.900000 IP 10.30.0.40.51000 > 10.30.0.21.23: Flags [P.], length 8: tecnico',
         '02:10:03.000000 IP 10.30.0.21.23 > 10.30.0.40.51000: Flags [P.], length 10: Password: ',
-        '02:10:04.700000 IP 10.30.0.40.51000 > 10.30.0.21.23: Flags [P.], length 10: Tram2077!',
+        '02:10:04.700000 IP 10.30.0.40.51000 > 10.30.0.21.23: Flags [P.], length 10: Tram2045!',
         '02:10:04.800000 IP 10.30.0.21.23 > 10.30.0.40.51000: Flags [P.], length 26: Benvenuto, controller L1',
       ].join('\n') + '\n',
       own,
@@ -738,14 +738,14 @@ Ci sono **4 problemi** da segnalare con \`report\`.`,
       title: 'Un sottodominio dimenticato ancora attivo',
       answers: ['old.scantinato.nc'],
       hints: ['Cerca nei log dei certificati.', 'crtsh scantinato.nc: guarda i nomi e le date', 'report old.scantinato.nc'],
-      explain: `\`old.scantinato.nc\`, certificato del 2073, risolve ancora un IP: è la vecchia webmail che nessuno usa più ma che è ancora accesa.`,
+      explain: `\`old.scantinato.nc\`, certificato del 2041, risolve ancora un IP: è la vecchia webmail che nessuno usa più ma che è ancora accesa.`,
     },
     {
       id: 'cve',
       title: 'Una vulnerabilità nota su quel sottodominio',
-      answers: ['cve-2077-0901', 'roundcube'],
-      hints: ['L\'elenco dei servizi dice quale software gira su old.scantinato.nc.', 'cat scantinato/servizi.txt e poi cve roundcube 1.4.1', 'report CVE-2077-0901'],
-      explain: `Roundcube 1.4.1 è colpito da **CVE-2077-0901** (CVSS 8.8): una email preparata ad arte può eseguire codice nel browser di chi la apre. Su un server dimenticato, nessuno lo aggiornerà mai. Correzione: spegnere la vecchia webmail.`,
+      answers: ['cve-2045-0901', 'roundcube'],
+      hints: ['L\'elenco dei servizi dice quale software gira su old.scantinato.nc.', 'cat scantinato/servizi.txt e poi cve roundcube 1.4.1', 'report CVE-2045-0901'],
+      explain: `Roundcube 1.4.1 è colpito da **CVE-2045-0901** (CVSS 8.8): una email preparata ad arte può eseguire codice nel browser di chi la apre. Su un server dimenticato, nessuno lo aggiornerà mai. Correzione: spegnere la vecchia webmail.`,
     },
     {
       id: 'meta',
@@ -780,17 +780,17 @@ Ci sono **4 problemi** da segnalare con \`report\`.`,
       },
       {
         registrar: 'NC Domini S.p.A.',
-        created: '2069-06-01',
-        expires: '2078-06-01',
+        created: '2037-06-01',
+        expires: '2046-06-01',
         registrant: 'Lo Scantinato di M. Reyes',
         techEmail: 'mama.reyes@scantinato.nc',
         nameServers: ['ns1.nc-hosting.nc'],
       },
       [
-        { logged: '2077-06-10', name: 'scantinato.nc' },
-        { logged: '2077-06-10', name: 'www.scantinato.nc' },
-        { logged: '2073-02-11', name: 'old.scantinato.nc' },
-        { logged: '2077-06-10', name: 'mail.scantinato.nc' },
+        { logged: '2045-06-10', name: 'scantinato.nc' },
+        { logged: '2045-06-10', name: 'www.scantinato.nc' },
+        { logged: '2041-02-11', name: 'old.scantinato.nc' },
+        { logged: '2045-06-10', name: 'mail.scantinato.nc' },
       ],
     );
     addDomain('www.scantinato.nc', { A: ['198.51.100.90'] });
@@ -906,8 +906,8 @@ Nessuno di questi è un attacco sofisticato: sono **errori di configurazione**, 
       ['/opt/pos/pos-server', 'rwxr-x---', 'pos'],
     ])
       fs.writeFile(f, '\u007fELF (programma binario)', { perms: mode, owner });
-    fs.writeFile('/etc/pos/app.conf', 'porta=8443\nvaluta=eurodollari\n', { perms: 'rw-r--r--' });
-    fs.writeFile('/etc/pos/db.conf', '[database]\nhost=127.0.0.1\nuser=pos\npassword=Incassi#2077\n', { perms: 'rw-r--r--', owner: 'root', group: 'pos' });
+    fs.writeFile('/etc/pos/app.conf', 'porta=8443\nvaluta=eurobuck\n', { perms: 'rw-r--r--' });
+    fs.writeFile('/etc/pos/db.conf', '[database]\nhost=127.0.0.1\nuser=pos\npassword=Incassi#2045\n', { perms: 'rw-r--r--', owner: 'root', group: 'pos' });
     fs.writeFile('/etc/ssh/sshd_config', ['Port 22', 'PermitRootLogin no', 'PasswordAuthentication no'].join('\n') + '\n');
     fs.writeFile('/etc/vsftpd.conf', 'anonymous_enable=NO\nlocal_enable=YES\n');
     sh.net.hosts.push(host('10.20.0.70', ['cassa-nuova.lan', 'cassa-nuova'], [[21, 'ftp', 'vsftpd 3.0.5'], [22, 'ssh', 'OpenSSH 8.9p1'], [8443, 'https', 'pos-server']]));
@@ -1139,9 +1139,9 @@ Hai completato tutte le Operazioni. Il deck resta tuo: rigioca quando vuoi, e po
       `${d}/storage.json`,
       [
         '[',
-        '  { "Bucket": "scantinato-prenotazioni", "Statement": [{ "Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::2077:role/sito"}, "Action": "s3:PutObject" }] },',
+        '  { "Bucket": "scantinato-prenotazioni", "Statement": [{ "Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::2045:role/sito"}, "Action": "s3:PutObject" }] },',
         '  { "Bucket": "scantinato-backup", "Statement": [{ "Effect": "Allow", "Principal": "*", "Action": "s3:GetObject" }] },',
-        '  { "Bucket": "scantinato-sito", "Statement": [{ "Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::2077:role/cdn"}, "Action": "s3:GetObject" }] }',
+        '  { "Bucket": "scantinato-sito", "Statement": [{ "Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::2045:role/cdn"}, "Action": "s3:GetObject" }] }',
         ']',
       ].join('\n') + '\n',
       own,
@@ -1168,7 +1168,7 @@ Hai completato tutte le Operazioni. Il deck resta tuo: rigioca quando vuoi, e po
       ].join('\n') + '\n',
       own,
     );
-    sh.fs.writeFile(`${d}/logging.txt`, ['CloudTrail: DISATTIVATO', 'Motivo (nota del nipote): "costava 3 eurodollari al mese"'].join('\n') + '\n', own);
+    sh.fs.writeFile(`${d}/logging.txt`, ['CloudTrail: DISATTIVATO', 'Motivo (nota del nipote): "costava 3 eurobuck al mese"'].join('\n') + '\n', own);
   },
 };
 

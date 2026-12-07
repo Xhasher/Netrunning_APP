@@ -12,7 +12,7 @@ import type { Shell } from '../engine/shell';
 import type { ActivityMeta, Difficulty } from './engine';
 import { skillsInLine } from './skills';
 
-const SEEDS = [11, 2077, 424242];
+const SEEDS = [11, 2045, 424242];
 
 let scratch: Shell | null = null;
 const deck = (): Shell => (scratch ??= buildWorld('prova'));

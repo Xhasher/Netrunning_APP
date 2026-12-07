@@ -1118,7 +1118,7 @@ const ADMIN: PalEx[] = [
       c.sh.localFs.mkdirp('/var/lib/nightos', root);
       c.sh.localFs.writeFile(
         SVC_FILE,
-        encodeUnits(pick.map(([name, desc]) => ({ name, desc, state: name === bad ? 'failed' : 'active', enabled: true, pid: name === bad ? 0 : c.r.int(300, 3000), mem: `${c.r.int(1, 90)}.${c.r.int(0, 9)}M`, since: 'Thu 2077-11-12 06:00:00 CET; 15h ago' }))),
+        encodeUnits(pick.map(([name, desc]) => ({ name, desc, state: name === bad ? 'failed' : 'active', enabled: true, pid: name === bad ? 0 : c.r.int(300, 3000), mem: `${c.r.int(1, 90)}.${c.r.int(0, 9)}M`, since: 'Thu 2045-11-12 06:00:00 CET; 15h ago' }))),
         root,
       );
       mkdir(c);
@@ -1142,7 +1142,7 @@ const ADMIN: PalEx[] = [
       c.sh.localFs.mkdirp('/var/lib/nightos', root);
       c.sh.localFs.writeFile(
         SVC_FILE,
-        encodeUnits(pick.map(([name, desc]) => ({ name, desc, state: 'active', enabled: name === target ? en : true, pid: c.r.int(300, 3000), mem: '4.0M', since: 'Thu 2077-11-12 06:00:00 CET; 15h ago' }))),
+        encodeUnits(pick.map(([name, desc]) => ({ name, desc, state: 'active', enabled: name === target ? en : true, pid: c.r.int(300, 3000), mem: '4.0M', since: 'Thu 2045-11-12 06:00:00 CET; 15h ago' }))),
         root,
       );
       mkdir(c);
@@ -1649,8 +1649,8 @@ const SECOND: PalEx[] = [
     lv: 1,
     make: (c) => {
       const domain = `${c.r.pick(WORDS)}-${c.r.pick(['shop', 'pay', 'login', 'verifica'])}${c.r.int(1, 99)}.nc`;
-      const created = `2077-11-${String(c.r.int(1, 14)).padStart(2, '0')}`;
-      addDomain(domain, { A: [`203.0.113.${c.r.int(2, 250)}`] }, { registrar: 'Night Domains Ltd', created, expires: '2078-11-30', registrant: 'Privacy protetta', techEmail: 'abuse@nightdomains.nc', nameServers: ['ns1.nightdomains.nc'] });
+      const created = `2045-11-${String(c.r.int(1, 14)).padStart(2, '0')}`;
+      addDomain(domain, { A: [`203.0.113.${c.r.int(2, 250)}`] }, { registrar: 'Night Domains Ltd', created, expires: '2046-11-30', registrant: 'Privacy protetta', techEmail: 'abuse@nightdomains.nc', nameServers: ['ns1.nightdomains.nc'] });
       return {
         title: 'Quanti anni ha?',
         prompt: `Un'email sospetta porta a \`${domain}\`. Quando è stato registrato il dominio? Invia la data (AAAA-MM-GG).\n\n?? Un dominio nato pochi giorni prima di una campagna di phishing è un indizio forte.`,

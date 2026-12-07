@@ -58,8 +58,8 @@ cat cloud/bucket-policy.json
 
 \`"Principal": "*"\` vuol dire "**chiunque**", anche senza account. Come si chiama il bucket esposto? Invialo con \`flag\`.`,
           objective: 'Trova il bucket leggibile da chiunque.',
-          hints: ['cat cloud/bucket-policy.json', 'flag neonottica-scontrini-2077'],
-          answer: ['neonottica-scontrini-2077'],
+          hints: ['cat cloud/bucket-policy.json', 'flag neonottica-scontrini-2045'],
+          answer: ['neonottica-scontrini-2045'],
           success: `Gli **scontrini** dei clienti (nomi, acquisti, magari dati delle ricette mediche) leggibili da chiunque conosca o indovini il nome del bucket. È uno dei data breach più comuni in assoluto, e uno dei più facili da evitare: lo storage deve essere **privato per impostazione predefinita**, e i provider offrono un blocco globale dell'accesso pubblico.`,
         },
         {

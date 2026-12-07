@@ -63,12 +63,12 @@ export function addAdmin(sh: Shell): void {
   fs.writeFile(
     SVC_FILE,
     encodeUnits([
-      { name: 'ssh', desc: 'OpenBSD Secure Shell server', state: 'active', enabled: true, pid: 455, mem: '5.4M', since: 'Mon 2077-11-09 16:52:11 CET; 3 days ago' },
-      { name: 'cron', desc: 'Regular background program processing daemon', state: 'active', enabled: true, pid: 402, mem: '1.2M', since: 'Mon 2077-11-09 16:52:11 CET; 3 days ago' },
-      { name: 'rsyslog', desc: 'System Logging Service', state: 'active', enabled: true, pid: 470, mem: '2.8M', since: 'Mon 2077-11-09 16:52:11 CET; 3 days ago' },
-      { name: 'ufw', desc: 'Uncomplicated firewall', state: 'active', enabled: true, pid: 0, mem: '0B', since: 'Mon 2077-11-09 16:52:10 CET; 3 days ago' },
-      { name: 'nginx', desc: 'A high performance web server and a reverse proxy server', state: 'failed', enabled: true, pid: 0, mem: '0B', since: 'Thu 2077-11-12 06:12:03 CET; 14h ago' },
-      { name: 'cups', desc: 'CUPS Scheduler (stampa)', state: 'inactive', enabled: false, pid: 0, mem: '0B', since: 'Mon 2077-11-09 16:52:11 CET; 3 days ago' },
+      { name: 'ssh', desc: 'OpenBSD Secure Shell server', state: 'active', enabled: true, pid: 455, mem: '5.4M', since: 'Mon 2045-11-09 16:52:11 CET; 3 days ago' },
+      { name: 'cron', desc: 'Regular background program processing daemon', state: 'active', enabled: true, pid: 402, mem: '1.2M', since: 'Mon 2045-11-09 16:52:11 CET; 3 days ago' },
+      { name: 'rsyslog', desc: 'System Logging Service', state: 'active', enabled: true, pid: 470, mem: '2.8M', since: 'Mon 2045-11-09 16:52:11 CET; 3 days ago' },
+      { name: 'ufw', desc: 'Uncomplicated firewall', state: 'active', enabled: true, pid: 0, mem: '0B', since: 'Mon 2045-11-09 16:52:10 CET; 3 days ago' },
+      { name: 'nginx', desc: 'A high performance web server and a reverse proxy server', state: 'failed', enabled: true, pid: 0, mem: '0B', since: 'Thu 2045-11-12 06:12:03 CET; 14h ago' },
+      { name: 'cups', desc: 'CUPS Scheduler (stampa)', state: 'inactive', enabled: false, pid: 0, mem: '0B', since: 'Mon 2045-11-09 16:52:11 CET; 3 days ago' },
     ]),
     { ...root, perms: 'rw-r--r--' },
   );
@@ -100,12 +100,12 @@ export function addAdmin(sh: Shell): void {
   fs.mkdirp('/var/log/app', root);
   fs.writeFile(
     '/var/log/app/debug.log',
-    mkLog(2400, (i) => `2077-11-12 ${pad(Math.floor(i / 100) % 24)}:${pad((i * 5) % 60)}:00 DEBUG esporta: riga ${i} letta, ${i % 7} campi, buffer=${(i * 131) % 4096} byte, stato=OK`),
+    mkLog(2400, (i) => `2045-11-12 ${pad(Math.floor(i / 100) % 24)}:${pad((i * 5) % 60)}:00 DEBUG esporta: riga ${i} letta, ${i % 7} campi, buffer=${(i * 131) % 4096} byte, stato=OK`),
     { ...root, perms: 'rw-r--r--' },
   );
-  fs.writeFile('/var/log/app/app.log', mkLog(40, (i) => `2077-11-12 ${pad(i % 24)}:00:00 INFO esportazione completata (${100 + i} righe)`), { ...root, perms: 'rw-r--r--' });
+  fs.writeFile('/var/log/app/app.log', mkLog(40, (i) => `2045-11-12 ${pad(i % 24)}:00:00 INFO esportazione completata (${100 + i} righe)`), { ...root, perms: 'rw-r--r--' });
   fs.mkdirp('/var/log/nginx', root);
-  fs.writeFile('/var/log/nginx/access.log', mkLog(60, (i) => `10.0.3.${i % 50} - - [11/Nov/2077:${pad(i % 24)}:00:00 +0100] "GET / HTTP/1.1" 200 512`), { ...root, perms: 'rw-r--r--' });
+  fs.writeFile('/var/log/nginx/access.log', mkLog(60, (i) => `10.0.3.${i % 50} - - [11/Nov/2045:${pad(i % 24)}:00:00 +0100] "GET / HTTP/1.1" 200 512`), { ...root, perms: 'rw-r--r--' });
   fs.writeFile('/var/log/nginx/error.log', '', { ...root, perms: 'rw-r--r--' });
   fs.mkdirp('/var/backups', root);
   fs.writeFile('/var/backups/web.tar.parziale', 'backup interrotto: No space left on device\n', { ...root, perms: 'rw-r--r--' });

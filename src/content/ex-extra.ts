@@ -131,17 +131,17 @@ $ cat note.txt
     }),
     correggi({
       title: 'Correggi l\'errore',
-      body: `Un collega vuole preparare la cartella \`laboratorio/prove/2077\` partendo dalla home, ma \`prove\` non esiste ancora:
+      body: `Un collega vuole preparare la cartella \`laboratorio/prove/2045\` partendo dalla home, ma \`prove\` non esiste ancora:
 
 \`\`\`
-mkdir ~/laboratorio/prove/2077
+mkdir ~/laboratorio/prove/2045
 \`\`\`
 
 Risposta: \`mkdir: cannot create directory ... No such file or directory\`. mkdir da solo crea una cartella alla volta.`,
-      objective: 'Crea ~/laboratorio/prove/2077 con un solo comando.',
-      hints: ['mkdir ha un\'opzione che crea anche le cartelle intermedie che mancano.', 'mkdir -p ~/laboratorio/prove/2077'],
-      state: (sh) => sh.fs.get(`${sh.home}/laboratorio/prove/2077`)?.type === 'dir',
-      solve: ['mkdir -p ~/laboratorio/prove/2077'],
+      objective: 'Crea ~/laboratorio/prove/2045 con un solo comando.',
+      hints: ['mkdir ha un\'opzione che crea anche le cartelle intermedie che mancano.', 'mkdir -p ~/laboratorio/prove/2045'],
+      state: (sh) => sh.fs.get(`${sh.home}/laboratorio/prove/2045`)?.type === 'dir',
+      solve: ['mkdir -p ~/laboratorio/prove/2045'],
       success: '`-p` sta per *parents* ("genitori"): crea tutte le cartelle del percorso che mancano, e non dà errore se esistono già. Negli script si usa quasi sempre così.',
     }),
   ],

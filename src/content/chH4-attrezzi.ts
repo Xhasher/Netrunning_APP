@@ -223,7 +223,7 @@ Quante delle sei porte sono aperte lì?`,
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'A cosa serve la prima riga `#!/bin/bash`?',
+          question: 'Lo script della Lanterna comincia con `#!/bin/bash`. A cosa serve quella riga?',
           options: ['Dice quale programma esegue lo script', 'È un commento senza effetto', 'Rende lo script eseguibile', 'Protegge lo script con una password'],
           correct: 0,
           explain: `È lo **shebang**. Per eseguirlo direttamente serve comunque \`chmod +x\`.`,
@@ -413,7 +413,7 @@ Poi \`python3 conta_ip.py\`. Quale indirizzo stampa? Invialo con \`flag\`.`,
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Perché si apre un file con `with open(...) as f:`?',
+          question: 'Nello script di Juno il registro del portale si apre con `with open(...) as f:`. Che vantaggio dà?',
           options: ['Il file si chiude da solo, anche con errori', 'Per leggerlo più velocemente', 'Per poterlo modificare', 'Perché open da solo non esiste'],
           correct: 0,
           explain: `\`with\` garantisce che il file venga chiuso in ogni caso, anche se lo script si ferma per un errore.`,
@@ -421,7 +421,7 @@ Poi \`python3 conta_ip.py\`. Quale indirizzo stampa? Invialo con \`flag\`.`,
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'A cosa serve `Counter` in uno script che analizza un registro?',
+          question: 'Juno passa a `Counter` gli IP del registro del portale. Cosa ottiene?',
           options: ['A contare quante volte compare ogni valore', 'A numerare le righe del file', 'A cronometrare lo script', 'A contare i file di una cartella'],
           correct: 0,
           explain: `È l'equivalente Python di \`sort | uniq -c | sort -rn\`.`,
@@ -513,7 +513,7 @@ Quante righe di **problema** (ALTO o BASSO) scrive nel rapporto? Invia il numero
           title: 'Cento cliniche',
           body: `Una settimana dopo. Lo script della Lanterna, con le istruzioni in italiano e in inglese, è su una pagina pubblica, insieme al rapporto di laboratorio.
 
-Le cliniche lo lanciano sui **loro** portali. Una dopo l'altra, scrivono a MedNet: "il vostro portale ha la porta di assistenza aperta e le prenotazioni esportate in pubblico, come quello di Kabuki". Centoventi lettere in tre giorni.
+Le cliniche lo lanciano sui **loro** portali. Una dopo l'altra, scrivono a MedNet: "il vostro portale ha la porta di assistenza aperta e le prenotazioni esportate in pubblico, come quello di Little Europe". Centoventi lettere in tre giorni.
 
 @juno: Non possono dire a tutte che "non hanno seguito le procedure".
 

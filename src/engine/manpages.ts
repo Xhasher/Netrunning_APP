@@ -365,7 +365,7 @@ export const MANPAGES: Record<string, ManPage> = {
     options: [['-p', 'crea anche le cartelle intermedie, e non dà errore se esistono già']],
     examples: [
       ['mkdir appunti', 'crea la cartella appunti'],
-      ['mkdir -p progetti/2077/rete', 'crea tutta la catena di cartelle'],
+      ['mkdir -p progetti/2045/rete', 'crea tutta la catena di cartelle'],
     ],
   },
   touch: {
@@ -645,7 +645,7 @@ export const MANPAGES: Record<string, ManPage> = {
     synopsis: 'cve PRODOTTO [VERSIONE]',
     description: [
       'Cerca in un database simulato di vulnerabilità note, come il National Vulnerability Database (NVD). Mostra l\'identificativo CVE, il punteggio CVSS da 0 a 10 e una descrizione.',
-      'Le CVE con anno 2077 sono inventate per il gioco.',
+      'Le CVE con anno 2045 sono inventate per il gioco.',
     ],
     examples: [['cve apache 2.4.29', 'vulnerabilità note per quella versione di Apache']],
     game: true,

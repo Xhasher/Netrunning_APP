@@ -66,7 +66,7 @@ Una **rete** è un insieme di dispositivi collegati che si scambiano dati: compu
 
 - **LAN** (*Local Area Network*, rete locale): la rete di un posto solo. Casa tua, un ufficio, questo bar
 - **router**: la scatoletta con le lucine che crea la LAN, dà il wifi e collega la LAN a Internet. Fa da ufficio postale del quartiere: smista i dati verso il dispositivo giusto
-- **Internet**: la rete delle reti. Collega tra loro milioni di LAN in tutto il mondo
+- **Internet**: la rete delle reti. Collega tra loro milioni di LAN in tutto il mondo. A Night City la vecchia Rete globale è morta nel 2022, con il DataKrash: quelle ricostruite dopo usano gli stessi protocolli di sempre (TCP/IP, DNS, HTTP), gli stessi del mondo reale, e la gente continua a chiamarle Internet
 
 I dati non viaggiano tutti in un blocco. Vengono divisi in piccoli **pacchetti**, come lettere. Ogni pacchetto porta scritto il **mittente** e il **destinatario**.
 

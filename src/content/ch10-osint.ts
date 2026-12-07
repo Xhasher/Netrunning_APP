@@ -131,9 +131,9 @@ Uno dei sottodomini ha un nome sospetto e un certificato vecchio di anni: probab
 
 Puoi controllare che esista ancora con \`dig NOME A\`.`,
           objective: 'Trova il sottodominio dimenticato e invialo.',
-          hints: ['crtsh neonottica.nc', 'Guarda le date: uno è del 2074 e ha "old" nel nome. flag dev-old.neonottica.nc'],
+          hints: ['crtsh neonottica.nc', 'Guarda le date: uno è del 2042 e ha "old" nel nome. flag dev-old.neonottica.nc'],
           answer: ['dev-old.neonottica.nc'],
-          success: `\`dev-old.neonottica.nc\`: un vecchio server di sviluppo, certificato del 2074, e ha ancora un IP. I server dimenticati sono un bersaglio ideale: nessuno li aggiorna, nessuno li sorveglia.
+          success: `\`dev-old.neonottica.nc\`: un vecchio server di sviluppo, certificato del 2042, e ha ancora un IP. I server dimenticati sono un bersaglio ideale: nessuno li aggiorna, nessuno li sorveglia.
 
 Questo fenomeno si chiama **shadow IT**, e controllare continuamente la propria **superficie d'attacco** (tutto ciò che è esposto) è un lavoro a sé: *Attack Surface Management*.`,
         },
@@ -179,15 +179,15 @@ Quando un'azienda pubblica cataloghi, listini o bilanci sul sito, spesso nessuno
         {
           kind: 'task',
           title: 'Il catalogo',
-          body: `Neon Ottica pubblica il catalogo in PDF sul sito. Ne hai una copia in \`osint/catalogo_2077.pdf\`. Leggi i suoi metadati:
+          body: `Neon Ottica pubblica il catalogo in PDF sul sito. Ne hai una copia in \`osint/catalogo_2045.pdf\`. Leggi i suoi metadati:
 
 \`\`\`
-exiftool osint/catalogo_2077.pdf
+exiftool osint/catalogo_2045.pdf
 \`\`\`
 
 Il campo \`Template\` contiene un percorso di rete interno. Qual è il nome del **server interno** dei file? Invialo con \`flag\`.`,
           objective: 'Leggi i metadati del catalogo e invia il nome del server interno.',
-          hints: ['exiftool osint/catalogo_2077.pdf', 'Il percorso è \\\\srv-file01\\marketing\\...: flag srv-file01'],
+          hints: ['exiftool osint/catalogo_2045.pdf', 'Il percorso è \\\\srv-file01\\marketing\\...: flag srv-file01'],
           answer: ['srv-file01', '\\\\srv-file01'],
           success: `Da un catalogo pubblicitario hai ricavato:
 - **srv-file01**: il nome di un server interno

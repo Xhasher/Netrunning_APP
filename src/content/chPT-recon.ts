@@ -1,5 +1,5 @@
 // Missione PT.5: nmap fino in fondo. Due macchine di laboratorio, nel perimetro del
-// contratto di Kang Tao, per salire dai livelli base di nmap a quelli avanzati:
+// contratto di Okada, per salire dai livelli base di nmap a quelli avanzati:
 // tutte le porte, versioni, sistema operativo, script NSE, -A e salvataggio del risultato.
 
 import type { Shell } from '../engine/shell';
@@ -19,7 +19,7 @@ export function addReconLab(sh: Shell): void {
       ports: [
         { port: 21, service: 'ftp', version: 'vsftpd 3.0.3', anon: ['backup_inventario.sql', 'LEGGIMI.txt'] },
         { port: 22, service: 'ssh', version: 'OpenSSH 8.2p1 Ubuntu 4ubuntu0.9' },
-        { port: 80, service: 'http', version: 'nginx 1.18.0 (Ubuntu)', title: 'Deposito Kang Tao - Inventario' },
+        { port: 80, service: 'http', version: 'nginx 1.18.0 (Ubuntu)', title: 'Deposito Okada - Inventario' },
         { port: 27017, service: 'mongodb', version: 'MongoDB 4.0.3' },
       ],
     },
@@ -52,7 +52,7 @@ export const RECON_MISSION: Mission = {
     {
       kind: 'lesson',
       title: 'Gli otto livelli di nmap',
-      body: `@nyx: Kang Tao ha esteso il contratto: nel perimetro ci sono anche due macchine del magazzino, \`deposito.lan\` e \`contab.lan\`. Le regole d'ingaggio sono le stesse: solo questi bersagli, solo in orario concordato.
+      body: `@nyx: Okada ha esteso il contratto: nel perimetro ci sono anche due macchine del magazzino, \`deposito.lan\` e \`contab.lan\`. Le regole d'ingaggio sono le stesse: solo questi bersagli, solo in orario concordato.
 
 @nyx: Fin qui hai usato nmap a metà. Ecco la scala completa:
 1. \`-sn\` → chi è acceso (nessuna porta)
@@ -171,8 +171,8 @@ nmap --script vuln -sV deposito.lan
 
 Gli script di categoria vuln confrontano le versioni trovate con un elenco di vulnerabilità note.`,
       objective: 'Quale CVE riguarda il database? Invia l\'identificativo con flag.',
-      hints: ['Cerca VULNERABLE sotto la porta 27017.', 'nmap --script vuln -sV -p- deposito.lan e poi: flag CVE-2077-2702'],
-      answer: ['CVE-2077-2702'],
+      hints: ['Cerca VULNERABLE sotto la porta 27017.', 'nmap --script vuln -sV -p- deposito.lan e poi: flag CVE-2045-2702'],
+      answer: ['CVE-2045-2702'],
       success: `CVSS 9.1: il database accetta connessioni **senza autenticazione**. Con l'FTP anonimo, è la seconda segnalazione critica.
 
 !! Ti sei accorto? Senza \`-p-\` lo script vuln non avrebbe nemmeno visto la porta 27017, e la vulnerabilità più grave sarebbe sfuggita. I livelli di nmap si combinano.`,

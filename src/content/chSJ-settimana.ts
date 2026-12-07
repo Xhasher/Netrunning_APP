@@ -49,19 +49,19 @@ export function addWeekFiles(sh: Shell): void {
   ]);
   w('eventi.csv', [
     'ora,EventID,computer,utente,dettaglio',
-    '2077-11-15 02:10,4625,SRV-FILE-02,administrator,password errata da 10.0.7.12',
-    '2077-11-15 02:10,4625,SRV-FILE-02,backup,password errata da 10.0.7.12',
-    '2077-11-15 02:11,4625,SRV-FILE-02,f.romano,password errata da 10.0.7.12',
-    '2077-11-15 02:11,4625,SRV-FILE-02,a.berg,password errata da 10.0.7.12',
-    '2077-11-15 02:11,4625,SRV-FILE-02,k.tanaka,password errata da 10.0.7.12',
-    '2077-11-15 02:12,4625,SRV-FILE-02,r.costa,password errata da 10.0.7.12',
-    '2077-11-15 02:12,4625,SRV-FILE-02,l.moreau,password errata da 10.0.7.12',
-    '2077-11-15 02:12,4624,SRV-FILE-02,f.romano,accesso riuscito tipo 3 da 10.0.7.12',
-    '2077-11-15 02:13,5140,SRV-FILE-02,f.romano,accesso alla condivisione \\\\SRV-FILE-02\\Contabilita',
-    '2077-11-15 02:15,5140,SRV-FILE-02,f.romano,accesso alla condivisione \\\\SRV-FILE-02\\HR',
-    '2077-11-15 08:02,4624,SRV-FILE-02,f.romano,accesso riuscito tipo 2 (interattivo)',
+    '2045-11-15 02:10,4625,SRV-FILE-02,administrator,password errata da 10.0.7.12',
+    '2045-11-15 02:10,4625,SRV-FILE-02,backup,password errata da 10.0.7.12',
+    '2045-11-15 02:11,4625,SRV-FILE-02,f.romano,password errata da 10.0.7.12',
+    '2045-11-15 02:11,4625,SRV-FILE-02,a.berg,password errata da 10.0.7.12',
+    '2045-11-15 02:11,4625,SRV-FILE-02,k.tanaka,password errata da 10.0.7.12',
+    '2045-11-15 02:12,4625,SRV-FILE-02,r.costa,password errata da 10.0.7.12',
+    '2045-11-15 02:12,4625,SRV-FILE-02,l.moreau,password errata da 10.0.7.12',
+    '2045-11-15 02:12,4624,SRV-FILE-02,f.romano,accesso riuscito tipo 3 da 10.0.7.12',
+    '2045-11-15 02:13,5140,SRV-FILE-02,f.romano,accesso alla condivisione \\\\SRV-FILE-02\\Contabilita',
+    '2045-11-15 02:15,5140,SRV-FILE-02,f.romano,accesso alla condivisione \\\\SRV-FILE-02\\HR',
+    '2045-11-15 08:02,4624,SRV-FILE-02,f.romano,accesso riuscito tipo 2 (interattivo)',
   ]);
-  w('dhcp.log', ['2077-11-15 01:58 DHCPACK 10.0.7.12 a 4e:61:72:63:68:31 (MAG-PC-03, magazzino)', '2077-11-15 07:55 DHCPACK 10.0.3.44 a 02:4e:43:00:03:44 (PC-AMM-07)']);
+  w('dhcp.log', ['2045-11-15 01:58 DHCPACK 10.0.7.12 a 4e:61:72:63:68:31 (MAG-PC-03, magazzino)', '2045-11-15 07:55 DHCPACK 10.0.3.44 a 02:4e:43:00:03:44 (PC-AMM-07)']);
   w(
     'sshd_config',
     ['# server SSH di SRV-WEB-01', 'Port 22', 'PermitRootLogin yes', 'PasswordAuthentication yes', 'PubkeyAuthentication yes', 'MaxAuthTries 10', 'X11Forwarding yes', 'PermitEmptyPasswords no'],
@@ -84,8 +84,8 @@ export const CHSJ: Chapter = {
       steps: [
         {
           kind: 'lesson',
-          title: 'Assunzione ad Arasaka Logistics',
-          body: `@rook: Dopo il turno di prova al SOC, Arasaka Logistics ti ha assunto come **junior security analyst**. La tua responsabile, Sasha Ivanova, ti ha lasciato un programma per la settimana in \`settimana/LEGGIMI.txt\`.
+          title: 'Assunzione in Militech Logistica',
+          body: `@rook: Dopo il turno di prova al SOC, Militech Logistica ti ha assunto come **junior security analyst**. La tua responsabile, Sasha Ivanova, ti ha lasciato un programma per la settimana in \`settimana/LEGGIMI.txt\`.
 
 @nyx: Questa settimana non c'è niente di nuovo da imparare: c'è da mettere insieme tutto quello che sai, con pochi aiuti, come al lavoro. Ogni giorno un tipo di attività diverso, tutte comuni nei primi mesi di un junior.
 
@@ -163,7 +163,7 @@ Una CVSS 9.8 su un servizio esposto a Internet e presente nel KEV si corregge **
           body: `Scansiona \`range.lan\` con il rilevamento delle versioni e gli script di vulnerabilità. Salva il risultato in \`settimana/range.txt\`: è una prova del lavoro fatto.`,
           objective: 'Scansiona range.lan con -sV e gli script vuln, salvando in settimana/range.txt.',
           hints: ['nmap --script vuln -sV, con -oN per il file.', 'nmap --script vuln -sV -oN settimana/range.txt range.lan'],
-          state: (sh) => fileHas(sh, 'settimana/range.txt', ['range.lan', 'CVE-2077-1188']),
+          state: (sh) => fileHas(sh, 'settimana/range.txt', ['range.lan', 'CVE-2045-1188']),
           success: 'Quattro servizi, ognuno con almeno una vulnerabilità nota. Ora bisogna decidere da dove partire.',
         },
         {
@@ -171,8 +171,8 @@ Una CVSS 9.8 su un servizio esposto a Internet e presente nel KEV si corregge **
           title: 'La più grave',
           body: `Nel risultato cerca la vulnerabilità con il CVSS più alto. Per i dettagli puoi usare \`cve PRODOTTO VERSIONE\`.`,
           objective: 'Quale CVE ha il punteggio più alto? Invia l\'identificativo con flag.',
-          hints: ['Cerca le righe con CVSS nel file salvato.', 'grep CVSS settimana/range.txt e poi: flag CVE-2077-1188'],
-          answer: ['CVE-2077-1188'],
+          hints: ['Cerca le righe con CVSS nel file salvato.', 'grep CVSS settimana/range.txt e poi: flag CVE-2045-1188'],
+          answer: ['CVE-2045-1188'],
           success: 'CVSS 9.8 su Jenkins: esecuzione di comandi senza autenticazione, e nel catalogo **KEV** (sfruttata attivamente).',
         },
         {
@@ -188,7 +188,7 @@ Una CVSS 9.8 su un servizio esposto a Internet e presente nel KEV si corregge **
           kind: 'task',
           title: 'Confronto',
           body: `Per completezza, controlla anche \`range2.lan\` con lo stesso metodo (senza salvare). Il Jenkins lì è la versione 2.440.`,
-          objective: 'range2.lan è colpito da CVE-2077-1188? Rispondi con flag si o no.',
+          objective: 'range2.lan è colpito da CVE-2045-1188? Rispondi con flag si o no.',
           hints: ['cve jenkins 2.440, oppure la scansione vuln di range2.lan.', 'flag no'],
           answer: ['no'],
           success: 'No: la 2.440 è già corretta (la vulnerabilità riguarda le versioni sotto la 2.400). Nel report: "range2.lan è il riferimento: aggiornare range.lan alla stessa versione".',
@@ -276,7 +276,7 @@ Il metodo lo conosci: **chi**, **da dove**, **quanto**, **cosa è successo dopo*
             'Funziona solo su Linux',
           ],
           correct: 0,
-          explain: 'Brute force: un account, tante password (scatta il blocco). Spraying: tanti account, una o due password comuni ("Estate2077!"). Le difese: MFA, password non banali, regole del SIEM che contano gli utenti diversi per IP.',
+          explain: 'Brute force: un account, tante password (scatta il blocco). Spraying: tanti account, una o due password comuni ("Estate2045!"). Le difese: MFA, password non banali, regole del SIEM che contano gli utenti diversi per IP.',
         },
       ],
       recap: [
@@ -462,7 +462,7 @@ Two-line overview: what happened, what is urgent.
 1. [High] Two former employees still have active accounts
    (g.bianchi, t.moretti). Remediation: disable today.
 2. [Critical] range.lan: Jenkins 2.150 exposed to the Internet,
-   CVE-2077-1188 (CVSS 9.8, KEV). Remediation: upgrade to 2.400+.
+   CVE-2045-1188 (CVSS 9.8, KEV). Remediation: upgrade to 2.400+.
 ...
 
 ## Recommendations
@@ -476,7 +476,7 @@ Two-line overview: what happened, what is urgent.
           title: 'Scrivi il report',
           body: `Scrivi \`settimana/report.md\` in inglese, con le sezioni **Summary**, **Findings** e **Recommendations**. Nei findings ci devono essere i quattro lavori della settimana:
 - gli account (g.bianchi, t.moretti, p.ivanova senza MFA)
-- la vulnerabilità di range.lan (CVE-2077-1188)
+- la vulnerabilità di range.lan (CVE-2045-1188)
 - il **password spraying** su SRV-FILE-02 con l'account violato f.romano
 - l'hardening SSH (**PermitRootLogin**)
 
@@ -485,10 +485,10 @@ Usa \`nano settimana/report.md\`. Frasi semplici vanno benissimo.`,
           noHints: true,
           hints: [
             'Parti dal modello della lezione: tre titoli, poi un finding numerato per ogni giorno.',
-            'Summary: password spraying compromised f.romano... Findings: g.bianchi, t.moretti, p.ivanova (no MFA), CVE-2077-1188 on range.lan, PermitRootLogin yes on SRV-WEB-01. Recommendations: ...',
+            'Summary: password spraying compromised f.romano... Findings: g.bianchi, t.moretti, p.ivanova (no MFA), CVE-2045-1188 on range.lan, PermitRootLogin yes on SRV-WEB-01. Recommendations: ...',
           ],
           state: (sh) =>
-            fileHas(sh, 'settimana/report.md', ['summary', 'findings', 'recommendation', 'g.bianchi', 'p.ivanova', 'CVE-2077-1188', 'password spraying', 'f.romano', 'PermitRootLogin']),
+            fileHas(sh, 'settimana/report.md', ['summary', 'findings', 'recommendation', 'g.bianchi', 'p.ivanova', 'CVE-2045-1188', 'password spraying', 'f.romano', 'PermitRootLogin']),
           success: `Report consegnato. Ecco una versione di riferimento, da confrontare con la tua:
 
 \`\`\`
@@ -502,7 +502,7 @@ to the Internet and must be fixed today.
 
 ## Findings
 1. [Critical] range.lan - Jenkins 2.150 exposed to the Internet,
-   CVE-2077-1188 (CVSS 9.8, in KEV). Upgrade to 2.400 or later.
+   CVE-2045-1188 (CVSS 9.8, in KEV). Upgrade to 2.400 or later.
 2. [High] Password spraying on SRV-FILE-02, 7 accounts targeted,
    f.romano compromised at 02:12. Possible personal data breach:
    DPO informed (GDPR, 72 hours).

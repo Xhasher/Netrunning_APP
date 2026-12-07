@@ -1,5 +1,5 @@
 // Campagna ETHICAL HACKING · capitolo H1 · Il terminale di chi indaga.
-// La clinica di Kabuki, colpita dal ransomware, affida alla Lanterna (con il consenso firmato
+// La clinica di Little Europe, colpita dal ransomware, affida alla Lanterna (con il consenso firmato
 // della direttrice) la copia del suo server. Chi gioca impara Linux indagando: percorsi,
 // manuale, utenti e permessi, ricerca nei file e nei log, pipe, e un quaderno d'indagine.
 // La scoperta: MedNet installa su ogni portale un account di supporto con i poteri di root
@@ -23,7 +23,7 @@ export function addClinicaFiles(sh: Shell): void {
   w('LEGGIMI.txt', [
     'CLINICA DI KABUKI · AUTORIZZAZIONE',
     '',
-    'Io sottoscritta, dott.ssa Ayumi Mori, direttrice della Clinica di Kabuki, affido al Collettivo Lanterna una copia completa del server della clinica, fatta il giorno dopo l\'attacco.',
+    'Io sottoscritta, dott.ssa Ayumi Mori, direttrice della Clinica di Little Europe, affido al Collettivo Lanterna una copia completa del server della clinica, fatta il giorno dopo l\'attacco.',
     '',
     'Scopo: capire come sono entrati e cosa hanno toccato.',
     'Perimetro: solo questa copia. Il server vero resta spento, in mano alla Polizia Postale.',
@@ -51,14 +51,14 @@ export function addClinicaFiles(sh: Shell): void {
     '# account di assistenza remota MedNet: NON MODIFICARE',
     '# (stessa password su tutte le installazioni, per comodità dei tecnici)',
     'utente=mednet',
-    'password=Supporto2071!',
+    'password=Supporto2039!',
   ], 'rw-rw-rw-');
   w('opt/mednet/README.txt', ['MedNet Portale Prenotazioni 4.2', 'Assistenza: supporto@mednet.nc', 'Installazione standard eseguita dal tecnico MedNet.']);
-  w('opt/mednet/backup/config.ini.old', ['# copia di config.ini prima dell\'aggiornamento', 'admin_pass=mednet123', 'password=Supporto2071!'], 'rw-r--r--');
+  w('opt/mednet/backup/config.ini.old', ['# copia di config.ini prima dell\'aggiornamento', 'admin_pass=mednet123', 'password=Supporto2039!'], 'rw-r--r--');
   w('home/ayumi/promemoria.txt', ['Chiedere a MedNet perché il portale è così lento.', 'Rinnovare il contratto di assistenza (scade a dicembre).']);
   w('home/reception/turni.txt.old', ['Turni reception di novembre (copia)']);
   const log: string[] = [];
-  const t = (h: number, m: number, s: number) => `[02/Dic/2077:${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} +0100]`;
+  const t = (h: number, m: number, s: number) => `[02/Dic/2045:${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} +0100]`;
   const req = (ip: string, h: number, m: number, s: number, path: string, code: number) => log.push(`${ip} - - ${t(h, m, s)} "GET ${path} HTTP/1.1" ${code} ${code === 200 ? 2048 : 312}`);
   req('10.30.0.21', 9, 2, 11, '/', 200);
   req('10.30.0.21', 9, 2, 40, '/prenota.php', 200);
@@ -107,7 +107,7 @@ export const CHH1: Chapter = {
         {
           kind: 'lesson',
           title: 'Una chiavetta e una firma',
-          body: `La mattina dopo, al Molo 7 entra una donna con il camice ancora addosso e gli occhi di chi non dorme da due notti: la dottoressa **Ayumi Mori**, direttrice della clinica di Kabuki.
+          body: `La mattina dopo, al Molo 7 entra una donna con il camice ancora addosso e gli occhi di chi non dorme da due notti: la dottoressa **Ayumi Mori**, direttrice della clinica di Little Europe.
 
 @vex: La Polizia Postale ha sequestrato il server, e farà il suo lavoro. Ma MedNet sta già dicendo ai giornali che "la clinica non ha seguito le procedure". Se vogliamo dimostrare il contrario, ci serve la verità prima di loro.
 
@@ -221,7 +221,7 @@ Nella sezione delle opzioni, quale lettera fa ordinare i file per **data di modi
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Quale di questi è un percorso assoluto?',
+          question: 'Juno ti detta quattro percorsi per la copia della clinica. Quale funziona da qualunque cartella tu sia?',
           options: ['~/clinica/etc', 'clinica/etc', '../etc', 'etc/passwd'],
           correct: 0,
           explain: `\`~\` è la tua home, quindi \`~/clinica/etc\` funziona da qualsiasi punto. Gli altri partono dalla cartella in cui ti trovi.`,
@@ -498,7 +498,7 @@ L'idea più potente di Linux è la **pipe**, il simbolo \`|\`: collega due coman
 Una riga di \`portale.log\` è fatta così:
 
 \`\`\`
-203.0.113.66 - - [03/Dic/2077:02:51:10 +0100] "GET /admin HTTP/1.1" 404 312
+203.0.113.66 - - [03/Dic/2045:02:51:10 +0100] "GET /admin HTTP/1.1" 404 312
 \`\`\`
 
 il primo pezzo è l'**indirizzo IP** di chi ha fatto la richiesta; poi data e ora, cosa ha chiesto, e il **codice di risposta** (200 trovato, 404 non esiste).`,
@@ -695,7 +695,7 @@ cp clinica/opt/mednet/config.ini indagine/prova-config.ini
 La copia originale non si tocca: si lavora sempre sulle copie.`,
           objective: 'Copia config.ini nella cartella indagine con il nome prova-config.ini.',
           hints: ['cp clinica/opt/mednet/config.ini indagine/prova-config.ini'],
-          check: (ev, sh) => ev.type === 'command' && ev.name === 'cp' && ev.ok && fileHas(sh, 'indagine/prova-config.ini', /Supporto2071/),
+          check: (ev, sh) => ev.type === 'command' && ev.name === 'cp' && ev.ok && fileHas(sh, 'indagine/prova-config.ini', /Supporto2039/),
           solve: ['cp clinica/opt/mednet/config.ini indagine/prova-config.ini'],
           success: `Prova copiata. Più avanti imparerai a calcolarne l'**impronta** (un codice che cambia se cambia anche un solo carattere) e a tenere il registro di chi l'ha toccata e quando: la **catena di custodia**. Per ora hai una cartella con la nota e la prova, una accanto all'altra.`,
         },

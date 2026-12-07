@@ -20,7 +20,7 @@ export const CH08: Chapter = {
         {
           kind: 'lesson',
           title: 'Un nuovo lavoro',
-          body: `@rook: Mama ha raccontato in giro del jukebox, e Judy del suo negozio. Risultato: Arasaka Logistics cerca un **analista SOC** per un mese di prova, e il nome che è girato è il tuo.
+          body: `@rook: Mama ha raccontato in giro del jukebox, e Judy del suo negozio. Risultato: Militech Logistica cerca un **analista SOC** per un mese di prova, e il nome che è girato è il tuo.
 
 @nyx: Il **SOC** (*Security Operations Center*) è la squadra che sorveglia i sistemi di un'azienda giorno e notte. Niente più log copiati a mano: qui c'è un **SIEM**.
 
@@ -58,7 +58,7 @@ Ogni riga ha 5 campi separati da spazi: **ora**, **sistema**, **evento** (\`LOGI
           title: 'Brute force e password spraying',
           body: `Conosci già il **brute force**: tante password provate su **un** account. È rumoroso, e si difende facilmente bloccando l'account dopo N errori (*account lockout*).
 
-Gli attaccanti lo sanno, e usano spesso la tecnica opposta: il **password spraying** ("spruzzare"). Prendono **una** password molto comune (\`Estate2077!\`, \`Benvenuto1\`...) e la provano su **tanti** account diversi, una volta sola per ciascuno.
+Gli attaccanti lo sanno, e usano spesso la tecnica opposta: il **password spraying** ("spruzzare"). Prendono **una** password molto comune (\`Estate2045!\`, \`Benvenuto1\`...) e la provano su **tanti** account diversi, una volta sola per ciascuno.
 
 \`\`\`
 brute force:      1 utente  × 1000 password
@@ -332,10 +332,10 @@ Quale file corrisponde all'IOC? Invia il nome con \`flag\`.
           objective: 'Trova l\'allegato con l\'hash dell\'IOC.',
           hints: [
             'Confronta i primi caratteri di ogni hash con quello del bollettino.',
-            'Il file ha una doppia estensione: .pdf.js. flag fattura_2077_118.pdf.js',
+            'Il file ha una doppia estensione: .pdf.js. flag fattura_2045_118.pdf.js',
           ],
-          answer: ['fattura_2077_118.pdf.js', 'siem/allegati/fattura_2077_118.pdf.js'],
-          success: `\`fattura_2077_118.pdf.js\`: la **doppia estensione** è un trucco classico. Su molti sistemi si vede solo "fattura_2077_118.pdf", ma in realtà è uno **script** (\`.js\`) che, aperto con un doppio clic, installa il malware.
+          answer: ['fattura_2045_118.pdf.js', 'siem/allegati/fattura_2045_118.pdf.js'],
+          success: `\`fattura_2045_118.pdf.js\`: la **doppia estensione** è un trucco classico. Su molti sistemi si vede solo "fattura_2045_118.pdf", ma in realtà è uno **script** (\`.js\`) che, aperto con un doppio clic, installa il malware.
 
 Hai ricostruito la catena: **email** con finta fattura (Consegna) → **script** eseguito (Sfruttamento) → **beacon** verso update-checker.top (Comando e controllo).`,
         },

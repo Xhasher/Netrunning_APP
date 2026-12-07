@@ -97,7 +97,7 @@ const SOLUTIONS: Record<string, string[][]> = {
     ['nmap -sV -p 27017 deposito.lan', 'flag mongodb'],
     ['sudo nmap -O contab.lan', 'flag windows'],
     ['nmap -sC -p 21,80 deposito.lan', 'flag backup_inventario.sql'],
-    ['nmap --script vuln -sV -p- deposito.lan', 'flag CVE-2077-2702'],
+    ['nmap --script vuln -sV -p- deposito.lan', 'flag CVE-2045-2702'],
     ['sudo nmap -A -p- -oN ~/deposito_nmap.txt deposito.lan'],
   ],
   'ch12-m4': [
@@ -156,7 +156,7 @@ const SOLUTIONS: Record<string, string[][]> = {
   ],
   'chSJ-m2': [
     ['nmap --script vuln -sV -oN settimana/range.txt range.lan'],
-    ['grep CVSS settimana/range.txt', 'flag CVE-2077-1188'],
+    ['grep CVSS settimana/range.txt', 'flag CVE-2045-1188'],
     ['cat settimana/esposizione.txt', 'flag si'],
     ['cve jenkins 2.440', 'flag no'],
   ],
@@ -172,7 +172,7 @@ const SOLUTIONS: Record<string, string[][]> = {
     ['chmod 600 settimana/id_backup'],
   ],
   'chSJ-m5': [
-    ['@nano settimana/report.md|# Weekly report\n## Summary\nPassword spraying compromised f.romano.\n## Findings\n- g.bianchi, t.moretti active; p.ivanova no MFA\n- CVE-2077-1188 on range.lan\n- PermitRootLogin yes on SRV-WEB-01\n## Recommendations\n- MFA for admins\n'],
+    ['@nano settimana/report.md|# Weekly report\n## Summary\nPassword spraying compromised f.romano.\n## Findings\n- g.bianchi, t.moretti active; p.ivanova no MFA\n- CVE-2045-1188 on range.lan\n- PermitRootLogin yes on SRV-WEB-01\n## Recommendations\n- MFA for admins\n'],
   ],
   'chAM-m1': [['uname -r', 'flag 6.8.0-nightos'], ['uptime', 'flag 3'], ['free -h', 'flag 2.5Gi'], ['df -h', 'flag /var'], ['which nmap', 'flag /usr/bin/nmap']],
   'chAM-m2': [
@@ -275,13 +275,13 @@ const SOLUTIONS: Record<string, string[][]> = {
   'chPT-m1': [['cat pentest/regole.txt', 'flag 10.20.0.122']],
   'chPT-m2': [['nmap -sV range.lan', 'flag 4'], ['curl http://range.lan/robots.txt', 'flag /old/'], ['curl http://range.lan/old/', 'curl http://range.lan/old/config.php.save', 'flag webapp']],
   'chPT-m3': [
-    ['cve jenkins 2.150', 'flag CVE-2077-1188'],
+    ['cve jenkins 2.150', 'flag CVE-2045-1188'],
     ['ssh webapp@range.lan'],
     ['sudo -l', 'flag /usr/bin/vim'],
     ['cat /etc/crontab', 'ls -l /opt/backup/backup.sh', 'flag /opt/backup/backup.sh', 'exit'],
   ],
   'chPT-m4': [
-    ['@nano pentest/report.md|# Report\n## Problemi\n- Jenkins esposto (CVE-2077-1188): critica\n- password in /old/config.php.save riusata per SSH: alta\n- sudo vim per webapp: alta\n## Raccomandazioni\n'],
+    ['@nano pentest/report.md|# Report\n## Problemi\n- Jenkins esposto (CVE-2045-1188): critica\n- password in /old/config.php.save riusata per SSH: alta\n- sudo vim per webapp: alta\n## Raccomandazioni\n'],
     ['nmap -sV range2.lan', 'curl http://range2.lan/old/', 'flag 3306'],
     ['ssh verifica@range2.lan', 'cat /etc/sudoers.d/webapp', 'ls -l /opt/backup/backup.sh', 'flag /opt/backup/backup.sh', 'exit'],
   ],
@@ -305,7 +305,7 @@ const SOLUTIONS: Record<string, string[][]> = {
   ],
   'chDF-m3': [
     ['sort forense/timeline.csv | grep www-data', 'flag /tmp/.x/kworker'],
-    ['grep php-sess forense/timeline.csv', 'flag 2077'],
+    ['grep php-sess forense/timeline.csv', 'flag 2045'],
     ['cat forense/www-data/.bash_history', 'flag files.pastebox.nc'],
   ],
   'ch08-m1': [
@@ -318,7 +318,7 @@ const SOLUTIONS: Record<string, string[][]> = {
   'ch08-m3': [
     ['cat intel/bollettino.txt'],
     ['grep update-checker.top siem/dns.log', 'grep -c update-checker.top siem/dns.log', 'flag pc-reception'],
-    ['sha256sum siem/allegati/*', 'flag fattura_2077_118.pdf.js'],
+    ['sha256sum siem/allegati/*', 'flag fattura_2045_118.pdf.js'],
   ],
   'ch09-m1': [['ip neigh', 'flag 02:4e:43:00:00:01'], ['ip route']],
   'ch09-m2': [['ipcalc 192.168.1.50/24', 'ipcalc 10.0.0.0/26', 'flag 62'], ['ipcalc 192.168.1.128/25', 'flag no']],
@@ -330,7 +330,7 @@ const SOLUTIONS: Record<string, string[][]> = {
   'ch09-m4': [['ssh-keygen', 'ls -l ~/.ssh', 'flag 600']],
   'ch10-m1': [['whois neonottica.nc', 'flag it@neonottica.nc']],
   'ch10-m2': [['dig neonottica.nc MX', 'dig neonottica.nc TXT'], ['crtsh neonottica.nc', 'dig dev-old.neonottica.nc A', 'flag dev-old.neonottica.nc']],
-  'ch10-m3': [['exiftool osint/catalogo_2077.pdf', 'flag srv-file01']],
+  'ch10-m3': [['exiftool osint/catalogo_2045.pdf', 'flag srv-file01']],
   'ch10-m4': [
     ['cat osint/servizi.txt', 'cve apache 2.4.57', 'cve roundcube 1.6.2', 'cve fortivpn 7.0.1', 'cve wordpress 5.2.4'],
     ['flag dev-old.neonottica.nc'],
@@ -355,7 +355,7 @@ const SOLUTIONS: Record<string, string[][]> = {
     ['grep ",4624," windows/security.csv', 'flag a.bassi'],
     ['Select-String a.bassi windows/security.csv', 'flag helpdesk2'],
   ],
-  'ch13-m1': [['cat cloud/bucket-policy.json', 'flag neonottica-scontrini-2077'], ['ls -a cloud/repo', 'grep AKIA cloud/repo/.env', 'flag .env']],
+  'ch13-m1': [['cat cloud/bucket-policy.json', 'flag neonottica-scontrini-2045'], ['ls -a cloud/repo', 'grep AKIA cloud/repo/.env', 'flag .env']],
   'ch13-m2': [["alias falliti='grep \"Failed password\" caso/auth.log'", 'falliti | wc -l'], ['cheat soc']],
   'ch13-m3': [],
   'ch13-m4': [['@nano report.md|# Sintesi\nAudit della cassa.\nRischio alto.\n# Risultati principali\n- sudo less\n- FTP aperto\n# Raccomandazioni\n1. togliere la regola sudo\n2. spegnere FTP\n']],

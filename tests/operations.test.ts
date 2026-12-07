@@ -32,7 +32,7 @@ const PLAY: Record<string, { cmds: string[]; reports: string[] }> = {
       'cat scena/indicatori.txt',
       'prova scena/sc01/home/jackie/Documenti/fornitori.txt',
     ],
-    reports: ['.fornitori.txt.bak', 'NC99 6666 0101 2077 1313', 'tecnico', 'rw-rw-rw-', '/home/tecnico/.local/sync', '203.0.113.140', '/home/tecnico/.bash_history', 'NightTunnel'],
+    reports: ['.fornitori.txt.bak', 'NC99 6666 0101 2045 1313', 'tecnico', 'rw-rw-rw-', '/home/tecnico/.local/sync', '203.0.113.140', '/home/tecnico/.bash_history', 'NightTunnel'],
   },
   op01: {
     cmds: [
@@ -81,7 +81,7 @@ const PLAY: Record<string, { cmds: string[]; reports: string[] }> = {
   },
   op06: {
     cmds: ['whois scantinato.nc', 'dig scantinato.nc TXT', 'crtsh scantinato.nc', 'cat scantinato/servizi.txt', 'cve roundcube 1.4.1', 'exiftool scantinato/menu_autunno.pdf'],
-    reports: ['spf', 'old.scantinato.nc', 'CVE-2077-0901', 'menu_autunno.pdf'],
+    reports: ['spf', 'old.scantinato.nc', 'CVE-2045-0901', 'menu_autunno.pdf'],
   },
   op07: {
     cmds: ['ssh auditor@cassa-nuova.lan', 'sudo -l', 'find / -perm -4000 2>/dev/null', 'ls -l /etc/pos', 'cat /etc/pos/db.conf', 'ss -tlnp', 'apt list --upgradable | grep security'],

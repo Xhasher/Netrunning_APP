@@ -616,7 +616,7 @@ Scrivi \`py/pubblici.py\` che stampa il nome di **ogni** storage pubblico.`,
             'json.load(f) ti dà una lista: un for su ogni elemento, e un if "*" in s["lettori"].',
             'import json\nwith open("py/storage.json") as f:\n    elenco = json.load(f)\nfor s in elenco:\n    if "*" in s["lettori"]:\n        print(s["nome"])',
           ],
-          check: pyRun((ev) => ends(ev, 'py/pubblici.py') && ev.src.includes('json') && ev.out.some((l) => l.includes('neon-promo-2077')) && ev.out.some((l) => l.includes('neon-backup-clienti')) && !ev.out.some((l) => l.includes('neon-fatture'))),
+          check: pyRun((ev) => ends(ev, 'py/pubblici.py') && ev.src.includes('json') && ev.out.some((l) => l.includes('neon-promo-2045')) && ev.out.some((l) => l.includes('neon-backup-clienti')) && !ev.out.some((l) => l.includes('neon-fatture'))),
           success: `Due storage pubblici. Il primo, le immagini promozionali, è pubblico **apposta**: va bene. Il secondo, il **backup dei clienti**, è un incidente in attesa di accadere. Un controllo così, lanciato ogni notte su tutte le configurazioni, è il cuore degli strumenti di *Cloud Security Posture Management*.`,
         },
         {

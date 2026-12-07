@@ -35,7 +35,7 @@ function uname(c: Ctx): number {
     return 1;
   }
   const parts: Record<string, string> = { s: 'Linux', n: hostOf(c), r: '6.8.0-nightos', m: 'x86_64', o: 'GNU/Linux' };
-  if (p.f.has('a')) c.out(`Linux ${hostOf(c)} 6.8.0-nightos #1 SMP PREEMPT_DYNAMIC Thu Nov 12 2077 x86_64 GNU/Linux`);
+  if (p.f.has('a')) c.out(`Linux ${hostOf(c)} 6.8.0-nightos #1 SMP PREEMPT_DYNAMIC Sun Nov 12 2045 x86_64 GNU/Linux`);
   else c.out((['s', 'n', 'r', 'm', 'o'].filter((k) => p.f.has(k)).map((k) => parts[k]).join(' ')) || 'Linux');
   return 0;
 }
@@ -114,17 +114,17 @@ function free(c: Ctx): number {
 }
 
 function who(c: Ctx): number {
-  c.out(`${c.sh.user}    pts/0        2077-11-12 21:04 (192.168.1.50)`);
+  c.out(`${c.sh.user}    pts/0        2045-11-12 21:04 (192.168.1.50)`);
   return 0;
 }
 
 function last(c: Ctx): number {
   const u = c.sh.user;
-  c.out(`${u.padEnd(9)}pts/0        192.168.1.50     Thu Nov 12 21:04   still logged in`);
-  c.out(`${u.padEnd(9)}pts/0        192.168.1.50     Wed Nov 11 18:02 - 19:45  (01:43)`);
-  c.out('reboot   system boot  6.8.0-nightos    Mon Nov  9 16:52   still running');
+  c.out(`${u.padEnd(9)}pts/0        192.168.1.50     Sun Nov 12 21:04   still logged in`);
+  c.out(`${u.padEnd(9)}pts/0        192.168.1.50     Sat Nov 11 18:02 - 19:45  (01:43)`);
+  c.out('reboot   system boot  6.8.0-nightos    Thu Nov  9 16:52   still running');
   c.out('');
-  c.out('wtmp begins Mon Nov  9 16:52:01 2077', 'dim');
+  c.out('wtmp begins Thu Nov  9 16:52:01 2045', 'dim');
   return 0;
 }
 
@@ -135,13 +135,13 @@ function lastb(c: Ctx): number {
     return 1;
   }
   if (c.sh.system) {
-    c.out('admin    ssh:notty    198.51.100.66    Thu Nov 12 22:40 - 22:40  (00:00)');
-    c.out('root     ssh:notty    198.51.100.66    Thu Nov 12 22:40 - 22:40  (00:00)');
+    c.out('admin    ssh:notty    198.51.100.66    Sun Nov 12 22:40 - 22:40  (00:00)');
+    c.out('root     ssh:notty    198.51.100.66    Sun Nov 12 22:40 - 22:40  (00:00)');
   } else
     for (const [u, m] of [['git', '10:37'], ['postgres', '10:34'], ['ubuntu', '10:31'], ['admin', '10:28'], ['test', '10:25'], ['oracle', '10:22']])
-      c.out(`${u.padEnd(9)}ssh:notty    45.155.205.33    Thu Nov 12 03:${m.slice(0, 2)} - 03:${m.slice(0, 2)}  (00:00)`);
+      c.out(`${u.padEnd(9)}ssh:notty    45.155.205.33    Sun Nov 12 03:${m.slice(0, 2)} - 03:${m.slice(0, 2)}  (00:00)`);
   c.out('');
-  c.out('btmp begins Thu Nov 12 00:00:09 2077', 'dim');
+  c.out('btmp begins Sun Nov 12 00:00:09 2045', 'dim');
   return 0;
 }
 
@@ -167,11 +167,11 @@ export interface Unit {
 }
 
 const DEFAULT_UNITS: Unit[] = [
-  { name: 'ssh', desc: 'OpenBSD Secure Shell server', state: 'active', enabled: true, pid: 455, mem: '5.4M', since: 'Mon 2077-11-09 16:52:11 CET; 3 days ago' },
-  { name: 'cron', desc: 'Regular background program processing daemon', state: 'active', enabled: true, pid: 402, mem: '1.2M', since: 'Mon 2077-11-09 16:52:11 CET; 3 days ago' },
-  { name: 'rsyslog', desc: 'System Logging Service', state: 'active', enabled: true, pid: 470, mem: '2.8M', since: 'Mon 2077-11-09 16:52:11 CET; 3 days ago' },
-  { name: 'ufw', desc: 'Uncomplicated firewall', state: 'active', enabled: true, pid: 0, mem: '0B', since: 'Mon 2077-11-09 16:52:10 CET; 3 days ago' },
-  { name: 'nginx', desc: 'A high performance web server and a reverse proxy server', state: 'active', enabled: true, pid: 601, mem: '6.1M', since: 'Mon 2077-11-09 16:52:12 CET; 3 days ago' },
+  { name: 'ssh', desc: 'OpenBSD Secure Shell server', state: 'active', enabled: true, pid: 455, mem: '5.4M', since: 'Mon 2045-11-09 16:52:11 CET; 3 days ago' },
+  { name: 'cron', desc: 'Regular background program processing daemon', state: 'active', enabled: true, pid: 402, mem: '1.2M', since: 'Mon 2045-11-09 16:52:11 CET; 3 days ago' },
+  { name: 'rsyslog', desc: 'System Logging Service', state: 'active', enabled: true, pid: 470, mem: '2.8M', since: 'Mon 2045-11-09 16:52:11 CET; 3 days ago' },
+  { name: 'ufw', desc: 'Uncomplicated firewall', state: 'active', enabled: true, pid: 0, mem: '0B', since: 'Mon 2045-11-09 16:52:10 CET; 3 days ago' },
+  { name: 'nginx', desc: 'A high performance web server and a reverse proxy server', state: 'active', enabled: true, pid: 601, mem: '6.1M', since: 'Mon 2045-11-09 16:52:12 CET; 3 days ago' },
 ];
 
 /** "nome|descrizione|stato|enabled|pid|memoria|da quando" per riga. */
@@ -354,7 +354,7 @@ function systemctl(c: Ctx, asRoot = false): number {
     }
     if (sub === 'stop') {
       u.state = 'inactive';
-      u.since = 'Thu 2077-11-12 21:04:00 CET; 1s ago';
+      u.since = 'Thu 2045-11-12 21:04:00 CET; 1s ago';
       writeUnits(c, units);
       journalAppend(c, [[6, 'systemd[1]', `Stopped ${u.name}.service - ${u.desc}.`]]);
       c.emit({ type: 'command', name: 'systemctl-stop', args: [name], ok: true });
@@ -363,7 +363,7 @@ function systemctl(c: Ctx, asRoot = false): number {
     const err = name === 'nginx' ? nginxConfigError(c) : null;
     if (err) {
       u.state = 'failed';
-      u.since = 'Thu 2077-11-12 21:04:00 CET; 1s ago';
+      u.since = 'Thu 2045-11-12 21:04:00 CET; 1s ago';
       writeUnits(c, units);
       journalAppend(c, [
         [2, 'nginx[3110]', `nginx: [emerg] ${err}`],
@@ -378,7 +378,7 @@ function systemctl(c: Ctx, asRoot = false): number {
     }
     u.state = 'active';
     u.pid = u.pid || 3120;
-    u.since = 'Thu 2077-11-12 21:04:00 CET; 1s ago';
+    u.since = 'Thu 2045-11-12 21:04:00 CET; 1s ago';
     writeUnits(c, units);
     journalAppend(c, [[6, 'systemd[1]', `Started ${u.name}.service - ${u.desc}.`]]);
     c.emit({ type: 'command', name: `systemctl-${sub}`, args: [name], ok: true });
@@ -443,7 +443,7 @@ function journalctl(c: Ctx): number {
   );
   if (Number.isFinite(n)) rows = rows.slice(-Math.max(1, n));
   if (reverse) rows = [...rows].reverse();
-  c.out('-- Journal begins at Mon 2077-11-09 16:52:01 CET --', 'dim');
+  c.out('-- Journal begins at Mon 2045-11-09 16:52:01 CET --', 'dim');
   if (!rows.length) {
     c.out('-- No entries --', 'dim');
     return 0;
@@ -589,8 +589,8 @@ function nc(c: Ctx): number {
 
 function lsbRelease(c: Ctx): number {
   c.out('Distributor ID:\tNightOS');
-  c.out('Description:\tNightOS 2077 (basato su Debian GNU/Linux)');
-  c.out('Release:\t2077');
+  c.out('Description:\tNightOS 2045 (basato su Debian GNU/Linux)');
+  c.out('Release:\t2045');
   return 0;
 }
 

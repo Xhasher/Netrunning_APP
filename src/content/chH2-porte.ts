@@ -76,12 +76,12 @@ export function addLaboratorioLanterna(sh: Shell): void {
   addSite('10.77.0.10', {
     headers: ['Server: Apache/2.4.18 (Ubuntu)', 'X-Powered-By: MedNet-Portale/4.2', 'Set-Cookie: MEDNETSESS=a91f3c; path=/'],
     pages: {
-      '/': { body: ['<!DOCTYPE html>', '<html><head><title>MedNet - Prenotazioni</title></head>', '<body>', '  <h1>Prenota la tua visita</h1>', '  <a href="/prenota.php">Prenota</a> · <a href="/supporto/">Area assistenza</a>', '  <!-- MedNet Portale 4.2 build 2071.06 -->', '</body></html>'].join('\n') },
+      '/': { body: ['<!DOCTYPE html>', '<html><head><title>MedNet - Prenotazioni</title></head>', '<body>', '  <h1>Prenota la tua visita</h1>', '  <a href="/prenota.php">Prenota</a> · <a href="/supporto/">Area assistenza</a>', '  <!-- MedNet Portale 4.2 build 2039.06 -->', '</body></html>'].join('\n') },
       '/supporto/': { body: '<html><body><h2>Assistenza remota MedNet</h2><form>Utente: <input name="u"> Password: <input type="password" name="p"></form><p>Credenziali nel manuale di installazione.</p></body></html>' },
       '/robots.txt': { type: 'text/plain', body: ['User-agent: *', 'Disallow: /supporto/', 'Disallow: /export/'].join('\n') },
-      '/export/': { body: ['<html><head><title>Index of /export</title></head><body>', '<h1>Index of /export</h1>', '<pre>', '<a href="prenotazioni-demo.csv">prenotazioni-demo.csv</a>   02-Dic-2077 03:00   4.1K', '<a href="LEGGIMI.txt">LEGGIMI.txt</a>             01-Giu-2071 10:00   0.2K', '</pre></body></html>'].join('\n') },
+      '/export/': { body: ['<html><head><title>Index of /export</title></head><body>', '<h1>Index of /export</h1>', '<pre>', '<a href="prenotazioni-demo.csv">prenotazioni-demo.csv</a>   02-Dic-2045 03:00   4.1K', '<a href="LEGGIMI.txt">LEGGIMI.txt</a>             01-Giu-2039 10:00   0.2K', '</pre></body></html>'].join('\n') },
       '/export/LEGGIMI.txt': { type: 'text/plain', body: 'Esportazione notturna automatica delle prenotazioni (impostazione predefinita MedNet: attiva).' },
-      '/export/prenotazioni-demo.csv': { type: 'text/csv', body: ['data,ora,paziente,reparto,telefono', '2077-12-03,09:00,Paziente Demo 1,Cardiologia,555-0101', '2077-12-03,09:30,Paziente Demo 2,Pediatria,555-0102'].join('\n') },
+      '/export/prenotazioni-demo.csv': { type: 'text/csv', body: ['data,ora,paziente,reparto,telefono', '2045-12-03,09:00,Paziente Demo 1,Cardiologia,555-0101', '2045-12-03,09:30,Paziente Demo 2,Pediatria,555-0102'].join('\n') },
       '/prenota.php': { body: '<html><body><h2>Prenota</h2><form method="POST"><input name="nome"><input type="hidden" name="prezzo" value="35"><button>Conferma</button></form></body></html>' },
     },
   });
@@ -114,7 +114,7 @@ export function addLaboratorioLanterna(sh: Shell): void {
     '   ai tecnici MedNet di intervenire da remoto.',
     '   Credenziali del servizio (comuni a tutte le installazioni, non modificabili):',
     '     utente:   supporto',
-    '     password: Supporto2071!',
+    '     password: Supporto2039!',
     '   Per ragioni di assistenza il servizio non deve essere disattivato.',
   ]);
 }
@@ -411,7 +411,7 @@ Quante porte aperte trovi? Invia il numero.`,
           hints: ['nmap portale.lab', 'flag 4'],
           answer: ['4', 'quattro'],
           solve: ['nmap portale.lab', 'flag 4'],
-          success: `**Quattro**: 22 (ssh), 80 (http), 8443 (https) e una strana, **2323**, che nmap chiama "telnet". Telnet è il vecchio accesso remoto senza cifratura. Su un portale sanitario, nel 2077.`,
+          success: `**Quattro**: 22 (ssh), 80 (http), 8443 (https) e una strana, **2323**, che nmap chiama "telnet". Telnet è il vecchio accesso remoto senza cifratura. Su un portale sanitario, nel 2045.`,
         },
         {
           kind: 'task',
@@ -532,10 +532,10 @@ cat laboratorio/manuale-mednet.txt
 
 Qual è la password del servizio di assistenza? Inviala con \`flag\`.`,
           objective: 'Trova nel manuale pubblico la password del servizio di assistenza.',
-          hints: ['cat laboratorio/manuale-mednet.txt, sezione 7', 'flag Supporto2071!'],
-          answer: ['Supporto2071!'],
-          solve: ['cat laboratorio/manuale-mednet.txt', 'flag Supporto2071!'],
-          success: `**Supporto2071!**, la stessa che hai trovato nel file della clinica. *"Comuni a tutte le installazioni, non modificabili."* Scritta in un manuale che chiunque può scaricare.
+          hints: ['cat laboratorio/manuale-mednet.txt, sezione 7', 'flag Supporto2039!'],
+          answer: ['Supporto2039!'],
+          solve: ['cat laboratorio/manuale-mednet.txt', 'flag Supporto2039!'],
+          success: `**Supporto2039!**, la stessa che hai trovato nel file della clinica. *"Comuni a tutte le installazioni, non modificabili."* Scritta in un manuale che chiunque può scaricare.
 
 @juno: Quindi Ghiaccio Nero non ha "rubato" niente. Gli è bastato leggere.
 

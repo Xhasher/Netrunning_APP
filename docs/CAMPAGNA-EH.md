@@ -19,7 +19,7 @@ Richiesta dell'autore (dicembre 2026): l'ethical hacking diventa una **campagna 
 
 Night City, stessi luoghi, personaggi nuovi. Chi gioca entra nel **Collettivo Lanterna**: hacker che lavorano per le persone, mai per le corporazioni. Il motto: *"Portiamo alla luce quello che vogliono tenere al buio"*.
 
-- **Vex**: guida del collettivo. Anni fa entrò nei server dell'università per provare che truccava le borse di studio a favore dei figli dei dirigenti di Arasaka. Le prove, rubate, non valsero niente: dirigenti assolti, lei denunciata. Da allora combatte con prove che reggono.
+- **Vex**: guida del collettivo. Anni fa entrò nei server dell'università per provare che truccava le borse di studio a favore dei figli dei dirigenti di Arasaka, prima della guerra, quando la corporazione era ancora a Night City. Le prove, rubate, non valsero niente: dirigenti assolti, lei denunciata. Da allora combatte con prove che reggono.
 - **Juno**: capitana della squadra di CTF, giovane e competitiva. Insegna con le sfide.
 - **Avv. Ilaria Sato**: l'avvocata del collettivo. Difende la Lanterna dalle cause intimidatorie delle corporazioni.
 - **MedNet**: la corporazione che vende a mezza città un portale sanitario pieno di falle, e preferisce le lettere degli avvocati alle correzioni.
@@ -27,7 +27,7 @@ Night City, stessi luoghi, personaggi nuovi. Chi gioca entra nel **Collettivo La
 - Comparse dall'altro percorso: Nyx, Rook, Mama.
 
 Arco della campagna:
-- La clinica di Kabuki colpita attraverso il portale MedNet.
+- La clinica di Little Europe colpita attraverso il portale MedNet.
 - La Lanterna smonta il portale in laboratorio e lo mette alla prova.
 - Ricostruisce con le fonti aperte la rete di società di comodo dietro Ghiaccio Nero.
 - Trova lo spyware nei telefoni di giornalisti e attivisti che si fidano del collettivo.

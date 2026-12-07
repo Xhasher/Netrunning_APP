@@ -60,7 +60,7 @@ Per un analista il log del proxy è oro: dice **quale utente**, da **quale compu
     {
       kind: 'task',
       title: 'Il log del proxy',
-      body: `Arasaka Logistics ti ha passato il log del proxy di ieri in \`rete/difese/proxy.log\`. Ogni riga ha: data, ora, computer, utente, azione del proxy (\`ALLOW\` o \`BLOCK\`), categoria e indirizzo.
+      body: `Militech Logistica ti ha passato il log del proxy di ieri in \`rete/difese/proxy.log\`. Ogni riga ha: data, ora, computer, utente, azione del proxy (\`ALLOW\` o \`BLOCK\`), categoria e indirizzo.
 
 Cerca le richieste **bloccate** perché classificate come malware:
 

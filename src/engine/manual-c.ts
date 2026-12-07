@@ -387,7 +387,7 @@ doc('ssh-keygen', {
 doc('exiftool', {
   cat: SEC,
   description: ['Legge i metadati nascosti nei file: autore, software, date, percorsi interni, a volte coordinate GPS. Prima di pubblicare un documento i metadati vanno ripuliti.'],
-  examples: [['exiftool osint/catalogo_2077.pdf', 'cosa rivela un catalogo pubblico']],
+  examples: [['exiftool osint/catalogo_2045.pdf', 'cosa rivela un catalogo pubblico']],
   see: ['file', 'strings'],
 });
 
@@ -657,7 +657,7 @@ doc('exiftool', {
     'Per chi difende sono informazioni da non regalare: il nome utente rivela il formato degli account, la versione del software dice quali vulnerabilità cercare, un percorso come \\\\server\\cartella rivela nomi di macchine interne.',
     'Nelle indagini servono al contrario: date e autore aiutano a ricostruire chi ha prodotto un file e quando (ma si possono falsificare, quindi sono un indizio e non una prova).',
   ],
-  examples: [['exiftool osint/catalogo_2077.pdf', 'cosa rivela un catalogo pubblico'], ['exiftool osint/catalogo_2077.pdf | grep -i author', 'solo l\'autore']],
+  examples: [['exiftool osint/catalogo_2045.pdf', 'cosa rivela un catalogo pubblico'], ['exiftool osint/catalogo_2045.pdf | grep -i author', 'solo l\'autore']],
   notes: ['Prima di pubblicare un documento i metadati vanno rimossi. Nel vero exiftool: exiftool -all= FILE li cancella tutti.'],
   see: ['file', 'strings'],
 });

@@ -164,7 +164,7 @@ export const TEACH: Record<string, Teach> = {
     ],
     demo: ['mkdir laboratorio/prova', 'ls laboratorio'],
     read: ['`mkdir` non ha stampato niente: silenzio, quindi tutto bene.', '`ls laboratorio` lo conferma: adesso c\'è `prova/`, con la barra finale delle cartelle.'],
-    optDemo: { '-p': 'mkdir -p laboratorio/casi/2077/prove' },
+    optDemo: { '-p': 'mkdir -p laboratorio/casi/2045/prove' },
     mistakes: [
       ['mkdir laboratorio', '*File exists*: una cartella con quel nome c\'è già. `mkdir` non sovrascrive mai niente.'],
       ['mkdir uno/due/tre', 'Per creare `tre` dovrebbero già esistere `uno` e `uno/due`. `mkdir` crea un livello alla volta, a meno di usare l\'opzione `-p`.'],
@@ -829,7 +829,7 @@ export const TEACH: Record<string, Teach> = {
       ['*.log', 'il modello: tutti i nomi che finiscono con `.log`'],
     ],
     demo: ['ls caso', 'ls caso/*.log', 'ls missioni/*.txt'],
-    read: ['Il primo comando mostra tutto il contenuto di `caso`.', 'Con il jolly restano solo i file il cui nome corrisponde al modello.', 'L\'asterisco può stare ovunque: `rapporto*` (inizia con rapporto), `*2077*` (contiene 2077).'],
+    read: ['Il primo comando mostra tutto il contenuto di `caso`.', 'Con il jolly restano solo i file il cui nome corrisponde al modello.', 'L\'asterisco può stare ovunque: `rapporto*` (inizia con rapporto), `*2045*` (contiene 2045).'],
     mistakes: [['ls caso/*.pdf', 'Nessun file corrisponde al modello: il terminale passa `*.pdf` così com\'è, e `ls` non trova un file con quel nome.']],
     remember: '!! Con `rm` il jolly è pericoloso: prima `ls` con lo stesso modello per vedere cosa prende, poi `rm`.',
   },
@@ -960,12 +960,12 @@ export const TEACH: Record<string, Teach> = {
   exiftool: {
     why: 'Una foto non è solo un\'immagine, e un documento non è solo testo. Dentro ci sono informazioni che non vedi: chi l\'ha creato, con quale programma, quando, a volte dove. Chi pubblica un file senza saperlo, regala indizi.',
     what: ['Queste informazioni nascoste si chiamano **metadati**. `exiftool` li legge e li elenca.'],
-    form: 'exiftool osint/catalogo_2077.pdf',
+    form: 'exiftool osint/catalogo_2045.pdf',
     parts: [
       ['exiftool', 'il comando'],
-      ['osint/catalogo_2077.pdf', 'il file da esaminare'],
+      ['osint/catalogo_2045.pdf', 'il file da esaminare'],
     ],
-    demo: ['ls osint', 'exiftool osint/catalogo_2077.pdf'],
+    demo: ['ls osint', 'exiftool osint/catalogo_2045.pdf'],
     read: ['Una riga per ogni metadato: nome a sinistra, valore a destra.', '`Author` e `Creator` possono rivelare un nome utente o il formato dei nomi in azienda; `Producer` il programma e la versione usati.', 'Nelle foto dei telefoni possono esserci anche le coordinate GPS del luogo dello scatto.'],
     remember: 'Prima di pubblicare un file, i metadati si tolgono.',
   },

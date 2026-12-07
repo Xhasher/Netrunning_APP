@@ -92,10 +92,10 @@ curl http://portale.lab/
 
 Nell'HTML c'è un **commento** (\`<!-- ... -->\`): il browser non lo mostra, ma è lì per chiunque guardi. Quale numero di **build** del portale rivela? Invialo con \`flag\`.`,
           objective: 'Trova il numero di build nel commento HTML della pagina.',
-          hints: ['curl http://portale.lab/', 'Il commento dice "build 2071.06": flag 2071.06'],
-          answer: ['2071.06', 'build 2071.06'],
-          solve: ['curl http://portale.lab/', 'flag 2071.06'],
-          success: `**2071.06**: la versione esatta del programma, scritta in un commento per i tecnici e consegnata a chiunque apra la pagina. Con versione e build, chi cerca falle sa esattamente quali provare.`,
+          hints: ['curl http://portale.lab/', 'Il commento dice "build 2039.06": flag 2039.06'],
+          answer: ['2039.06', 'build 2039.06'],
+          solve: ['curl http://portale.lab/', 'flag 2039.06'],
+          success: `**2039.06**: la versione esatta del programma, scritta in un commento per i tecnici e consegnata a chiunque apra la pagina. Con versione e build, chi cerca falle sa esattamente quali provare.`,
         },
         {
           kind: 'task',
@@ -216,7 +216,7 @@ Il server mostra l'elenco dei file. Leggi \`LEGGIMI.txt\` della cartella con \`c
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Cos\'è il directory listing?',
+          question: 'Su `/export/` il portale MedNet risponde con l\'elenco dei file. Cosa vuol dire avere il directory listing attivo?',
           options: ['Il server mostra i file di una cartella', 'Un elenco dei siti di un server', 'L\'indice di ricerca di Google', 'Un tipo di firewall per il web'],
           correct: 0,
           explain: `Una configurazione sbagliata che rivela file che nessuno doveva vedere. Si spegne nella configurazione del server.`,

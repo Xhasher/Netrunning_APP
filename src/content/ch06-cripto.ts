@@ -256,7 +256,7 @@ Quale file è stato manomesso? Invia il suo nome con \`flag\`.`,
 @nyx: Prima regola: un sistema fatto bene **non conosce** la tua password. Salva solo il suo hash: quando fai login, calcola l'hash di quello che scrivi e lo confronta.
 
 Ma se un attaccante ruba il database degli hash (succede di continuo: si chiamano **data breach**), può provare a indovinare le password "offline", senza limiti di tentativi:
-1. prende una parola candidata, es. \`estate2077\`
+1. prende una parola candidata, es. \`estate2045\`
 2. ne calcola l'hash
 3. se è uguale a uno di quelli rubati, ha trovato la password
 
@@ -279,7 +279,7 @@ Con hash veloci, un computer con buone schede grafiche prova **miliardi** di com
 Ma il vero punto debole non è la matematica: sono le **persone**. Gli attaccanti non provano tutto a caso, provano prima:
 - le password più comuni (\`123456\`, \`password\`, \`qwerty\`...)
 - le **liste di password reali** uscite dai breach precedenti: miliardi di voci
-- parole del dizionario con varianti prevedibili: \`Estate2077!\`, \`P4ssw0rd\`
+- parole del dizionario con varianti prevedibili: \`Estate2045!\`, \`P4ssw0rd\`
 
 !! Sostituire lettere con numeri (\`a\`→\`4\`, \`o\`→\`0\`) **non** rende sicura una password: è il primo trucco che gli strumenti di attacco provano.`,
         },
@@ -322,9 +322,9 @@ Quale account usa ancora il formato **obsoleto**? Invia il nome con \`flag\`.`,
           kind: 'quiz',
           title: 'Quale password?',
           question: 'Quale di queste password è la più robusta?',
-          options: ['P@ssw0rd2077!', 'Mario1985', 'tramonto-ruggine-violino-autobus', 'Qw3rty!!'],
+          options: ['P@ssw0rd2045!', 'Mario1985', 'tramonto-ruggine-violino-autobus', 'Qw3rty!!'],
           correct: 2,
-          explain: `Quattro parole casuali formano una **passphrase**: lunga, facile da ricordare e non prevedibile. \`P@ssw0rd2077!\` sembra complicata, ma è "password" con le sostituzioni più ovvie e un anno: è tra i primi tentativi di qualsiasi attacco. \`Mario1985\` (nome + anno) e \`Qw3rty!!\` (tastiera) sono schemi notissimi.`,
+          explain: `Quattro parole casuali formano una **passphrase**: lunga, facile da ricordare e non prevedibile. \`P@ssw0rd2045!\` sembra complicata, ma è "password" con le sostituzioni più ovvie e un anno: è tra i primi tentativi di qualsiasi attacco. \`Mario1985\` (nome + anno) e \`Qw3rty!!\` (tastiera) sono schemi notissimi.`,
         },
         {
           kind: 'lesson',

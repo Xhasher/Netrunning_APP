@@ -847,8 +847,8 @@ function stat(c: Ctx): number {
     c.out(`  File: ${f}`);
     c.out(`  Size: ${c.sh.fs.size(n)}\t\t${n.type === 'dir' ? 'directory' : 'regular file'}`);
     c.out(`Access: (0${oct}/${n.type === 'dir' ? 'd' : '-'}${n.perms})  Uid: (${n.owner})  Gid: (${n.group})`);
-    c.out(`Modify: 2077-11-1${n.mtime.startsWith('Nov 12') ? 2 : 1} ${n.mtime.slice(7)}:00 +0100`);
-    c.out(`Change: 2077-11-1${n.mtime.startsWith('Nov 12') ? 2 : 1} ${n.mtime.slice(7)}:00 +0100`);
+    c.out(`Modify: 2045-11-1${n.mtime.startsWith('Nov 12') ? 2 : 1} ${n.mtime.slice(7)}:00 +0100`);
+    c.out(`Change: 2045-11-1${n.mtime.startsWith('Nov 12') ? 2 : 1} ${n.mtime.slice(7)}:00 +0100`);
   }
   return 0;
 }

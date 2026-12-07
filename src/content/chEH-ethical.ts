@@ -22,7 +22,7 @@ export function addHackingFiles(sh: Shell): void {
   w('cappelli.txt', [
     'Quattro persone, quattro storie vere di Night City (nomi cambiati).',
     '',
-    'A. Ivy trova una falla nel sito della sua banca. Scarica i dati di 200 clienti "per dimostrare quanto è grave", poi scrive alla banca: 5000 eddies e le racconta tutto.',
+    'A. Ivy trova una falla nel sito della sua banca. Scarica i dati di 200 clienti "per dimostrare quanto è grave", poi scrive alla banca: 5000 eurobuck e le racconta tutto.',
     '',
     'B. Dex ha un contratto firmato con una clinica. Nell\'orario concordato prova gli accessi al server di prova indicato nel perimetro, si ferma alla prima prova riuscita e scrive il report per il cliente.',
     '',
@@ -37,7 +37,7 @@ export function addHackingFiles(sh: Shell): void {
     '',
     '2. "Mi controlli il telefono della mia ex? Ho il suo numero e so la sua data di nascita, dovrebbe bastare."',
     '',
-    '3. "Sono la direttrice IT di Militech Spedizioni. In allegato l\'autorizzazione firmata dall\'amministratore delegato, il perimetro (10.40.0.10 e 10.40.0.11), gli orari (lun-ven 20-23), le tecniche escluse e il numero da chiamare in caso di problemi."',
+    '3. "Sono la direttrice IT di Continental Spedizioni. In allegato l\'autorizzazione firmata dall\'amministratore delegato, il perimetro (10.40.0.10 e 10.40.0.11), gli orari (lun-ven 20-23), le tecniche escluse e il numero da chiamare in caso di problemi."',
     '',
     '4. "Il sito del nostro concorrente è pieno di buchi, si vede. Trovaceli e ti paghiamo il doppio. Nessuno saprà che siamo stati noi."',
   ]);
@@ -101,7 +101,7 @@ export function addHackingFiles(sh: Shell): void {
   w('ctf/sfida2/messaggio.txt', ['Q2lhbywgcnVubmVyLiBIYWkgcmljb25vc2NpdXRvIGxhIGNvZGlmaWNhOiBOQ3tiNHMzNjRfM19zMGwwX3VuX3Yzc3QxdDB9Cg==']);
   const log: string[] = [];
   const hit = (ip: string, path: string, code: number, t: number) =>
-    log.push(`${ip} - - [01/Dic/2077:23:${String(10 + Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')} +0100] "GET ${path} HTTP/1.1" ${code} ${code === 200 ? 1840 : 196}`);
+    log.push(`${ip} - - [01/Dic/2045:23:${String(10 + Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')} +0100] "GET ${path} HTTP/1.1" ${code} ${code === 200 ? 1840 : 196}`);
   const paths = ['/admin', '/.env', '/backup.zip', '/wp-login.php', '/.git/config', '/old/', '/test.php', '/phpmyadmin/', '/config.bak'];
   let t = 0;
   hit('10.40.0.21', '/', 200, t++);
@@ -278,7 +278,7 @@ La sua storia ha anche un'altra faccia: anni prima, da giovane, aveva scritto pr
 - **niente lasciato indietro**: account di prova, file, strumenti installati durante il lavoro si rimuovono, e si scrive che sono stati rimossi
 - **onestà sui limiti**: se non hai provato qualcosa, lo scrivi. Un report che sembra completo e non lo è fa più danni di un report che ammette i suoi buchi
 
-@nyx: Sono le stesse cose che hai fatto con Judy e con Kang Tao. Ora hanno un nome: è il **codice** del mestiere.`,
+@nyx: Sono le stesse cose che hai fatto con Judy e con Okada. Ora hanno un nome: è il **codice** del mestiere.`,
         },
         {
           kind: 'task',
@@ -608,7 +608,7 @@ Invia la flag nel formato che chiede la sfida.`,
 
 @nyx: Ti ho detto che gli hacker etici sono gli eroi della rete. Non perché sono più bravi degli altri. Perché, con le stesse capacità, scelgono ogni giorno di usarle per **proteggere** chi non sa difendersi: un bar, una clinica, un negozio di braindance.
 
-@rook: E perché a fine mese qualcuno li paga per farlo. Domani c'è Kang Tao: il primo pentest tutto tuo. Fammi vedere che hai capito.`,
+@rook: E perché a fine mese qualcuno li paga per farlo. Domani c'è Okada: il primo pentest tutto tuo. Fammi vedere che hai capito.`,
         },
         {
           kind: 'quiz',

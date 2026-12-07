@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { allMissions } from '../src/content';
 import { EXAM_BANK } from '../src/content/exam-bank';
-import { CHAPTERS } from '../src/content';
+import { CHAPTERS, chaptersOf } from '../src/content';
 import { EXAMS, buildExam, examPool, grade } from '../src/game/exam';
 
 const ALL = allMissions().map((m) => m.id);
@@ -19,7 +19,7 @@ describe('esami simulati', () => {
   });
 
   it('l\'esame finale ha 60 domande diverse, bilanciate, con poche carte di Memoria', () => {
-    const qs = buildExam(examPool(ALL, [], false, seeded(3)), EXAMS.finale.count, seeded(4));
+    const qs = buildExam(examPool(ALL, [], false, 'cyber', seeded(3)), EXAMS.finale.count, seeded(4));
     expect(qs).toHaveLength(60);
     expect(new Set(qs.map((q) => q.question + q.options.join())).size).toBe(60);
     expect(qs.filter((q) => q.chapter === 'memoria').length).toBeLessThanOrEqual(15);
@@ -29,14 +29,14 @@ describe('esami simulati', () => {
 
   it('l\'esame parziale usa solo ciò che è stato studiato', () => {
     const done = ALL.slice(0, 8);
-    const pool = examPool(done, [], true, seeded(1));
+    const pool = examPool(done, [], true, 'cyber', seeded(1));
     const studied = new Set(CHAPTERS.filter((c) => c.missions.some((m) => done.includes(m.id))).map((c) => c.id));
     for (const q of pool) expect(q.chapter === 'memoria' || studied.has(q.chapter)).toBe(true);
     expect(examPool([], [], true)).toHaveLength(0);
   });
 
   it('correzione e soglia', () => {
-    const qs = buildExam(examPool(ALL, [], false, seeded(7)), 20, seeded(8));
+    const qs = buildExam(examPool(ALL, [], false, 'cyber', seeded(7)), 20, seeded(8));
     const right = qs.map((q) => q.correct);
     expect(grade(qs, right, 75)).toMatchObject({ score: 20, pct: 100, passed: true });
     const some = right.map((a, i) => (i < 14 ? a : null));
@@ -44,5 +44,14 @@ describe('esami simulati', () => {
     expect(r.pct).toBe(70);
     expect(r.passed).toBe(false);
     expect(r.byChapter.reduce((n, [, , t]) => n + t, 0)).toBe(20);
+  });
+
+  it('ogni campagna ha il suo esame: niente domande dell\'altra', () => {
+    const eh = new Set(chaptersOf('eh').map((c) => c.id));
+    const pool = examPool(ALL, [], false, 'eh', seeded(5));
+    expect(pool.length).toBeGreaterThan(20);
+    for (const q of pool) expect(q.chapter === 'memoria' || eh.has(q.chapter)).toBe(true);
+    const cyber = examPool(ALL, [], false, 'cyber', seeded(5));
+    for (const q of cyber) expect(eh.has(q.chapter)).toBe(false);
   });
 });

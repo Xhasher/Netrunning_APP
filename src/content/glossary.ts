@@ -97,6 +97,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'espressione regolare', aliases: ['espressioni regolari', 'regex'], def: 'Un modello per cercare testo per forma invece che per parola esatta, per esempio "quattro gruppi di cifre separati da punti".' },
 
   // --- reti
+  { term: 'DataKrash', def: 'Nel mondo di gioco: il crollo della vecchia Rete globale nel 2022, infettata da virus impossibili da ripulire. Le reti di Night City nel 2045 sono state ricostruite con i protocolli di sempre (TCP/IP, DNS, HTTP).' },
   { term: 'rete', exact: true, def: 'Un insieme di dispositivi collegati che si scambiano dati.' },
   { term: 'LAN', exact: true, def: 'Local Area Network: la rete locale, come quella di casa o di un ufficio.' },
   { term: 'router', def: 'Il dispositivo che collega reti diverse (per esempio la LAN di casa a Internet) e smista i pacchetti verso la strada giusta.' },
@@ -105,7 +106,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'protocollo', aliases: ['protocolli'], def: 'Un insieme di regole comuni con cui i dispositivi si capiscono (IP, TCP, HTTP, DNS...).' },
   { term: 'indirizzo IP', aliases: ['IP'], exact: true, def: 'L\'indirizzo di un dispositivo in rete, per esempio 192.168.1.50.' },
   { term: 'DNS', exact: true, def: 'Domain Name System: la "rubrica" della rete, che traduce i nomi (esempio.nc) in indirizzi IP.' },
-  { term: 'dominio', aliases: ['domini'], def: 'Un nome registrato su Internet, come arasaka.nc. I sottodomini si aggiungono a sinistra: mail.arasaka.nc.' },
+  { term: 'dominio', aliases: ['domini'], def: 'Un nome registrato su Internet, come militech.nc. I sottodomini si aggiungono a sinistra: mail.militech.nc.' },
   { term: 'TCP', exact: true, def: 'Protocollo che stabilisce una connessione affidabile prima di scambiare dati (stretta di mano SYN, SYN-ACK, ACK).' },
   { term: 'UDP', exact: true, def: 'Protocollo veloce, senza connessione né garanzia di consegna. Lo usano DNS, giochi online, streaming.' },
   { term: 'ICMP', exact: true, def: 'Protocollo dei messaggi di servizio della rete, usato per esempio da ping.' },
@@ -154,7 +155,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'privilege escalation', def: 'Passare da un utente con pochi poteri a uno con più poteri (spesso root), sfruttando un errore.' },
   { term: 'persistenza', def: 'Il modo in cui un attaccante si assicura di poter rientrare: lavori programmati, utenti nascosti, chiavi SSH aggiunte.' },
   { term: 'IOC', exact: true, aliases: ['indicatore di compromissione', 'indicatori di compromissione'], def: 'Indicatore di compromissione: una traccia che segnala un attacco (un IP, un dominio, l\'impronta di un file, un processo strano).' },
-  { term: 'CVE', exact: true, def: 'Common Vulnerabilities and Exposures: l\'identificativo pubblico di una vulnerabilità nota, come CVE-2077-0142.' },
+  { term: 'CVE', exact: true, def: 'Common Vulnerabilities and Exposures: l\'identificativo pubblico di una vulnerabilità nota, come CVE-2045-0142.' },
   { term: 'CVSS', exact: true, def: 'Il punteggio da 0 a 10 che misura la gravità di una vulnerabilità.' },
   { term: 'patch', def: 'Un aggiornamento che corregge un errore o una vulnerabilità.' },
   { term: 'scope', aliases: ['perimetro'], def: 'Il perimetro autorizzato di un test: i sistemi che il contratto ti permette di toccare. Tutto il resto è vietato.' },

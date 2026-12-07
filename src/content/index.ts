@@ -43,7 +43,7 @@ export const CAMPAIGNS: Record<CampaignId, { id: CampaignId; name: string; short
     name: 'Cyber security',
     short: 'CYBER SECURITY',
     tagline: 'Difendere, indagare, mettere in sicurezza. E il pentest visto da chi lavora in azienda.',
-    who: 'Con Nyx, Rook e Mama, dal bar Lo Scantinato fino al SOC di Arasaka.',
+    who: 'Con Nyx, Rook e Mama, dal bar Lo Scantinato fino al SOC di Militech.',
     topics: 'Linux, reti, log, SOC, crittografia, web, Windows, analisi forense, pentest guidato, cloud',
   },
   eh: {

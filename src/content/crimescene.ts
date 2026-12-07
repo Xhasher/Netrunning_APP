@@ -28,7 +28,7 @@ export const SC01: Operation = {
   xp: 300,
   brief: `Lunedì, le nove. Mama ha la faccia di chi non ha dormito.
 
-@mama: Il birrificio Broseph mi ha chiamato: il pagamento di sabato non è mai arrivato. Duemilaquattrocento eddies. Il bonifico parte da solo, con l'IBAN scritto nel file dei fornitori sul portatile dell'ufficio. E l'IBAN nel file non è più il loro.
+@mama: Il birrificio Broseph mi ha chiamato: il pagamento di sabato non è mai arrivato. Duemilaquattrocento eurobuck. Il bonifico parte da solo, con l'IBAN scritto nel file dei fornitori sul portatile dell'ufficio. E l'IBAN nel file non è più il loro.
 
 @nyx: Rook ha fatto una **copia del disco** del portatile e l'ha messa sul tuo deck, in \`${BASE}\`. Si lavora sempre su una copia: l'originale resta com'è, perché potrebbe servire alla polizia. La copia è in sola lettura.
 
@@ -66,9 +66,9 @@ export const SC01: Operation = {
       time: '01:15',
       event: 'L\'IBAN di Broseph viene sostituito in fornitori.txt',
       title: 'L\'IBAN inserito al posto di quello vero',
-      answers: ['NC99 6666 0101 2077 1313', 'nc99666601012077 1313', 'nc996666010120771313'],
-      hints: ['Confronta la riga di Broseph nei due file: quello attuale e la copia nascosta.', `cat ${BASE}/home/jackie/Documenti/fornitori.txt`, 'report NC99 6666 0101 2077 1313'],
-      explain: 'Era `NC77 0420 1984 0000 5521`, ora è `NC99 6666 0101 2077 1313`. E guarda con `ls -l` la data del file: **15 novembre, 01:15**. Sabato notte, a bar chiuso. Questo è il primo punto della timeline.',
+      answers: ['NC99 6666 0101 2045 1313', 'nc99666601012077 1313', 'nc996666010120771313'],
+      hints: ['Confronta la riga di Broseph nei due file: quello attuale e la copia nascosta.', `cat ${BASE}/home/jackie/Documenti/fornitori.txt`, 'report NC99 6666 0101 2045 1313'],
+      explain: 'Era `NC77 0420 1984 0000 5521`, ora è `NC99 6666 0101 2045 1313`. E guarda con `ls -l` la data del file: **15 novembre, 01:15**. Sabato notte, a bar chiuso. Questo è il primo punto della timeline.',
     },
     {
       id: 'account',
@@ -151,7 +151,7 @@ Le azioni da consigliare:
       'NOTA-DI-MAMA.txt',
       [
         'Lunedì mattina, 08:30.',
-        'Broseph dice che il pagamento di sabato (2.400 eddies) non è arrivato.',
+        'Broseph dice che il pagamento di sabato (2.400 eb) non è arrivato.',
         'Il bonifico automatico usa l\'IBAN scritto in home/jackie/Documenti/fornitori.txt.',
         'Venerdì sera il file era giusto: l\'ho controllato io.',
         'Sul portatile lavoriamo io e Jackie. Nessun altro.',
@@ -160,7 +160,7 @@ Le azioni da consigliare:
     );
     const rows = (broseph: string) =>
       ['FORNITORI - Lo Scantinato', '', 'Birrificio Broseph     IBAN ' + broseph, 'Noodle Kenji           IBAN NC12 3300 4411 0000 7788', 'Ottica Neon (magliette) IBAN NC45 9090 1212 0000 3434'].join('\n') + '\n';
-    w('home/jackie/Documenti/fornitori.txt', rows('NC99 6666 0101 2077 1313'), { perms: 'rw-rw-rw-', mtime: 'Nov 15 01:15', owner: 'jackie' });
+    w('home/jackie/Documenti/fornitori.txt', rows('NC99 6666 0101 2045 1313'), { perms: 'rw-rw-rw-', mtime: 'Nov 15 01:15', owner: 'jackie' });
     w('home/jackie/Documenti/.fornitori.txt.bak', rows('NC77 0420 1984 0000 5521'), { perms: 'rw-r--r--', mtime: 'Nov 10 18:02', owner: 'jackie' });
     w('home/jackie/Documenti/menu-autunno.txt', 'Zuppa di miso sintetica\nNoodles al neon\n', { mtime: 'Nov 12 16:40', owner: 'jackie' });
     w('home/mama/promemoria.txt', 'Pagare Broseph sabato (automatico)\nChiamare il tecnico del jukebox\n', { mtime: 'Nov 13 11:05', owner: 'mama' });
@@ -354,7 +354,7 @@ Cosa consigliare a Mama:
     const A = '203.0.113.66';
     const ua = '"Mozilla/5.0"';
     const log: string[] = [];
-    const L = (ip: string, t: string, req: string, code: number, size: number) => log.push(`${ip} - - [14/Nov/2077:${t} +0100] "${req} HTTP/1.1" ${code} ${size} "-" ${ua}`);
+    const L = (ip: string, t: string, req: string, code: number, size: number) => log.push(`${ip} - - [14/Nov/2045:${t} +0100] "${req} HTTP/1.1" ${code} ${size} "-" ${ua}`);
     L('192.168.1.12', '20:58:01', 'GET / ', 200, 5120);
     L('198.51.100.20', '20:59:40', 'GET /prodotti.php?id=3', 200, 2210);
     for (const [i, pth] of ['/admin', '/.env', '/backup.zip', '/wp-login.php', '/phpmyadmin', '/config.php.bak'].entries()) L(A, `21:04:${String(10 + i * 3).padStart(2, '0')}`, `GET ${pth}`, 404, 162);
