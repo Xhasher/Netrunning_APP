@@ -5,6 +5,7 @@ import { addPracticeFiles } from './ch-pratica';
 import { addSocFiles } from './chSOC-turno';
 import { addReconLab } from './chPT-recon';
 import { addWeekFiles } from './chSJ-settimana';
+import { addHackingFiles } from './chEH-ethical';
 import '../engine/coreutils';
 import '../engine/pycmd';
 import '../engine/manual';
@@ -655,6 +656,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   addSocFiles(shell);
   addReconLab(shell);
   addWeekFiles(shell);
+  addHackingFiles(shell);
   return shell;
 }
 
@@ -924,6 +926,10 @@ function addShopAndMail(sh: Shell, home: string, mine: { owner: string; group: s
           '  <a href="/anteprima.php?url=https://nightcity.nc/news">Anteprima notizie</a>',
           '</body></html>',
         ].join('\n'),
+      },
+      '/.well-known/security.txt': {
+        type: 'text/plain',
+        body: ['Contact: mailto:sicurezza@judybd.nc', 'Expires: 2078-12-31T23:59:00.000Z', 'Preferred-Languages: it, en', 'Policy: http://negozio.lan/sicurezza', 'Acknowledgments: http://negozio.lan/grazie'].join('\n'),
       },
       '/ordine.php?id=1041': {
         body: ['<html><body>', '<h2>Ordine 1041</h2>', '<p>Cliente: Account di prova (contratto di audit)</p>', '<p>Articolo: BD "Pioggia su Japantown" x1</p>', '<p>Pagamento: carta di prova **** 0000</p>', '</body></html>'].join('\n'),

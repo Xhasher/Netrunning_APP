@@ -121,6 +121,10 @@ const SOLUTIONS: Record<string, string[][]> = {
     ['Stop-Process -Id 4588'],
     ['Disable-LocalUser -Name supporto'],
   ],
+  'chEH-m1': [],
+  'chEH-m2': [],
+  'chEH-m3': [],
+  'chEH-m4': [],
   'chSJ-m1': [
     ["awk -F, '$4 == \"cessato\" && $5 == \"attivo\"' settimana/utenti.csv", 'flag 2'],
     ["awk -F, '$6 == \"admin\" && $7 == \"no\" && $5 == \"attivo\"' settimana/utenti.csv", 'flag p.ivanova'],

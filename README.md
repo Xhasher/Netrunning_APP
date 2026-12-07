@@ -4,7 +4,7 @@ Un gioco per Android che insegna **ethical hacking, penetration testing e cyber 
 
 Si gioca in un **terminale Linux simulato**: comandi, file, rete e bersagli sono tutti finti, quindi si può sperimentare senza rischi e senza connessione.
 
-## Contenuti (v1.33)
+## Contenuti (v1.34)
 
 | Capitolo | Missioni | Argomenti |
 |---|---|---|
@@ -23,6 +23,7 @@ Si gioca in un **terminale Linux simulato**: comandi, file, rete e bersagli sono
 | 09 · Reti avanzate | 5 | modello OSI e TCP/IP, incapsulamento, MAC e ARP, ARP spoofing, routing, CIDR e sottoreti con `ipcalc`, segmentazione e VLAN, `tcpdump`, flag TCP, protocolli in chiaro, scansioni SYN, chiavi SSH, known_hosts, tunnel e VPN; firewall, DMZ, NAT, proxy, IDS/IPS, regole Suricata, VPN aziendali |
 | 10 · Ricognizione e OSINT | 4 | OSINT e limiti etici/legali (GDPR), `whois`, `dig` (A, MX, TXT, NS), SPF/DKIM/DMARC, certificate transparency (`crtsh`), shadow IT, metadati con `exiftool`, effetto mosaico, CVE, CVSS, NVD e KEV, priorità delle correzioni |
 | 11 · Rinforzare i sistemi | 4 | cosa fa un attaccante dopo l'accesso (dal punto di vista di chi difende), `sudo -l` e regole pericolose, file SUID, credenziali nei file, `ss -tlnp`, `apt list --upgradable`, configurazione SSH sicura, CIS Benchmarks, riuso delle credenziali, difesa in profondità, EDR, backup 3-2-1, zero trust |
+| EH · Ethical hacking | 4 | cos'è l'hacking etico, origine della parola hacker, cappelli e ruoli, Kaminsky / WannaCry / Log4Shell, reati informatici (615-ter, 615-quater, 615-quinquies, 617-quater, 635-bis), il codice del mestiere, divulgazione coordinata, security.txt, bug bounty e safe harbor, segnalazione di una vulnerabilità, CTF (jeopardy e attack-defense, categorie, writeup), dove allenarsi (OverTheWire, picoCTF, TryHackMe, HackTheBox, PortSwigger, OliCyber.IT, CyberChallenge.IT), prima CTF nel deck |
 | PT · Pentest guidato | 5 | fasi di un pentest (PTES, NIST 800-115), black/grey/white box, regole d'ingaggio, `nmap -sV`, robots.txt, directory listing, credenziali dimenticate, `cve` e KEV, prova minima e riuso delle password, `sudo -l` e GTFOBins, script di root, report con gravità, riverifica; nmap a livelli: `-p-`, `sudo nmap -O`, script NSE (`-sC`, `--script vuln`), `-A`, `-oN` |
 | 12 · Windows e Active Directory | 5 | struttura di Windows, PowerShell (alias `Get-Content`, `Select-String`...), Active Directory, Domain Controller, gruppi privilegiati, tiering, Kerberos e NTLM, Event ID (4624, 4625, 4672, 4720, 4728, 7045, 1102), Sysmon, log centralizzati; PowerShell vero (`pwsh`): cmdlet Verbo-Nome, pipeline di oggetti, `Where-Object`, `Select-Object`, `Sort-Object`, `Group-Object`, `Measure-Object`; risposta a distanza con `Enter-PSSession`: processi, connessioni, attività pianificate, amministratori locali, `Get-WinEvent`, `Get-FileHash`, contenimento |
 | DF · Analisi forense | 3 | copie forensi, write blocker, impronte, catena di custodia, ordine di volatilità, firme dei file (`file`, `xxd`), `strings`, IOC, date MACB, timeline del filesystem, timestomping, `.bash_history` |

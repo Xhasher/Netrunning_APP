@@ -9,7 +9,7 @@ import { TRACKS, type Track, type TrackId } from './orientation';
 /** Capitoli che ogni percorso approfondisce (gli altri restano la base comune). */
 export const FOCUS: Record<TrackId, string[]> = {
   dfir: ['ch04', 'ch06', 'ch08', 'chSOC', 'ch12', 'chDF'],
-  pentest: ['ch02', 'ch07', 'ch09', 'ch10', 'ch11', 'chPT'],
+  pentest: ['ch02', 'ch07', 'ch09', 'ch10', 'ch11', 'chEH', 'chPT'],
   soc: ['ch04', 'ch08', 'chSOC', 'ch09', 'ch12', 'chSJ'],
   eng: ['chAM', 'ch05', 'ch09', 'ch11', 'ch12', 'ch13'],
   malware: ['ch06', 'chPY', 'ch08', 'ch12', 'chDF'],
@@ -37,6 +37,8 @@ export const TOPICS: Record<TrackId, [string, string | null][]> = {
     ['Privilege escalation', 'ch11'],
     ['Windows e Active Directory', 'ch12'],
     ['Report e riverifica', 'chPT'],
+    ['Etica, leggi e divulgazione responsabile', 'chEH'],
+    ['CTF e piattaforme di allenamento', 'chEH'],
   ],
   soc: [
     ['Log e triage', 'ch04'],

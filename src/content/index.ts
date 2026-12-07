@@ -6,6 +6,7 @@ import { CH04 } from './ch04-soc';
 import { CHAM } from './chAM-amministrare';
 import { CHSOC } from './chSOC-turno';
 import { CHSJ } from './chSJ-settimana';
+import { CHEH } from './chEH-ethical';
 import { CH05 } from './ch05-script';
 import { CH06 } from './ch06-cripto';
 import { CH07 } from './ch07-web';
@@ -30,7 +31,7 @@ import { addExtraQuizzes, shuffleQuizOptions } from './quiz-extra';
 import { rebalanceQuizzes } from './quiz-fix';
 import { addMoreQuizzes } from './quiz-more';
 
-export const CHAPTERS: Chapter[] = [CH01, CHF, CH02, CH03, CH04, CHAM, CH05, CH06, CHPY, CH07, CH08, CHSOC, CH09, CH10, CH11, CHPT, CH12, CHDF, CHSJ, CH13];
+export const CHAPTERS: Chapter[] = [CH01, CHF, CH02, CH03, CH04, CHAM, CH05, CH06, CHPY, CH07, CH08, CHSOC, CH09, CH10, CH11, CHEH, CHPT, CH12, CHDF, CHSJ, CH13];
 
 CH07.missions.push(...OWASP_MISSIONS);
 CH08.missions.push(PHISHING_MISSION, IR_MISSION);

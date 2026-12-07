@@ -298,3 +298,13 @@ Riletti per intero i 20 capitoli (lezioni, esercizi, spiegazioni dei quiz) per c
 - **Linguaggio neutro**: tolti gli ultimi maschili ("Sei entrato", "Dieci minuti da solo", "Sei ancora vivo", "quando sei stanco", "Allora sei tu il nuovo", "sei stato", "Sicuro?" nei suggerimenti, "prova da solo", "Benvenuto ad Arasaka").
 - Coerenza: "Armamento" e "Preparazione" della Kill Chain collegati tra F e 08; il PC di r.costa riconosciuto nel log del proxy (9.5); riferimenti "capitolo 2.2/12.3" diventati "missione".
 
+## Aggiunto nella 1.34 (capitolo EH · Ethical hacking)
+
+Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la messa in pratica. Trama: una notte sul tetto dello Scantinato, Nyx racconta il suo mestiere; Luca vuole cominciare.
+
+- **EH.1 I veri eroi della rete**: cos'è l'ethical hacking; la parola "hacker" nata al MIT; hacker e criminale; i cappelli; i ruoli (pentester, red teamer, bug bounty hunter, ricercatore di vulnerabilità, AppSec); tre storie vere: Dan Kaminsky e il DNS (2008), Marcus Hutchins e WannaCry (2017, con la lezione sulla sua storia precedente), Chen Zhaojun e Log4Shell (2021). Esercizio: riconoscere chi fa davvero ethical hacking tra quattro storie.
+- **EH.2 Il codice**: i reati informatici in parole semplici (615-ter, 615-quater, 615-quinquies, 617-quater, 635-bis) e il GDPR; il codice del mestiere (permesso, perimetro, minimo impatto, riservatezza, tutto nel report, niente lasciato indietro, onestà sui limiti). Esercizio: scegliere l'unica richiesta di lavoro accettabile tra quattro.
+- **EH.3 Trovato! E adesso?**: divulgazione coordinata e i 90 giorni di Project Zero; security.txt (RFC 9116); programmi di bug bounty, piattaforme, perimetro e safe harbor; come si scrive una segnalazione. Esercizi: leggere il security.txt del negozio di Judy con curl, decidere se un sottodominio è nel perimetro di un programma, completare una segnalazione con nano.
+- **EH.4 Da dove si comincia**: le fondamenta; le CTF (jeopardy e attack-defense, categorie, writeup); dove allenarsi legalmente, anche in Italia (OliCyber.IT, CyberChallenge.IT, TeamItaly); certificazioni (eJPT, PNPT, OSCP, e cosa pensare di CEH). Esercizio: **la prima CTF di Nyx**, tre sfide (forensics, crypto, log) risolte solo con ciò che si è imparato.
+- 14 domande di verifica, 3 domande nuove nell'esame finale, 5 voci nuove nel glossario, il capitolo è tra quelli centrali del percorso pentest nel mentore.
+

@@ -69,3 +69,11 @@ Collaudo fatto (1.28.1). Prossimo: riscrittura dal capitolo 06; abbassare la quo
 ## Revisione didattica dei testi (1.33.0)
 
 Tutti i capitoli riletti per correttezza, chiarezza e copertura: resoconto in `docs/REVISIONE-TESTI.md`. Da valutare in futuro: versione "a buchi" degli script Python (PY.3, PY.4); argomenti da specializzazione lasciati fuori (DLP, MDM, honeypot, STIX/TAXII, YARA, SBOM, OAuth/SAML, DNSSEC).
+
+## Da aggiungere più avanti (richiesta dell'autore, dicembre 2026)
+
+Annotate alla fine della revisione dei testi, da fare in un secondo momento:
+1. **Python "a buchi"**: nelle missioni PY.3 e PY.4 offrire versioni degli script con alcune righe già scritte, per chi parte da zero.
+2. **Argomenti da specializzazione** (oggi esclusi apposta): DLP, MDM/BYOD, honeypot, STIX/TAXII, regole YARA, SBOM, OAuth/SAML in dettaglio, DNSSEC, analisi dei malware oltre a `file` e `strings`.
+3. **Quiz**: abbassare la quota di domande in cui la risposta giusta è la più lunga (ora circa 49%).
+
