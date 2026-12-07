@@ -1,5 +1,5 @@
 // Campagna ETHICAL HACKING · capitolo H2 · Bussare alle porte.
-// La Lanterna ha comprato, in regola, un portale MedNet identico a quello della clinica e lo
+// La Ghostline ha comprato, in regola, un portale MedNet identico a quello della clinica e lo
 // ha messo nel suo laboratorio: una piccola rete isolata, tutta sua. Chi gioca impara le reti
 // mettendolo alla prova: indirizzi, nomi, ping, il perimetro (anche in casa propria), porte e
 // servizi con nmap, i banner con nc e curl. La scoperta: il servizio di assistenza MedNet è
@@ -15,8 +15,8 @@ const fileHas = (sh: Shell, rel: string, re: RegExp) => {
   return !!f && f.type === 'file' && re.test(f.content);
 };
 
-/** Il laboratorio della Lanterna: rete 10.77.0.0/24, il portale MedNet comprato e i file del capitolo. */
-export function addLaboratorioLanterna(sh: Shell): void {
+/** Il laboratorio della Ghostline: rete 10.77.0.0/24, il portale MedNet comprato e i file del capitolo. */
+export function addLaboratorioGhostline(sh: Shell): void {
   const mine = { owner: sh.user, group: sh.user };
   sh.net.scopes.push('10.77.0.');
   sh.net.hosts.push(
@@ -87,7 +87,7 @@ export function addLaboratorioLanterna(sh: Shell): void {
   });
   const w = (rel: string, lines: string[]) => sh.localFs.writeFile(`${sh.home}/laboratorio/${rel}`, lines.join('\n') + '\n', mine);
   w('perimetro.txt', [
-    'LABORATORIO DELLA LANTERNA · PERIMETRO',
+    'LABORATORIO DELLA GHOSTLINE · PERIMETRO',
     '',
     'Rete del laboratorio: 10.77.0.0/24 (isolata, collegata solo al deck)',
     '',
@@ -123,7 +123,7 @@ export const CHH2: Chapter = {
   id: 'chH2',
   code: 'H2',
   title: 'Bussare alle porte',
-  subtitle: 'Reti, porte e servizi: il portale MedNet nel laboratorio della Lanterna',
+  subtitle: 'Reti, porte e servizi: il portale MedNet nel laboratorio della Ghostline',
   skipIf: ['ch02'],
   missions: [
     // ------------------------------------------------------------------ H2.1
@@ -351,7 +351,7 @@ flag no
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Perché la Lanterna non scansiona il server degli aggiornamenti di MedNet?',
+          question: 'Perché la Ghostline non scansiona il server degli aggiornamenti di MedNet?',
           options: ['Non è suo: darebbe a MedNet un appiglio', 'Perché è troppo lento da scansionare', 'Perché nmap non funziona su Internet', 'Perché è già stato scansionato'],
           correct: 0,
           explain: `Fuori dal perimetro non si tocca. Le prove servono a vincere, e una scansione non autorizzata trasforma la notizia contro di te.`,
@@ -634,7 +634,7 @@ Quale porta tiene aperta il tuo deck? Invia il numero.`,
         {
           kind: 'lesson',
           title: 'La mossa successiva',
-          body: `Il giorno dopo, sul sito del *Night City Courier*, esce un articolo: "MedNet: una password uguale per tutte le cliniche, scritta nel manuale". Nessun nome della Lanterna, solo "ricercatori indipendenti".
+          body: `Il giorno dopo, sul sito del *Night City Courier*, esce un articolo: "MedNet: una password uguale per tutte le cliniche, scritta nel manuale". Nessun nome della Ghostline, solo "ricercatori indipendenti".
 
 Due ore dopo, sulla casella del collettivo arriva una lettera degli avvocati di MedNet: *"diffida dal diffondere informazioni false e lesive"*.
 
@@ -663,7 +663,7 @@ Due ore dopo, sulla casella del collettivo arriva una lettera degli avvocati di 
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'MedNet manda una diffida alla Lanterna. Perché le prove del laboratorio reggono?',
+          question: 'MedNet manda una diffida alla Ghostline. Perché le prove del laboratorio reggono?',
           options: ['Portale comprato, scansione propria, manuale pubblico', 'Perché l\'articolo del giornale non fa nomi', 'Perché le diffide degli avvocati non valgono niente', 'Perché Sato è un\'avvocata e conosce i giudici'],
           correct: 0,
           explain: `Ogni prova viene da una strada che regge: un sistema nostro (con fattura), un'analisi fatta su di esso e un documento pubblico del produttore.`,

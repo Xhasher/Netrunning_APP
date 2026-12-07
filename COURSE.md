@@ -271,7 +271,7 @@ Il programma previsto in questo documento è completo. Prossimi passi possibili:
 
 ## Aggiunto nella 1.32 (capitoli 08 → 13 rivisti)
 
-- **Trama fino alla fine**: Mama e Judy fanno girare il nome, e Militech Logistica offre un mese di prova al SOC (08); il turno intero da L1 (SO); Luca deve separare la rete del bar (09); il titolare di Neon Ottica arriva tramite Mama (10); Rook fa riordinare i punti deboli visti nei casi (11); il primo pentest in solitaria per Okada (PT); Militech richiama per i PC degli uffici (12); Neon Ottica torna con il gestionale sul cloud e Luca vuole un laboratorio a casa (13).
+- **Trama fino alla fine**: Mama e Judy fanno girare il nome, e Militech Logistica offre un mese di prova al SOC (08); il turno intero da L1 (SO); Luca deve separare la rete del bar (09); il titolare di Neon Ottica arriva tramite Mama (10); Rook fa riordinare i punti deboli visti nei casi (11); il primo pentest in solitaria per Raven (PT); Militech richiama per i PC degli uffici (12); Neon Ottica torna con il gestionale sul cloud e Luca vuole un laboratorio a casa (13).
 - **Nuovi esercizi** dove mancavano: le fasi della Kill Chain sul caso della clinica (8.2, `siem/catena.txt`); la bozza della rete del bar, con la cassa nel segmento sbagliato (9.2, `rete/piano-bar.txt`); dare un nome agli errori dopo l'ingresso, tra cui una regola sudo troppo larga (11.1, `audit/dopo-ingresso.txt`); il piano del laboratorio di Luca, con la macchina vulnerabile in bridge (13.3, `carriera/laboratorio.txt`).
 - Linguaggio neutro: tolti "ragazzo" (PT), "Benvenuto nel turno" (SO), "Benvenuto nel giro" e "quando ti senti pronto" (13). Il phishing di PC-AMM-07 ora rimanda correttamente al turno al SOC di Militech.
 
@@ -312,21 +312,21 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
 
 - **Scelta del percorso**: dopo il nome si sceglie tra **Cyber security** (il corso di sempre, pentest compreso) ed **Ethical hacking**, la campagna nuova. Dalla mappa si può cambiare percorso in qualsiasi momento: ognuno riprende da dove era rimasto. Competenze, Memoria, giochi e Palestra sono in comune. Chi giocava già continua la cyber security, senza perdere niente.
 - **Sblocchi, prossima missione, verifiche di capitolo, sfide finali e schede dei comandi** sono calcolati per campagna. La campagna EH insegna i comandi per conto suo, con Vex come voce delle schede.
-- **Capitolo H0 · La Lanterna**, prologo della campagna EH, pensato per chi parte da zero:
+- **Capitolo H0 · La Ghostline**, prologo della campagna EH, pensato per chi parte da zero:
   - H0.1 un enigma di reclutamento e i primi comandi (whoami, ls, cat, file nascosti, la prima flag);
-  - H0.2 il Collettivo Lanterna, cos'è un hacker etico, la storia della parola, i cappelli, Heartbleed, Meltdown e Spectre;
+  - H0.2 il Collettivo Ghostline, cos'è un hacker etico, la storia della parola, i cappelli, Heartbleed, Meltdown e Spectre;
   - H0.3 l'avvocata Sato: i reati informatici, chi può autorizzare, il codice del mestiere;
   - H0.4 la prima corsa di Juno (pwd, cd, una flag nascosta tra le cartelle) e l'arrivo di Ghiaccio Nero.
 - I capitoli H1-H18 della campagna sono già nella mappa come "in arrivo", con i loro argomenti. Nuovi personaggi: Vex, Juno, l'avvocata Sato.
 
 ## Aggiunto nella 1.36 (campagna Ethical hacking, fase 2)
 
-- **La direzione della campagna**, concordata con l'autore: la Lanterna lavora per le persone, mai per le corporazioni, contro chi abusa del potere (MedNet, la banda di Ghiaccio Nero e chi la copre). Combatte con metodi che reggono in tribunale e davanti all'opinione pubblica, come Citizen Lab e Bellingcat: fonti aperte, ricerca sui propri dispositivi, analisi di ciò che le vittime affidano, divulgazione come arma. Capitolo H0 riscritto di conseguenza (storia di Vex, manifesto, le strade che reggono, Pegasus, la clinica colpita attraverso il portale MedNet). Piano dei capitoli aggiornato (`docs/CAMPAGNA-EH.md`).
+- **La direzione della campagna**, concordata con l'autore: la Ghostline lavora per le persone, mai per le corporazioni, contro chi abusa del potere (MedNet, la banda di Ghiaccio Nero e chi la copre). Combatte con metodi che reggono in tribunale e davanti all'opinione pubblica, come Citizen Lab e Bellingcat: fonti aperte, ricerca sui propri dispositivi, analisi di ciò che le vittime affidano, divulgazione come arma. Capitolo H0 riscritto di conseguenza (storia di Vex, manifesto, le strade che reggono, Pegasus, la clinica colpita attraverso il portale MedNet). Piano dei capitoli aggiornato (`docs/CAMPAGNA-EH.md`).
 - **Basi superabili**: chi ha completato i capitoli corrispondenti della cyber security (01 e 03, 02, 07, 05 e PY) può superare H1, H2, H3 e H4 passando la verifica di capitolo; le missioni restano giocabili per la storia.
 - **H1 · Il terminale di chi indaga** (5 missioni): la copia del server della clinica, affidata con consenso. Percorsi, ls -l, man, /etc/passwd e cut, un secondo account con UID 0 installato da MedNet, permessi e una configurazione leggibile da tutti con la password di supporto uguale per tutte le installazioni, find, grep, pipe, sort e uniq, la timeline dell'attacco, processi, il quaderno d'indagine (mkdir, echo, >, >>, cp, history).
 - **H2 · Bussare alle porte** (5 missioni): il portale MedNet comprato per il laboratorio. ip a, DNS, ping e il silenzio, il perimetro anche in casa propria (e la tentazione di scansionare il server di MedNet), CIDR, nmap -sn, porte e servizi, nmap -sV, i banner con nc (nuovo nel deck) e curl -I, il manuale pubblico che contiene la password, il rapporto di laboratorio, ss -tlnp.
 - **H3 · Il web dall'altra parte** (4 missioni): URL, HTTP, codici di stato, commenti HTML, robots.txt, una cartella di esportazione pubblica di default, cookie e sessioni (flag Secure, HttpOnly, SameSite), sessioni prevedibili, il proxy d'intercettazione (Burp, ZAP), il campo nascosto del prezzo, l'IDOR come prossimo bersaglio.
-- **H4 · Attrezzi propri** (5 missioni): variabili, $(...), cicli, il primo script con argomenti, if e &&, Python con Counter, e lo script che la Lanterna regala alle cliniche per controllare il **proprio** portale.
+- **H4 · Attrezzi propri** (5 missioni): variabili, $(...), cicli, il primo script con argomenti, if e &&, Python con Counter, e lo script che la Ghostline regala alle cliniche per controllare il **proprio** portale.
 - Nel deck: `nc HOST PORTA` legge il banner di un servizio. I file della campagna EH non interferiscono con gli esercizi della cyber security.
 
 
@@ -349,8 +349,14 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
 
 ## Rivisto nella 1.38 (Night City 2045, revisione generale)
 
-- **Ambientazione allineata a Night City nel 2045**, gli anni del "Tempo del Rosso": tutte le date, i log, i certificati, le build e i nomi di file sono stati riportati al 2045 (con i giorni della settimana ricalcolati). Le corporazioni nominate sono quelle presenti in città in quegli anni: **Arasaka** è fuori da Night City dopo la Guerra del 2023 (compare solo come ricordo nel passato di Vex), al suo posto ci sono **Militech** (logistica, SOC), **Petrochem** (le bollette di phishing), **Continental Spedizioni** e la fittizia **Okada Logistica**. Il denaro è in **eurobuck** (eb). I quartieri citati sono quelli dell'epoca: **Little Europe** e **Old Japantown**.
+- **Ambientazione allineata a Night City nel 2045**, gli anni del "Tempo del Rosso": tutte le date, i log, i certificati, le build e i nomi di file sono stati riportati al 2045 (con i giorni della settimana ricalcolati). Le corporazioni nominate sono quelle presenti in città in quegli anni: **Arasaka** è fuori da Night City dopo la Guerra del 2023 (compare solo come ricordo nel passato di Vex), al suo posto ci sono **Militech** (logistica, SOC), **Petrochem** (le bollette di phishing), **Continental Spedizioni** e **Raven Microcybernetics**. Il denaro sono gli **eddies** (eurodollari, eb). I quartieri citati sono quelli dell'epoca: **Little Europe** e **Old Japantown**.
 - **DataKrash**: la lezione su Internet e il glossario spiegano perché nel 2045 la Rete pubblica è frammentata in reti locali e cittadine, e perché in gioco si studiano comunque le tecnologie reali (TCP/IP, DNS, HTTP).
 - Nessun personaggio del canone: tutti i personaggi restano originali; dall'ambientazione si prendono solo luoghi, epoca e corporazioni.
 - **Esami per campagna**: l'esame parziale e il finale pescano solo dai capitoli della campagna in corso (Cybersecurity oppure Ethical hacking), con conteggio missioni e storico dei risultati separati. La prova pratica si sblocca con la prima missione che ha sfide generate.
 - **Ripetizioni rimosse**: le domande quasi identiche tra capitoli diversi (percorso assoluto, directory listing, shebang, `with open`, `Counter`) sono state riscritte su aspetti diversi dell'argomento; un controllo automatico non trova più doppioni nella banca degli esami.
+
+## Rivisto nella 1.38.1 (nomi)
+
+- Il cliente del pentest (capitoli PT e EH) è **Raven Microcybernetics**.
+- La valuta torna a chiamarsi **eddies**: gli eurodollari (eurobuck, eb). Voce nuova nel glossario.
+- Il collettivo della campagna EH si chiama **Ghostline**: la cartella di partenza è `ghostline/`, il segno lasciato nei messaggi è un piccolo fantasma disegnato con la tastiera, e il motto è "Passiamo dove nessuno guarda e portiamo a galla quello che vogliono tenere al buio".

@@ -7,7 +7,7 @@ import { CHAM } from './chAM-amministrare';
 import { CHSOC } from './chSOC-turno';
 import { CHSJ } from './chSJ-settimana';
 import { CHEH } from './chEH-ethical';
-import { CHH0, PLANNED_EH } from './chH0-lanterna';
+import { CHH0, PLANNED_EH } from './chH0-ghostline';
 import { CHH1 } from './chH1-terminale';
 import { CHH2 } from './chH2-porte';
 import { CHH3 } from './chH3-web';
@@ -51,7 +51,7 @@ export const CAMPAIGNS: Record<CampaignId, { id: CampaignId; name: string; short
     name: 'Ethical hacking',
     short: 'ETHICAL HACKING',
     tagline: 'Contro chi abusa del potere: portare alla luce gli inganni di corporazioni e governi, con prove che reggono.',
-    who: 'Con il Collettivo Lanterna: Vex, Juno e l\'avvocata Sato, contro MedNet, la banda di Ghiaccio Nero e chi la paga.',
+    who: 'Con il Collettivo Ghostline: Vex, Juno e l\'avvocata Sato, contro MedNet, la banda di Ghiaccio Nero e chi la paga.',
     topics: 'CTF, OSINT d\'inchiesta, smontare i prodotti delle corporazioni, web hacking, privilege escalation, spyware, divulgazione',
   },
 };

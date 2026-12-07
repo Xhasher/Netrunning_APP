@@ -22,7 +22,7 @@ export function addHackingFiles(sh: Shell): void {
   w('cappelli.txt', [
     'Quattro persone, quattro storie vere di Night City (nomi cambiati).',
     '',
-    'A. Ivy trova una falla nel sito della sua banca. Scarica i dati di 200 clienti "per dimostrare quanto è grave", poi scrive alla banca: 5000 eurobuck e le racconta tutto.',
+    'A. Ivy trova una falla nel sito della sua banca. Scarica i dati di 200 clienti "per dimostrare quanto è grave", poi scrive alla banca: 5000 eddies e le racconta tutto.',
     '',
     'B. Dex ha un contratto firmato con una clinica. Nell\'orario concordato prova gli accessi al server di prova indicato nel perimetro, si ferma alla prima prova riuscita e scrive il report per il cliente.',
     '',
@@ -278,7 +278,7 @@ La sua storia ha anche un'altra faccia: anni prima, da giovane, aveva scritto pr
 - **niente lasciato indietro**: account di prova, file, strumenti installati durante il lavoro si rimuovono, e si scrive che sono stati rimossi
 - **onestà sui limiti**: se non hai provato qualcosa, lo scrivi. Un report che sembra completo e non lo è fa più danni di un report che ammette i suoi buchi
 
-@nyx: Sono le stesse cose che hai fatto con Judy e con Okada. Ora hanno un nome: è il **codice** del mestiere.`,
+@nyx: Sono le stesse cose che hai fatto con Judy e con Raven. Ora hanno un nome: è il **codice** del mestiere.`,
         },
         {
           kind: 'task',
@@ -608,7 +608,7 @@ Invia la flag nel formato che chiede la sfida.`,
 
 @nyx: Ti ho detto che gli hacker etici sono gli eroi della rete. Non perché sono più bravi degli altri. Perché, con le stesse capacità, scelgono ogni giorno di usarle per **proteggere** chi non sa difendersi: un bar, una clinica, un negozio di braindance.
 
-@rook: E perché a fine mese qualcuno li paga per farlo. Domani c'è Okada: il primo pentest tutto tuo. Fammi vedere che hai capito.`,
+@rook: E perché a fine mese qualcuno li paga per farlo. Domani c'è Raven: il primo pentest tutto tuo. Fammi vedere che hai capito.`,
         },
         {
           kind: 'quiz',

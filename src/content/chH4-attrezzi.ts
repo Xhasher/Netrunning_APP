@@ -1,7 +1,7 @@
 // Campagna ETHICAL HACKING · capitolo H4 · Attrezzi propri.
-// Le corporazioni hanno eserciti di tecnici; la Lanterna ha gli script. Variabili, cicli,
+// Le corporazioni hanno eserciti di tecnici; la Ghostline ha gli script. Variabili, cicli,
 // condizioni, il primo script con argomenti, Python per contare nei registri, e infine
-// l'attrezzo che la Lanterna regala alle cliniche: un controllo dei tre difetti di fabbrica
+// l'attrezzo che la Ghostline regala alle cliniche: un controllo dei tre difetti di fabbrica
 // del portale MedNet, che ogni clinica può lanciare sul proprio portale.
 
 import type { ShellEvent } from '../engine/types';
@@ -191,7 +191,7 @@ Quante delle sei porte controllate sono aperte? Invia il numero.`,
           kind: 'task',
           since: V,
           title: 'Stesso strumento, altro bersaglio',
-          body: `Lancia lo stesso script sull'archivio della Lanterna:
+          body: `Lancia lo stesso script sull'archivio della Ghostline:
 
 \`\`\`
 ./porte.sh nas.lab
@@ -223,7 +223,7 @@ Quante delle sei porte sono aperte lì?`,
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Lo script della Lanterna comincia con `#!/bin/bash`. A cosa serve quella riga?',
+          question: 'Lo script della Ghostline comincia con `#!/bin/bash`. A cosa serve quella riga?',
           options: ['Dice quale programma esegue lo script', 'È un commento senza effetto', 'Rende lo script eseguibile', 'Protegge lo script con una password'],
           correct: 0,
           explain: `È lo **shebang**. Per eseguirlo direttamente serve comunque \`chmod +x\`.`,
@@ -366,14 +366,14 @@ with open("clinica/var/log/portale.log") as f:   # apre il file e lo richiude da
           body: `Fai stampare a Python una frase, al volo:
 
 \`\`\`
-python3 -c "print('La Lanterna è accesa')"
+python3 -c "print('La Ghostline è in linea')"
 \`\`\`
 
 Le virgolette doppie esterne sono per la shell, le singole interne per Python.`,
           objective: 'Esegui una riga di Python con print.',
-          hints: ['python3 -c "print(\'La Lanterna è accesa\')"'],
+          hints: ['python3 -c "print(\'La Ghostline è in linea\')"'],
           check: (ev) => ev.type === 'command' && ev.name === 'python3' && ev.ok,
-          solve: ['python3 -c "print(\'La Lanterna è accesa\')"'],
+          solve: ['python3 -c "print(\'La Ghostline è in linea\')"'],
           success: `La tua prima riga di Python. Ora uno script vero.`,
         },
         {
@@ -440,7 +440,7 @@ Poi \`python3 conta_ip.py\`. Quale indirizzo stampa? Invialo con \`flag\`.`,
     {
       id: 'chH4-m5',
       title: 'L\'attrezzo che regaliamo',
-      tagline: 'Uno script che controlla i difetti di fabbrica del portale MedNet e scrive il suo rapporto: la Lanterna lo dà alle cliniche.',
+      tagline: 'Uno script che controlla i difetti di fabbrica del portale MedNet e scrive il suo rapporto: la Ghostline lo dà alle cliniche.',
       xp: 300,
       steps: [
         {
@@ -495,7 +495,7 @@ chmod +x controlla-mednet.sh
           kind: 'task',
           since: V,
           title: 'La prova del contrario',
-          body: `Uno strumento che segnala sempre tutto non serve a niente: deve stare zitto quando va tutto bene. Provalo sull'archivio della Lanterna, che non è un portale MedNet:
+          body: `Uno strumento che segnala sempre tutto non serve a niente: deve stare zitto quando va tutto bene. Provalo sull'archivio della Ghostline, che non è un portale MedNet:
 
 \`\`\`
 ./controlla-mednet.sh nas.lab
@@ -511,7 +511,7 @@ Quante righe di **problema** (ALTO o BASSO) scrive nel rapporto? Invia il numero
         {
           kind: 'lesson',
           title: 'Cento cliniche',
-          body: `Una settimana dopo. Lo script della Lanterna, con le istruzioni in italiano e in inglese, è su una pagina pubblica, insieme al rapporto di laboratorio.
+          body: `Una settimana dopo. Lo script della Ghostline, con le istruzioni in italiano e in inglese, è su una pagina pubblica, insieme al rapporto di laboratorio.
 
 Le cliniche lo lanciano sui **loro** portali. Una dopo l'altra, scrivono a MedNet: "il vostro portale ha la porta di assistenza aperta e le prenotazioni esportate in pubblico, come quello di Little Europe". Centoventi lettere in tre giorni.
 
@@ -519,7 +519,7 @@ Le cliniche lo lanciano sui **loro** portali. Una dopo l'altra, scrivono a MedNe
 
 @vex: No. E infatti hanno cambiato tattica.
 
-Sullo schermo, una lettera nuova. Non più una diffida: una **citazione in giudizio**. MedNet accusa la Lanterna di "accesso abusivo ai propri sistemi" e di "diffamazione".
+Sullo schermo, una lettera nuova. Non più una diffida: una **citazione in giudizio**. MedNet accusa la Ghostline di "accesso abusivo ai propri sistemi" e di "diffamazione".
 
 @sato: Bene. Era quello che speravo.
 
@@ -530,7 +530,7 @@ Sullo schermo, una lettera nuova. Non più una diffida: una **citazione in giudi
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Perché la Lanterna dà lo script alle cliniche invece di controllare lei i loro portali?',
+          question: 'Perché la Ghostline dà lo script alle cliniche invece di controllare lei i loro portali?',
           options: ['Ognuno controlla il proprio sistema: è legale', 'Perché non ha tempo per farlo', 'Perché lo script non funziona da fuori', 'Perché le cliniche pagano lo script'],
           correct: 0,
           explain: `Ogni clinica controlla ciò che è suo. Nessuno tocca i sistemi altrui, e cento verifiche indipendenti valgono più di una sola.`,

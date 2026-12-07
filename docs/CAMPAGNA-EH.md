@@ -17,18 +17,18 @@ Richiesta dell'autore (dicembre 2026): l'ethical hacking diventa una **campagna 
 
 ## La storia
 
-Night City, stessi luoghi, personaggi nuovi. Chi gioca entra nel **Collettivo Lanterna**: hacker che lavorano per le persone, mai per le corporazioni. Il motto: *"Portiamo alla luce quello che vogliono tenere al buio"*.
+Night City, stessi luoghi, personaggi nuovi. Chi gioca entra nel **Collettivo Ghostline**: hacker che lavorano per le persone, mai per le corporazioni. Il motto: *"Passiamo dove nessuno guarda e portiamo a galla quello che vogliono tenere al buio"*.
 
 - **Vex**: guida del collettivo. Anni fa entrò nei server dell'università per provare che truccava le borse di studio a favore dei figli dei dirigenti di Arasaka, prima della guerra, quando la corporazione era ancora a Night City. Le prove, rubate, non valsero niente: dirigenti assolti, lei denunciata. Da allora combatte con prove che reggono.
 - **Juno**: capitana della squadra di CTF, giovane e competitiva. Insegna con le sfide.
-- **Avv. Ilaria Sato**: l'avvocata del collettivo. Difende la Lanterna dalle cause intimidatorie delle corporazioni.
+- **Avv. Ilaria Sato**: l'avvocata del collettivo. Difende la Ghostline dalle cause intimidatorie delle corporazioni.
 - **MedNet**: la corporazione che vende a mezza città un portale sanitario pieno di falle, e preferisce le lettere degli avvocati alle correzioni.
 - **Ghiaccio Nero**: la banda che compra e usa quelle falle. Dietro di loro, chi li paga e un ufficio del Comune che copre uno spyware usato sui cittadini.
 - Comparse dall'altro percorso: Nyx, Rook, Mama.
 
 Arco della campagna:
 - La clinica di Little Europe colpita attraverso il portale MedNet.
-- La Lanterna smonta il portale in laboratorio e lo mette alla prova.
+- La Ghostline smonta il portale in laboratorio e lo mette alla prova.
 - Ricostruisce con le fonti aperte la rete di società di comodo dietro Ghiaccio Nero.
 - Trova lo spyware nei telefoni di giornalisti e attivisti che si fidano del collettivo.
 - Protegge un informatore e porta tutto alla luce.
@@ -40,7 +40,7 @@ Arco della campagna:
 
 | Codice | Titolo | Contenuti |
 |---|---|---|
-| H0 | La Lanterna | ✅ chi è un hacker etico, il manifesto, le strade che reggono, la prima corsa |
+| H0 | La Ghostline | ✅ chi è un hacker etico, il manifesto, le strade che reggono, la prima corsa |
 | H1 | Il terminale di chi indaga | ✅ Linux per cercare ciò che è nascosto: file, ricerca, permessi |
 | H2 | Bussare alle porte | ✅ reti, porte, servizi, nmap sul portale MedNet di laboratorio |
 | H3 | Il web dall'altra parte | ✅ HTTP, curl, header, cookie e sessioni, l'idea del proxy |
@@ -58,12 +58,12 @@ Arco della campagna:
 | H15 | CTF: crypto, forensics, reversing | le categorie delle gare |
 | H16 | Portare alla luce | divulgazione coordinata e full disclosure, giornalisti, bug bounty |
 | H17 | Proteggere le persone | fonti, informatori, comunicazioni sicure, sicurezza operativa |
-| H18 | La notte della Lanterna | il finale: CTF attack-defense, la verità, il lavoro |
+| H18 | La notte della Ghostline | il finale: CTF attack-defense, la verità, il lavoro |
 
 Ogni capitolo ha 4-5 missioni, come quelli del corso di cyber security.
 
 **Limiti di sicurezza.** Tutto avviene nel deck simulato:
-- sui dispositivi del laboratorio della Lanterna;
+- sui dispositivi del laboratorio della Ghostline;
 - nel poligono costruito per essere attaccato;
 - su dati pubblici;
 - su dispositivi affidati con consenso.

@@ -27,7 +27,7 @@ Filo della trama finora: notte da Nyx (01) → giornata da Rook (F) → pentest 
 → vecchio server (03) → intrusione e cryptominer (04) → il sito sul deck, Luca in ferie (AM)
 → automatizzare i controlli del mattino (05) → le password di Luca e il firmware (06) → Python (PY)
 → il sito del jukebox e il negozio di Judy (07) → mese di prova al SOC di Militech (08, SO)
-→ la rete del bar (09) → Neon Ottica (10, 13) → audit e pentest per Okada (11, PT)
+→ la rete del bar (09) → Neon Ottica (10, 13) → audit e pentest per Raven (11, PT)
 → Windows in Militech (12) → forense su Kiroshi (DF) → assunzione da junior (SJ) → laboratorio e carriera (13).
 
 ## Proposta "idea giochi.docx"

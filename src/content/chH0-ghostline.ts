@@ -1,5 +1,5 @@
-// Campagna ETHICAL HACKING · capitolo H0 · La Lanterna.
-// Il prologo della campagna: chi gioca risolve l'enigma con cui il Collettivo Lanterna
+// Campagna ETHICAL HACKING · capitolo H0 · La Ghostline.
+// Il prologo della campagna: chi gioca risolve l'enigma con cui il Collettivo Ghostline
 // recluta nuove persone, conosce Vex, Juno e l'avvocata Sato, impara cos'è un hacker etico,
 // il codice del mestiere e corre la sua prima piccola CTF. Si parte da zero: i primi comandi
 // del terminale (whoami, ls, cat, cd, pwd) si imparano qui, dal lato di chi esplora.
@@ -11,14 +11,14 @@ import type { Chapter, PlannedChapter } from '../game/types';
 const V = 26;
 const isCmd = (name: string) => (ev: ShellEvent) => ev.type === 'command' && ev.name === name && ev.ok;
 
-/** I file del prologo, nella cartella lanterna/ della home. */
-export function addLanternaFiles(sh: Shell): void {
+/** I file del prologo, nella cartella ghostline/ della home. */
+export function addGhostlineFiles(sh: Shell): void {
   const mine = { owner: sh.user, group: sh.user };
-  const w = (rel: string, lines: string[]) => sh.localFs.writeFile(`${sh.home}/lanterna/${rel}`, lines.join('\n') + '\n', mine);
+  const w = (rel: string, lines: string[]) => sh.localFs.writeFile(`${sh.home}/ghostline/${rel}`, lines.join('\n') + '\n', mine);
   w('invito.txt', [
     'Se stai leggendo, hai già fatto più di quasi tutti.',
     '',
-    'Noi siamo la Lanterna. Portiamo alla luce quello che le corporazioni e chi le protegge vogliono tenere al buio: le falle che non correggono per risparmiare, i dati che vendono, la sorveglianza sui cittadini. Lavoriamo per le persone. Mai per loro.',
+    'Noi siamo la Ghostline. Passiamo dove nessuno guarda e portiamo a galla quello che le corporazioni e chi le protegge vogliono tenere al buio: le falle che non correggono per risparmiare, i dati che vendono, la sorveglianza sui cittadini. Lavoriamo per le persone. Mai per loro.',
     '',
     'La prova vera non è questo file. In questa cartella c\'è qualcosa che "ls" da solo non ti mostra.',
     '',
@@ -27,12 +27,12 @@ export function addLanternaFiles(sh: Shell): void {
   w('.prova', [
     'Hai guardato dove gli altri non guardano.',
     '',
-    'Flag: NC{l4_luc3_n3l_bu10}',
+    'Flag: NC{f4nt4sm1_1n_r3t3}',
     '',
     'Mandala con il comando flag. Poi vieni al Molo 7, dopo mezzanotte.',
   ]);
   w('manifesto.txt', [
-    'IL MANIFESTO DELLA LANTERNA',
+    'IL MANIFESTO DELLA GHOSTLINE',
     '',
     '1. Per le persone, mai per le corporazioni. Lavoriamo per chi non ha i mezzi per difendersi.',
     '2. Prove che reggono. Niente intrusioni, niente scorciatoie: una prova rubata la vince l\'avvocato della corporazione.',
@@ -42,7 +42,7 @@ export function addLanternaFiles(sh: Shell): void {
     '6. Insegnare. Chi ha imparato da noi, insegna a qualcun altro.',
   ]);
   w('richieste.txt', [
-    'Messaggi arrivati alla Lanterna questa settimana.',
+    'Messaggi arrivati alla Ghostline questa settimana.',
     '',
     'A. "Siete hacker, no? Mio fratello mi ha bloccato su tutto. Entrate nel suo profilo e ditemi con chi parla."',
     '',
@@ -66,7 +66,7 @@ export function addLanternaFiles(sh: Shell): void {
 export const CHH0: Chapter = {
   id: 'chH0',
   code: 'H0',
-  title: 'La Lanterna',
+  title: 'La Ghostline',
   subtitle: 'Un enigma, un collettivo di hacker contro chi abusa del potere e la tua prima corsa',
   missions: [
     // ------------------------------------------------------------------ H0.1
@@ -79,7 +79,7 @@ export const CHH0: Chapter = {
         {
           kind: 'lesson',
           title: 'Un messaggio nel buio',
-          body: `Night City, le due di notte. Sul tuo telefono compare un messaggio da un numero che non conosci. Niente nome, solo una piccola lanterna disegnata con i caratteri della tastiera, e una frase:
+          body: `Night City, le due di notte. Sul tuo telefono compare un messaggio da un numero che non conosci. Niente nome, solo un piccolo fantasma disegnato con i caratteri della tastiera, e una frase:
 
 *"Sai leggere quello che gli altri non guardano? Ti abbiamo lasciato un deck. Accendilo."*
 
@@ -127,24 +127,24 @@ ls
           hints: ['Scrivi: ls (una L e una S minuscole)'],
           check: (ev, sh) => ev.type === 'ls' && ev.path === sh.home,
           solve: ['ls'],
-          success: `Le voci che finiscono con \`/\` sono **cartelle**, le altre sono file. Sono tante: molte serviranno più avanti. Stanotte ti interessa una sola cartella, \`lanterna\`. È quella che ti hanno lasciato.`,
+          success: `Le voci che finiscono con \`/\` sono **cartelle**, le altre sono file. Sono tante: molte serviranno più avanti. Stanotte ti interessa una sola cartella, \`ghostline\`. È quella che ti hanno lasciato.`,
         },
         {
           kind: 'task',
           since: V,
           title: 'Leggere l\'invito',
           lessonAfter: true,
-          body: `Dentro \`lanterna\` c'è un file che si chiama \`invito.txt\`. Per leggere un file si usa \`cat\`, seguito dal nome. Il nome qui è un **percorso**: "nella cartella \`lanterna\`, il file \`invito.txt\`". La barra \`/\` separa le cartelle dai file.
+          body: `Dentro \`ghostline\` c'è un file che si chiama \`invito.txt\`. Per leggere un file si usa \`cat\`, seguito dal nome. Il nome qui è un **percorso**: "nella cartella \`ghostline\`, il file \`invito.txt\`". La barra \`/\` separa le cartelle dai file.
 
 \`\`\`
-cat lanterna/invito.txt
+cat ghostline/invito.txt
 \`\`\`
 
 Nota lo **spazio** tra \`cat\` e il percorso: separa il comando da ciò su cui deve lavorare (si chiama **argomento**).`,
-          objective: 'Leggi il file invito.txt nella cartella lanterna.',
-          hints: ['Scrivi: cat lanterna/invito.txt'],
-          check: (ev, sh) => ev.type === 'read' && ev.path === `${sh.home}/lanterna/invito.txt`,
-          solve: ['cat lanterna/invito.txt'],
+          objective: 'Leggi il file invito.txt nella cartella ghostline.',
+          hints: ['Scrivi: cat ghostline/invito.txt'],
+          check: (ev, sh) => ev.type === 'read' && ev.path === `${sh.home}/ghostline/invito.txt`,
+          solve: ['cat ghostline/invito.txt'],
           success: `Un messaggio firmato "V." e un indizio: c'è qualcosa che \`ls\` da solo non mostra.
 
 Su Linux, il sistema che fa funzionare il deck, un file il cui nome **comincia con un punto** è **nascosto**: \`ls\` fa finta di non vederlo. Ma nascosto non vuol dire protetto.`,
@@ -156,7 +156,7 @@ Su Linux, il sistema che fa funzionare il deck, un file il cui nome **comincia c
           body: `Per far mostrare a \`ls\` anche i file nascosti gli si aggiunge un'**opzione**: una parola con un trattino davanti, che cambia il modo in cui lavora il comando. \`-a\` sta per *all*, "tutti":
 
 \`\`\`
-ls -a lanterna
+ls -a ghostline
 \`\`\`
 
 Trova il file nascosto, leggilo con \`cat\` e consegna la **flag** che contiene con il comando del gioco \`flag\`, così:
@@ -164,10 +164,10 @@ Trova il file nascosto, leggilo con \`cat\` e consegna la **flag** che contiene 
 \`\`\`
 flag NC{...}
 \`\`\``,
-          objective: 'Trova il file nascosto nella cartella lanterna e consegna la sua flag.',
-          hints: ['ls -a lanterna mostra anche .prova', 'cat lanterna/.prova e poi flag NC{l4_luc3_n3l_bu10}'],
-          answer: ['NC{l4_luc3_n3l_bu10}'],
-          solve: ['ls -a lanterna', 'cat lanterna/.prova', 'flag NC{l4_luc3_n3l_bu10}'],
+          objective: 'Trova il file nascosto nella cartella ghostline e consegna la sua flag.',
+          hints: ['ls -a ghostline mostra anche .prova', 'cat ghostline/.prova e poi flag NC{f4nt4sm1_1n_r3t3}'],
+          answer: ['NC{f4nt4sm1_1n_r3t3}'],
+          solve: ['ls -a ghostline', 'cat ghostline/.prova', 'flag NC{f4nt4sm1_1n_r3t3}'],
           success: `Flag consegnata! 🏮
 
 Una **flag** è un codice nascosto in un sistema: chi lo trova dimostra di essere arrivato fin lì. Nelle gare di hacking, che si chiamano **CTF** (*Capture The Flag*), si cercano proprio codici come questo.
@@ -193,7 +193,7 @@ Il messaggio dice: Molo 7, dopo mezzanotte.`,
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'In `ls -a lanterna`, cosa sono `-a` e `lanterna`?',
+          question: 'In `ls -a ghostline`, cosa sono `-a` e `ghostline`?',
           options: ['Un\'opzione e un argomento', 'Due comandi diversi', 'Un argomento e un\'opzione', 'Due opzioni dello stesso comando'],
           correct: 0,
           explain: `Lo schema di quasi tutti i comandi: **comando**, poi le **opzioni** (con il trattino), poi gli **argomenti** (su cosa lavorare). Separati da spazi.`,
@@ -213,15 +213,15 @@ Il messaggio dice: Molo 7, dopo mezzanotte.`,
     {
       id: 'chH0-m2',
       title: 'Molo 7',
-      tagline: 'Vex e il Collettivo Lanterna: cos\'è un hacker etico, da dove viene la parola, i cappelli e tre storie vere.',
+      tagline: 'Vex e il Collettivo Ghostline: cos\'è un hacker etico, da dove viene la parola, i cappelli e tre storie vere.',
       xp: 150,
       steps: [
         {
           kind: 'lesson',
-          title: 'La Lanterna',
-          body: `Mezzanotte e mezza. Il Molo 7 è un vecchio magazzino sull'acqua, illuminato da una sola lanterna di carta appesa alla porta. Dentro, tre persone davanti a una parete di schermi.
+          title: 'La Ghostline',
+          body: `Mezzanotte e mezza. Il Molo 7 è un vecchio magazzino sull'acqua, con un fantasma stilizzato tracciato a spray sulla porta. Dentro, tre persone davanti a una parete di schermi.
 
-@vex: Hai trovato la strada fin qui leggendo un file nascosto. Bene. Sono Vex. Questa è la **Lanterna**.
+@vex: Hai trovato la strada fin qui leggendo un file nascosto. Bene. Sono Vex. Questa è la **Ghostline**.
 
 @vex: A Night City quasi tutti quelli che sanno fare quello che facciamo noi lavorano per una corporazione: proteggono i suoi server, i suoi segreti, i suoi profitti. Noi stiamo dall'altra parte. Portiamo alla luce le falle che le corporazioni non correggono per risparmiare, i dati dei cittadini che vendono, la sorveglianza che qualcuno in Comune finge di non vedere. E difendiamo chi non ha i mezzi per difendersi: la clinica di quartiere, il giornalista, il bar sotto casa tua.
 
@@ -245,19 +245,19 @@ Si parla anche di **cappelli**, come nei vecchi film western:
 
 @vex: Io un tempo ero grigia. Era prima della guerra, quando Arasaka aveva ancora la sua torre in centro: avevo scoperto che l'università truccava le borse di studio a favore dei figli dei suoi dirigenti. Sono entrata di notte nei loro server per prendere le prove, e le ho mandate ai giornali. Sai com'è finita? Le prove non valevano niente in tribunale, perché rubate. I dirigenti sono stati assolti. Io sono stata denunciata, e la notizia è diventata "hacker attacca l'università", non "l'università ruba ai poveri".
 
-@vex: Avevo ragione sul torto, e ho perso lo stesso. Ho regalato la vittoria a loro. Da allora la Lanterna combatte con prove che **reggono**: chi abusa del potere ha avvocati, giornali e polizia dalla sua parte, e aspetta solo un nostro passo falso.`,
+@vex: Avevo ragione sul torto, e ho perso lo stesso. Ho regalato la vittoria a loro. Da allora la Ghostline combatte con prove che **reggono**: chi abusa del potere ha avvocati, giornali e polizia dalla sua parte, e aspetta solo un nostro passo falso.`,
         },
         {
           kind: 'task',
           since: V,
           title: 'Il manifesto',
-          body: `@vex: Ogni persona della Lanterna ha firmato un manifesto. È in \`lanterna/manifesto.txt\`. Leggilo.
+          body: `@vex: Ogni persona della Ghostline ha firmato un manifesto. È in \`ghostline/manifesto.txt\`. Leggilo.
 
 La regola numero 1 dice **per chi** lavoriamo. Invia con \`flag\` la parola chiave: chi?`,
-          objective: 'Leggi il manifesto e trova per chi lavora la Lanterna.',
-          hints: ['cat lanterna/manifesto.txt', 'La prima regola: "Per le persone, mai per le corporazioni": flag persone'],
+          objective: 'Leggi il manifesto e trova per chi lavora la Ghostline.',
+          hints: ['cat ghostline/manifesto.txt', 'La prima regola: "Per le persone, mai per le corporazioni": flag persone'],
           answer: ['persone', 'le persone', 'per le persone'],
-          solve: ['cat lanterna/manifesto.txt', 'flag persone'],
+          solve: ['cat ghostline/manifesto.txt', 'flag persone'],
           success: `**Per le persone.** Mai per le corporazioni.
 
 Guarda anche la regola 2: **prove che reggono**. È la lezione che Vex ha pagato cara. E l'ultima, **insegnare**: è per questo che sei qui.`,
@@ -278,7 +278,7 @@ Guarda anche la regola 2: **prove che reggono**. È la lezione che Vex ha pagato
         {
           kind: 'lesson',
           title: 'Chi sono, oggi',
-          body: `@vex: "Hacker etico" non è un lavoro solo. È una famiglia di mestieri, e nella Lanterna li vedrai tutti:
+          body: `@vex: "Hacker etico" non è un lavoro solo. È una famiglia di mestieri, e nella Ghostline li vedrai tutti:
 
 - **penetration tester**: prova la sicurezza di reti, server e applicazioni su incarico, e scrive un report con cosa correggere
 - **bug bounty hunter**: cerca falle nei programmi con cui le aziende invitano chiunque a farlo, e viene pagato per ogni problema valido
@@ -287,14 +287,14 @@ Guarda anche la regola 2: **prove che reggono**. È la lezione che Vex ha pagato
 - **investigatore OSINT**: ricostruisce con le fonti aperte ciò che il potere vuole nascondere, come fa Bellingcat
 - **ricercatore di sorveglianza**: trova gli spyware nei telefoni di chi viene spiato, come fa il Citizen Lab
 
-La Lanterna li fa tutti, ma sempre dalla stessa parte. E quasi tutti hanno cominciato dalle **CTF**. Juno ne vince una al mese.
+La Ghostline li fa tutti, ma sempre dalla stessa parte. E quasi tutti hanno cominciato dalle **CTF**. Juno ne vince una al mese.
 
 @juno: Una ogni due. Non esageriamo.`,
         },
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Cosa rende "etico" il lavoro della Lanterna, rispetto a quello di Ghiaccio Nero?',
+          question: 'Cosa rende "etico" il lavoro della Ghostline, rispetto a quello di Ghiaccio Nero?',
           options: ['Permesso scritto, limiti e scopo', 'Gli strumenti che sa usare', 'La sua bravura tecnica', 'Il computer che usa per lavorare'],
           correct: 0,
           explain: `Tecniche e strumenti sono gli stessi. Cambiano il **permesso** di chi ne ha l'autorità, il rispetto del **perimetro** e lo **scopo**: far correggere.`,
@@ -305,7 +305,7 @@ La Lanterna li fa tutti, ma sempre dalla stessa parte. E quasi tutti hanno comin
           question: 'Vex aveva ragione sull\'università, eppure ha perso. Perché?',
           options: ['Le prove rubate non valgono in tribunale', 'Non aveva trovato abbastanza prove', 'I giornali non le credettero', 'L\'università aveva cancellato tutto'],
           correct: 0,
-          explain: `Prove ottenute con un accesso abusivo si possono contestare, e il reato di chi le ha prese diventa la notizia. Per questo la Lanterna usa solo metodi che reggono.`,
+          explain: `Prove ottenute con un accesso abusivo si possono contestare, e il reato di chi le ha prese diventa la notizia. Per questo la Ghostline usa solo metodi che reggono.`,
         },
         {
           kind: 'quiz',
@@ -336,7 +336,7 @@ La Lanterna li fa tutti, ma sempre dalla stessa parte. E quasi tutti hanno comin
         {
           kind: 'lesson',
           title: 'L\'avvocata',
-          body: `Il giorno dopo, nello studio della Lanterna, una donna in giacca grigia sfoglia un fascicolo spesso due dita.
+          body: `Il giorno dopo, nello studio della Ghostline, una donna in giacca grigia sfoglia un fascicolo spesso due dita.
 
 @sato: Sono Ilaria Sato, l'avvocata del collettivo. Vex trova le falle, io faccio in modo che nessuno di voi finisca in tribunale per averle trovate.
 
@@ -352,7 +352,7 @@ La Lanterna li fa tutti, ma sempre dalla stessa parte. E quasi tutti hanno comin
         {
           kind: 'lesson',
           title: 'Le strade che reggono',
-          body: `@sato: Allora, come si combatte una corporazione senza darle in mano la vittoria? Con le strade che reggono in tribunale e davanti all'opinione pubblica. Sono quattro, e la Lanterna le usa tutte:
+          body: `@sato: Allora, come si combatte una corporazione senza darle in mano la vittoria? Con le strade che reggono in tribunale e davanti all'opinione pubblica. Sono quattro, e la Ghostline le usa tutte:
 
 - **le fonti aperte** (*OSINT*): tutto ciò che è pubblico. Registri delle imprese, bilanci, siti, documenti pubblicati, foto, metadati, dati dei satelliti. Bellingcat ha smascherato agenti segreti e crimini di Stato senza entrare in un solo server
 - **i tuoi sistemi**: un dispositivo che hai **comprato** lo puoi smontare e studiare nel tuo laboratorio. È così che si trovano le falle dei prodotti delle corporazioni: l'impianto oculare, la serratura smart, il jukebox
@@ -363,23 +363,23 @@ E una regola su chi può dire "sì": solo chi ha **l'autorità** sul sistema, **
 
 @sato: E poi il GDPR: i dati delle persone che incontri non sono tuoi. Li guardi solo quanto serve, li proteggi, e alla fine li cancelli. Anche quando indaghi su una corporazione: le vittime sono le persone dentro quei database.
 
-?? Prima di accettare un lavoro, la Lanterna verifica sempre che la richiesta sia vera: chiama al numero del sito ufficiale, non a quello scritto nel messaggio. Un falso "incarico" è uno dei trucchi preferiti per farsi fare il lavoro sporco.`,
+?? Prima di accettare un lavoro, la Ghostline verifica sempre che la richiesta sia vera: chiama al numero del sito ufficiale, non a quello scritto nel messaggio. Un falso "incarico" è uno dei trucchi preferiti per farsi fare il lavoro sporco.`,
         },
         {
           kind: 'task',
           since: V,
           title: 'Quale accettiamo?',
-          body: `@sato: Questa settimana alla Lanterna sono arrivati quattro messaggi. Uno solo fa per noi. Quale?
+          body: `@sato: Questa settimana alla Ghostline sono arrivati quattro messaggi. Uno solo fa per noi. Quale?
 
 \`\`\`
-cat lanterna/richieste.txt
+cat ghostline/richieste.txt
 \`\`\`
 
 Invia la lettera con \`flag\`.`,
-          objective: 'Trova l\'unica richiesta che la Lanterna accetta.',
+          objective: 'Trova l\'unica richiesta che la Ghostline accetta.',
           hints: ['Serve chi ha l\'autorità sul sistema, per iscritto, con un perimetro.', 'È la biblioteca, con la lettera firmata dalla direttrice: flag B'],
           answer: ['B', 'b'],
-          solve: ['cat lanterna/richieste.txt', 'flag B'],
+          solve: ['cat ghostline/richieste.txt', 'flag B'],
           success: `La **B**: la biblioteca ha mandato la lettera firmata dalla direttrice, un perimetro preciso, le date e un contatto per le emergenze. Prima di cominciare, Sato chiamerà il centralino della biblioteca per verificare che la richiesta sia vera.
 
 Le altre:
@@ -419,7 +419,7 @@ Le altre:
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Arriva un incarico per email da "una banca", con tutto in regola. Cosa fa la Lanterna prima di cominciare?',
+          question: 'Arriva un incarico per email da "una banca", con tutto in regola. Cosa fa la Ghostline prima di cominciare?',
           options: ['Chiama la banca al numero del sito ufficiale', 'Risponde all\'email chiedendo conferma', 'Comincia subito: è tutto firmato', 'Chiede un anticipo sul compenso'],
           correct: 0,
           explain: `Un falso incarico è un trucco dei criminali. Si verifica con un canale indipendente, già conosciuto: il numero ufficiale, non quello dell'email.`,
@@ -476,17 +476,17 @@ pwd
           since: V,
           title: 'Entra nella corsa',
           lessonAfter: true,
-          body: `@juno: La corsa comincia nella cartella \`lanterna/corsa\`. Entraci:
+          body: `@juno: La corsa comincia nella cartella \`ghostline/corsa\`. Entraci:
 
 \`\`\`
-cd lanterna/corsa
+cd ghostline/corsa
 \`\`\`
 
 Poi leggi le regole con \`cat LEGGIMI.txt\` e guardati intorno con \`ls\`.`,
-          objective: 'Entra nella cartella lanterna/corsa.',
-          hints: ['Scrivi: cd lanterna/corsa'],
-          check: (ev, sh) => ev.type === 'cd' && ev.path === `${sh.home}/lanterna/corsa`,
-          solve: ['cd lanterna/corsa', 'cat LEGGIMI.txt', 'ls'],
+          objective: 'Entra nella cartella ghostline/corsa.',
+          hints: ['Scrivi: cd ghostline/corsa'],
+          check: (ev, sh) => ev.type === 'cd' && ev.path === `${sh.home}/ghostline/corsa`,
+          solve: ['cd ghostline/corsa', 'cat LEGGIMI.txt', 'ls'],
           success: `Il prompt è cambiato: ora mostra dove sei. Due cartelle, \`molo\` e \`magazzino\`. Da qui prosegui senza aiuti: trova la flag.`,
         },
         {
@@ -509,7 +509,7 @@ Torna a casa con \`cd\`: la prossima missione parte da lì.`,
         {
           kind: 'lesson',
           title: 'Ghiaccio Nero',
-          body: `Quella notte, sugli schermi della Lanterna, scorre una notizia: *"Clinica di Little Europe bloccata da un ransomware. Rubati i dati di 4000 pazienti."*
+          body: `Quella notte, sugli schermi della Ghostline, scorre una notizia: *"Clinica di Little Europe bloccata da un ransomware. Rubati i dati di 4000 pazienti."*
 
 Un **ransomware** è un programma malevolo che rende i file illeggibili e chiede un riscatto per restituirli.
 
@@ -521,7 +521,7 @@ Un **ransomware** è un programma malevolo che rende i file illeggibili e chiede
 
 @vex: Non se arriviamo prima noi. Abbiamo uno di quei portali in laboratorio, comprato in regola. Lo smonteremo, troveremo la falla, la documenteremo. E quando MedNet proverà a negare, la porteremo alla luce davanti a tutta la città.
 
-@vex: Da domani sei della Lanterna. Ti insegneremo tutto: come pensa chi attacca, come si cerca una falla, come la si dimostra con prove che reggono e come la si porta alla luce. Imparerai a correre più veloce di loro.
+@vex: Da domani sei della Ghostline. Ti insegneremo tutto: come pensa chi attacca, come si cerca una falla, come la si dimostra con prove che reggono e come la si porta alla luce. Imparerai a correre più veloce di loro.
 
 @sato: E a non dare mai a MedNet un motivo per trascinarti in tribunale.
 
@@ -530,8 +530,8 @@ Un **ransomware** è un programma malevolo che rende i file illeggibili e chiede
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Sei in `/home/edge/lanterna/corsa`. Dove ti porta `cd ..`?',
-          options: ['/home/edge/lanterna', '/home/edge', '/home/edge/lanterna/corsa/..', 'Nella radice /'],
+          question: 'Sei in `/home/edge/ghostline/corsa`. Dove ti porta `cd ..`?',
+          options: ['/home/edge/ghostline', '/home/edge', '/home/edge/ghostline/corsa/..', 'Nella radice /'],
           correct: 0,
           explain: `\`..\` è la cartella che contiene quella in cui sei: si sale di **un** livello.`,
         },
@@ -579,5 +579,5 @@ export const PLANNED_EH: PlannedChapter[] = [
   { code: 'H15', title: 'CTF: crypto, forensics, reversing', subtitle: 'Le categorie delle gare', topics: ['codifiche e cifrari', 'file e catture di rete', 'leggere un programma'] },
   { code: 'H16', title: 'Portare alla luce', subtitle: 'La divulgazione come arma', topics: ['divulgazione coordinata e full disclosure', 'scadenze e corporazioni che negano', 'lavorare con i giornalisti, bug bounty'] },
   { code: 'H17', title: 'Proteggere le persone', subtitle: 'Fonti, informatori e sicurezza operativa', topics: ['comunicazioni sicure', 'proteggere un informatore', 'non diventare il bersaglio'] },
-  { code: 'H18', title: 'La notte della Lanterna', subtitle: 'Il finale della campagna', topics: ['MedNet, Ghiaccio Nero e chi li copre', 'la CTF attack-defense', 'il lavoro, dalla parte giusta'] },
+  { code: 'H18', title: 'La notte della Ghostline', subtitle: 'Il finale della campagna', topics: ['MedNet, Ghiaccio Nero e chi li copre', 'la CTF attack-defense', 'il lavoro, dalla parte giusta'] },
 ];

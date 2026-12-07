@@ -105,7 +105,7 @@ La difesa numero uno si chiama **backup**: una copia dei dati, tenuta **scollega
         {
           kind: 'task',
           title: 'Il secondo cliente',
-          body: `@rook: Caso B, l'officina. La fattura era quella vera, è arrivata come sempre, si leggeva benissimo. Ma un dato dentro non era più quello giusto, e diciottomila eurobuck sono finiti a qualcun altro.
+          body: `@rook: Caso B, l'officina. La fattura era quella vera, è arrivata come sempre, si leggeva benissimo. Ma un dato dentro non era più quello giusto, e diciottomila eddies sono finiti a qualcun altro.
 
 Quale proprietà?`,
           objective: 'Caso B: quale proprietà è stata violata?',

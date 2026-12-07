@@ -75,7 +75,7 @@ export const ITEMS: ShopItem[] = [
   { id: 'title-root', dept: 'aspetto', slot: 'title', name: 'Root di quartiere', price: 80, effect: 'Titolo sotto il tuo nome nella mappa.' },
   { id: 'title-dati', dept: 'aspetto', slot: 'title', name: 'Dati, non opinioni', price: 100, effect: 'Titolo sotto il tuo nome nella mappa.' },
   { id: 'title-ombra', dept: 'aspetto', slot: 'title', name: 'Ombra nella rete', price: 100, effect: 'Titolo sotto il tuo nome nella mappa.' },
-  { id: 'title-lanterna', dept: 'aspetto', slot: 'title', name: 'Lanterna accesa', price: 120, effect: 'Titolo sotto il tuo nome nella mappa.' },
+  { id: 'title-lanterna', dept: 'aspetto', slot: 'title', name: 'Fantasma in linea', price: 120, effect: 'Titolo sotto il tuo nome nella mappa.' },
 
   // ------------------------------------------------------------ postazione
   {

@@ -6,9 +6,9 @@ import { addSocFiles } from './chSOC-turno';
 import { addReconLab } from './chPT-recon';
 import { addWeekFiles } from './chSJ-settimana';
 import { addHackingFiles } from './chEH-ethical';
-import { addLanternaFiles } from './chH0-lanterna';
+import { addGhostlineFiles } from './chH0-ghostline';
 import { addClinicaFiles } from './chH1-terminale';
-import { addLaboratorioLanterna } from './chH2-porte';
+import { addLaboratorioGhostline } from './chH2-porte';
 import { addWebLabFiles } from './chH3-web';
 import '../engine/coreutils';
 import '../engine/pycmd';
@@ -170,7 +170,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
     mine,
   );
   fs.writeFile(`${rook}/consegna_a/pacco.txt`, 'Dentro ci sono solo trucioli di polistirolo.\nNiente da vedere.\n', mine);
-  fs.writeFile(`${rook}/consegna_a/ricevuta.txt`, 'Ricevuta n. 2045-A. Pagato in eurobuck.\n', mine);
+  fs.writeFile(`${rook}/consegna_a/ricevuta.txt`, 'Ricevuta n. 2045-A. Pagato in eddies.\n', mine);
   fs.writeFile(`${rook}/consegna_b/pacco.txt`, 'Un vecchio chip rotto. Sembra inutile...\nMa il pacco è stranamente pesante.\n', mine);
   fs.writeFile(
     `${rook}/consegna_b/.doppiofondo/codice.txt`,
@@ -661,9 +661,9 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   addReconLab(shell);
   addWeekFiles(shell);
   addHackingFiles(shell);
-  addLanternaFiles(shell);
+  addGhostlineFiles(shell);
   addClinicaFiles(shell);
-  addLaboratorioLanterna(shell);
+  addLaboratorioGhostline(shell);
   addWebLabFiles(shell);
   return shell;
 }
@@ -1306,7 +1306,7 @@ function addPython(sh: Shell, home: string, mine: { owner: string; group: string
   );
 }
 
-/** Capitolo PT: il server di Okada da sottoporre a penetration test, e la sua versione corretta. */
+/** Capitolo PT: il server di Raven da sottoporre a penetration test, e la sua versione corretta. */
 function addRange(sh: Shell, home: string, mine: { owner: string; group: string }): void {
   const host = (ip: string, names: string[], ports: [number, string, string][]): Host => ({
     ip,
@@ -1334,7 +1334,7 @@ function addRange(sh: Shell, home: string, mine: { owner: string; group: string 
   addSite('10.20.0.120', {
     headers: ['Server: Apache/2.4.29 (Ubuntu)'],
     pages: {
-      '/': { body: '<html><head><title>Okada Logistica</title></head><body><h1>Okada Logistica</h1><p>Portale spedizioni - in allestimento.</p></body></html>' },
+      '/': { body: '<html><head><title>Raven Microcybernetics</title></head><body><h1>Raven Microcybernetics</h1><p>Portale spedizioni - in allestimento.</p></body></html>' },
       '/robots.txt': { type: 'text/plain', body: 'User-agent: *\nDisallow: /old/' },
       '/old/': {
         body: [
@@ -1356,7 +1356,7 @@ function addRange(sh: Shell, home: string, mine: { owner: string; group: string 
   addSite('10.20.0.121', {
     headers: ['Server: Apache'],
     pages: {
-      '/': { body: '<html><head><title>Okada Logistica</title></head><body><h1>Okada Logistica</h1><p>Portale spedizioni.</p></body></html>' },
+      '/': { body: '<html><head><title>Raven Microcybernetics</title></head><body><h1>Raven Microcybernetics</h1><p>Portale spedizioni.</p></body></html>' },
       '/robots.txt': { type: 'text/plain', body: 'User-agent: *\nDisallow:' },
     },
   });
@@ -1380,7 +1380,7 @@ function addRange(sh: Shell, home: string, mine: { owner: string; group: string 
     );
     v.mkdirp(`/home/${user}`, { owner: user, group: user });
     v.writeFile(`/home/${user}/LEGGIMI.txt`, fixed ? 'Account per la riverifica del pentest. Sola lettura.\n' : 'Portale spedizioni. Non toccare /old senza avvisare.\n', { owner: user });
-    v.writeFile('/var/www/html/index.html', '<h1>Okada Logistica</h1>\n', { owner: 'www-data' });
+    v.writeFile('/var/www/html/index.html', '<h1>Raven Microcybernetics</h1>\n', { owner: 'www-data' });
     v.writeFile('/var/log/auth.log', 'Nov 14 15:40:02 range sshd[2201]: Accepted password for webapp from 192.168.1.50 port 50544 ssh2\n', { perms: 'rw-r-----', locked: true });
     sh.remotes.set(fixed ? '10.20.0.121' : '10.20.0.120', {
       hostname: name,
@@ -1399,7 +1399,7 @@ function addRange(sh: Shell, home: string, mine: { owner: string; group: string 
   fs(sh).writeFile(
     `${home}/pentest/regole.txt`,
     [
-      'CONTRATTO DI PENETRATION TEST - Okada Logistica',
+      'CONTRATTO DI PENETRATION TEST - Raven Microcybernetics',
       'Autorizza: T. Hanako, direttrice IT (firma digitale allegata). Esegue: team di Rook.',
       '',
       'TIPO DI TEST',
@@ -1430,7 +1430,7 @@ function addRange(sh: Shell, home: string, mine: { owner: string; group: string 
   fs(sh).writeFile(
     `${home}/pentest/report.md`,
     [
-      '# Penetration test - Okada Logistica (range.lan)',
+      '# Penetration test - Raven Microcybernetics (range.lan)',
       '',
       '## Sintesi per la direzione',
       'Il server non è pronto per la produzione: un problema critico e una catena di problemi che porta ai pieni poteri.',

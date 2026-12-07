@@ -906,7 +906,7 @@ Nessuno di questi è un attacco sofisticato: sono **errori di configurazione**, 
       ['/opt/pos/pos-server', 'rwxr-x---', 'pos'],
     ])
       fs.writeFile(f, '\u007fELF (programma binario)', { perms: mode, owner });
-    fs.writeFile('/etc/pos/app.conf', 'porta=8443\nvaluta=eurobuck\n', { perms: 'rw-r--r--' });
+    fs.writeFile('/etc/pos/app.conf', 'porta=8443\nvaluta=eddies\n', { perms: 'rw-r--r--' });
     fs.writeFile('/etc/pos/db.conf', '[database]\nhost=127.0.0.1\nuser=pos\npassword=Incassi#2045\n', { perms: 'rw-r--r--', owner: 'root', group: 'pos' });
     fs.writeFile('/etc/ssh/sshd_config', ['Port 22', 'PermitRootLogin no', 'PasswordAuthentication no'].join('\n') + '\n');
     fs.writeFile('/etc/vsftpd.conf', 'anonymous_enable=NO\nlocal_enable=YES\n');
@@ -1168,7 +1168,7 @@ Hai completato tutte le Operazioni. Il deck resta tuo: rigioca quando vuoi, e po
       ].join('\n') + '\n',
       own,
     );
-    sh.fs.writeFile(`${d}/logging.txt`, ['CloudTrail: DISATTIVATO', 'Motivo (nota del nipote): "costava 3 eurobuck al mese"'].join('\n') + '\n', own);
+    sh.fs.writeFile(`${d}/logging.txt`, ['CloudTrail: DISATTIVATO', 'Motivo (nota del nipote): "costava 3 eddies al mese"'].join('\n') + '\n', own);
   },
 };
 

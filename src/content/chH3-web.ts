@@ -397,7 +397,7 @@ Il prezzo vero sta solo sul server, che lo ricalcola da sé. È la regola d'oro 
         {
           kind: 'lesson',
           title: 'Tre falle e una lettera',
-          body: `La sera, il rapporto di laboratorio ha tre righe nuove: le prenotazioni esportate ogni notte in una cartella pubblica, le sessioni prevedibili, il prezzo affidato al browser. Tutto dimostrato sul portale della Lanterna, con impostazioni di fabbrica.
+          body: `La sera, il rapporto di laboratorio ha tre righe nuove: le prenotazioni esportate ogni notte in una cartella pubblica, le sessioni prevedibili, il prezzo affidato al browser. Tutto dimostrato sul portale della Ghostline, con impostazioni di fabbrica.
 
 @sato: MedNet ha risposto alla mia lettera. Dice che "il portale è conforme alle migliori pratiche del settore" e che "eventuali problemi dipendono dalla configurazione del cliente".
 

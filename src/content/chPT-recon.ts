@@ -1,5 +1,5 @@
 // Missione PT.5: nmap fino in fondo. Due macchine di laboratorio, nel perimetro del
-// contratto di Okada, per salire dai livelli base di nmap a quelli avanzati:
+// contratto di Raven, per salire dai livelli base di nmap a quelli avanzati:
 // tutte le porte, versioni, sistema operativo, script NSE, -A e salvataggio del risultato.
 
 import type { Shell } from '../engine/shell';
@@ -19,7 +19,7 @@ export function addReconLab(sh: Shell): void {
       ports: [
         { port: 21, service: 'ftp', version: 'vsftpd 3.0.3', anon: ['backup_inventario.sql', 'LEGGIMI.txt'] },
         { port: 22, service: 'ssh', version: 'OpenSSH 8.2p1 Ubuntu 4ubuntu0.9' },
-        { port: 80, service: 'http', version: 'nginx 1.18.0 (Ubuntu)', title: 'Deposito Okada - Inventario' },
+        { port: 80, service: 'http', version: 'nginx 1.18.0 (Ubuntu)', title: 'Deposito Raven - Inventario' },
         { port: 27017, service: 'mongodb', version: 'MongoDB 4.0.3' },
       ],
     },
@@ -52,7 +52,7 @@ export const RECON_MISSION: Mission = {
     {
       kind: 'lesson',
       title: 'Gli otto livelli di nmap',
-      body: `@nyx: Okada ha esteso il contratto: nel perimetro ci sono anche due macchine del magazzino, \`deposito.lan\` e \`contab.lan\`. Le regole d'ingaggio sono le stesse: solo questi bersagli, solo in orario concordato.
+      body: `@nyx: Raven ha esteso il contratto: nel perimetro ci sono anche due macchine del magazzino, \`deposito.lan\` e \`contab.lan\`. Le regole d'ingaggio sono le stesse: solo questi bersagli, solo in orario concordato.
 
 @nyx: Fin qui hai usato nmap a metà. Ecco la scala completa:
 1. \`-sn\` → chi è acceso (nessuna porta)

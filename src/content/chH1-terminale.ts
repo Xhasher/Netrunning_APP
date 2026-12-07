@@ -1,5 +1,5 @@
 // Campagna ETHICAL HACKING · capitolo H1 · Il terminale di chi indaga.
-// La clinica di Little Europe, colpita dal ransomware, affida alla Lanterna (con il consenso firmato
+// La clinica di Little Europe, colpita dal ransomware, affida alla Ghostline (con il consenso firmato
 // della direttrice) la copia del suo server. Chi gioca impara Linux indagando: percorsi,
 // manuale, utenti e permessi, ricerca nei file e nei log, pipe, e un quaderno d'indagine.
 // La scoperta: MedNet installa su ogni portale un account di supporto con i poteri di root
@@ -23,7 +23,7 @@ export function addClinicaFiles(sh: Shell): void {
   w('LEGGIMI.txt', [
     'CLINICA DI KABUKI · AUTORIZZAZIONE',
     '',
-    'Io sottoscritta, dott.ssa Ayumi Mori, direttrice della Clinica di Little Europe, affido al Collettivo Lanterna una copia completa del server della clinica, fatta il giorno dopo l\'attacco.',
+    'Io sottoscritta, dott.ssa Ayumi Mori, direttrice della Clinica di Little Europe, affido al Collettivo Ghostline una copia completa del server della clinica, fatta il giorno dopo l\'attacco.',
     '',
     'Scopo: capire come sono entrati e cosa hanno toccato.',
     'Perimetro: solo questa copia. Il server vero resta spento, in mano alla Polizia Postale.',
@@ -229,7 +229,7 @@ Nella sezione delle opzioni, quale lettera fa ordinare i file per **data di modi
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Perché la Lanterna può analizzare la copia del server della clinica?',
+          question: 'Perché la Ghostline può analizzare la copia del server della clinica?',
           options: ['La direttrice l\'ha autorizzato per iscritto', 'Perché la clinica è stata attaccata', 'Perché i dati sono ormai pubblici', 'Perché MedNet non lo vieta'],
           correct: 0,
           explain: `Il consenso scritto di chi ha l'autorità sul sistema è ciò che rende l'analisi legittima, e le prove valide. Essere vittima di un attacco, da solo, non autorizza nessuno.`,

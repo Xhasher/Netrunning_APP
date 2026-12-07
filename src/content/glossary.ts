@@ -97,6 +97,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'espressione regolare', aliases: ['espressioni regolari', 'regex'], def: 'Un modello per cercare testo per forma invece che per parola esatta, per esempio "quattro gruppi di cifre separati da punti".' },
 
   // --- reti
+  { term: 'eddies', def: 'Nel mondo di gioco: gli eurodollari (o eurobuck, sigla eb), la valuta di Night City.' },
   { term: 'DataKrash', def: 'Nel mondo di gioco: il crollo della vecchia Rete globale nel 2022, infettata da virus impossibili da ripulire. Le reti di Night City nel 2045 sono state ricostruite con i protocolli di sempre (TCP/IP, DNS, HTTP).' },
   { term: 'rete', exact: true, def: 'Un insieme di dispositivi collegati che si scambiano dati.' },
   { term: 'LAN', exact: true, def: 'Local Area Network: la rete locale, come quella di casa o di un ufficio.' },

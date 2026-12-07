@@ -28,7 +28,7 @@ export const SC01: Operation = {
   xp: 300,
   brief: `Lunedì, le nove. Mama ha la faccia di chi non ha dormito.
 
-@mama: Il birrificio Broseph mi ha chiamato: il pagamento di sabato non è mai arrivato. Duemilaquattrocento eurobuck. Il bonifico parte da solo, con l'IBAN scritto nel file dei fornitori sul portatile dell'ufficio. E l'IBAN nel file non è più il loro.
+@mama: Il birrificio Broseph mi ha chiamato: il pagamento di sabato non è mai arrivato. Duemilaquattrocento eddies. Il bonifico parte da solo, con l'IBAN scritto nel file dei fornitori sul portatile dell'ufficio. E l'IBAN nel file non è più il loro.
 
 @nyx: Rook ha fatto una **copia del disco** del portatile e l'ha messa sul tuo deck, in \`${BASE}\`. Si lavora sempre su una copia: l'originale resta com'è, perché potrebbe servire alla polizia. La copia è in sola lettura.
 
