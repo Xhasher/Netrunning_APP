@@ -2,6 +2,8 @@
 // sincronizza i progressi tra l'APK e la versione browser. Nessun server nostro:
 // i dati restano nell'account GitHub del giocatore.
 
+import { mergeContracts } from './contracts';
+import { mergeShop } from './shop';
 import { mergeLearn } from './engine';
 import { migrateProgress } from './migrate';
 import type { SaveData } from './state';
@@ -155,6 +157,8 @@ export function mergeSaves(localIn: SaveData, remoteIn: SaveData): SaveData {
     streak,
     logs: { ...(older.logs ?? {}), ...(newer.logs ?? {}) },
     exams,
+    contracts: mergeContracts(newer.contracts, older.contracts),
+    shop: mergeShop(newer.shop, older.shop),
     // preferenze di questo dispositivo
     fontScale: local.fontScale,
     effects: local.effects,

@@ -1088,8 +1088,16 @@ pre.code {
 }
 
 .prompt {
-  white-space: nowrap;
+  white-space: pre;
   margin-right: 0.5ch;
+}
+
+.prompt.two {
+  align-self: last baseline;
+}
+
+.p-time {
+  color: var(--muted);
 }
 
 .p-user {
@@ -1174,6 +1182,20 @@ pre.code {
 
 .quickkeys button:active {
   background: var(--line);
+}
+
+/* tastiera da programmatore: i tasti vanno su due righe */
+.quickkeys.two-rows {
+  flex-wrap: wrap;
+}
+
+.quickkeys.two-rows button {
+  flex: 1 0 2.1rem;
+  min-height: 2.2rem;
+}
+
+.quickkeys button.extra {
+  color: var(--yellow);
 }
 
 /* ------------------------------------------------------------------ schermi larghi */
@@ -3383,3 +3405,371 @@ pre.code.term .cl-note { color: #7d8399; font-family: var(--sans); font-style: i
   color: var(--cyan);
 }
 
+
+/* ------------------------------------------------------------------ aspetto dal negozio */
+
+/* temi del terminale */
+html.term-fosfori .terminal { background: #020802; }
+html.term-fosfori .tl, html.term-fosfori .p-sep, html.term-fosfori .term-in, html.term-fosfori .tl.cmd { color: #b6ffb0; }
+html.term-fosfori .p-user, html.term-fosfori .p-path, html.term-fosfori .tl.dir, html.term-fosfori .tl.ok { color: #5dff7a; }
+html.term-fosfori .tl.dim { color: #3f8f48; }
+
+html.term-ambra .terminal { background: #0a0600; }
+html.term-ambra .tl, html.term-ambra .p-sep, html.term-ambra .term-in, html.term-ambra .tl.cmd { color: #ffd27a; }
+html.term-ambra .p-user, html.term-ambra .p-path, html.term-ambra .tl.dir, html.term-ambra .tl.ok { color: #ffb000; }
+html.term-ambra .tl.dim { color: #9a7330; }
+
+html.term-ghiaccio .terminal { background: #030812; }
+html.term-ghiaccio .tl, html.term-ghiaccio .p-sep, html.term-ghiaccio .term-in, html.term-ghiaccio .tl.cmd { color: #cfe6ff; }
+html.term-ghiaccio .p-user, html.term-ghiaccio .tl.ok { color: #7fdcff; }
+html.term-ghiaccio .p-path, html.term-ghiaccio .tl.dir { color: #8fb4ff; }
+html.term-ghiaccio .tl.dim { color: #6a7f9c; }
+
+html.term-viola .terminal { background: #0b0414; }
+html.term-viola .tl, html.term-viola .p-sep, html.term-viola .term-in, html.term-viola .tl.cmd { color: #ecdcff; }
+html.term-viola .p-user, html.term-viola .tl.ok { color: #ff7ad9; }
+html.term-viola .p-path, html.term-viola .tl.dir { color: #b98cff; }
+html.term-viola .tl.dim { color: #8a74a8; }
+
+/* cursore */
+html.caret-ciano .term-in { caret-color: #00f0ff; }
+html.caret-rosa .term-in { caret-color: #ff2a6d; }
+html.caret-verde .term-in { caret-color: #3dffa8; }
+
+/* colori dell'interfaccia */
+html.acc-acido { --cyan: #3dffa8; --cyan-dim: #23b878; --yellow: #d4ff3d; --pink: #ff5ad1; }
+html.acc-corallo { --cyan: #ff9f43; --cyan-dim: #c27330; --yellow: #ffd36b; --pink: #ff5c7a; }
+html.acc-ghiaccio { --cyan: #7fdcff; --cyan-dim: #4f9fbf; --yellow: #e6f4ff; --pink: #8fa8ff; }
+
+/* ------------------------------------------------------------------ incarichi e negozio */
+
+.badges {
+  font-size: 0.85em;
+  letter-spacing: 0.1em;
+}
+
+.handle-title {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+
+.cstrip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin: 0.3rem 0 0.2rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--yellow);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.cstrip .cs-k {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.cstrip .cs-dots {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.cstrip .cs-dots i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  border: 1px solid var(--yellow);
+}
+
+.cstrip .cs-dots i.on {
+  background: var(--yellow);
+}
+
+.cstrip .cs-n {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.cstrip .cs-cr {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--yellow);
+}
+
+.wallet {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  margin-bottom: 1rem;
+}
+
+.wallet .w-k {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.wallet .w-n {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--yellow);
+}
+
+.wallet .next,
+.wallet .ghost {
+  margin-left: auto;
+}
+
+.csec h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 1.2rem 0 0.5rem;
+  font-family: var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.csec h3 span {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: none;
+}
+
+.contract {
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.5rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.contract.done {
+  border-color: color-mix(in srgb, var(--green) 50%, var(--line));
+}
+
+.contract p {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.ct-top {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.ct-cr {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--yellow);
+  white-space: nowrap;
+}
+
+.contract.done .ct-cr {
+  color: var(--green);
+}
+
+.ct-bar {
+  height: 6px;
+  background: var(--panel-2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.ct-bar i {
+  display: block;
+  height: 100%;
+  background: var(--yellow);
+}
+
+.contract.done .ct-bar i {
+  background: var(--green);
+}
+
+.ct-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.ct-foot button {
+  margin-left: auto;
+}
+
+button.small {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.ghost.small {
+  color: var(--text);
+}
+
+.next.small {
+  color: #0a0a0a;
+  margin-left: 0;
+}
+
+.cbonus {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0.2rem 0 0;
+}
+
+.cbonus.on {
+  color: var(--green);
+}
+
+.shop-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.shop-tabs button {
+  flex: 1;
+  padding: 0.55rem 0.4rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.shop-tabs button.on {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.shop-h {
+  margin: 1.1rem 0 0.4rem;
+  font-family: var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.item {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.5rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.item.worn {
+  border-color: var(--cyan);
+}
+
+.item.gear {
+  align-items: flex-start;
+}
+
+.it-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.it-main p {
+  margin: 0.3rem 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.it-main details {
+  margin-top: 0.4rem;
+  font-size: 0.88rem;
+}
+
+.it-main summary {
+  color: var(--cyan);
+  cursor: pointer;
+}
+
+.it-act {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+  flex: none;
+  max-width: 45%;
+  text-align: right;
+}
+
+.it-state {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.it-state.on {
+  color: var(--green);
+}
+
+.it-own {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.sw-term {
+  display: block;
+  margin-top: 0.35rem;
+  padding: 0.3rem 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sw-prompt {
+  margin: 0.35rem 0 0;
+  padding: 0.3rem 0.5rem;
+  background: #040406;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: #d6d9e4;
+}
+
+.sw-dots {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+
+.sw-dots i {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}

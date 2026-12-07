@@ -6,6 +6,8 @@ import type { LogEntry } from './coach';
 import type { ExamRecord } from './exam';
 import type { Skills } from './skills';
 import type { ChapterTestRecord } from './chaptertest';
+import type { ContractsSave } from './contracts';
+import type { ShopSave } from './shop';
 
 const KEY = 'nc-edgerunner-save-v1';
 
@@ -56,6 +58,10 @@ export interface SaveData {
   contentVer?: number;
   /** campagna in corso: cyber security o ethical hacking (null = ancora da scegliere) */
   campaign?: CampaignId | null;
+  /** incarichi giornalieri, settimanali e mensili (vedi contracts.ts) */
+  contracts?: ContractsSave;
+  /** negozio: acquisti, oggetti usati, aspetto scelto (vedi shop.ts) */
+  shop?: ShopSave;
 }
 
 /** Versione attuale dei contenuti (vedi game/migrate.ts). */

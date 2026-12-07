@@ -18,6 +18,8 @@ import {
 } from '../game/cards';
 import type { SaveData } from '../game/state';
 import { recordAttempt } from '../game/engine';
+import { track } from '../game/contracts';
+import { useRestIfNeeded } from '../game/shop';
 import { isWhyQuestion, skillsInLine, skillsInQuiz } from '../game/skills';
 import { openManual } from './manual';
 import { inline, renderMarkup } from './markup';
@@ -120,6 +122,7 @@ export function renderMemoryHome(box: HTMLElement, host: MemoryHost): void {
     return;
   }
   const st = stats(cards, save.srs, day);
+  if (useRestIfNeeded(save, day)) host.persist();
   const streak = liveStreak(save.streak, day);
   const doneToday = save.streak.day === day;
   const plan = buildSession(cards, save.srs, day);
@@ -187,8 +190,10 @@ function runSession(box: HTMLElement, host: MemoryHost, cards: Card[], plan: Ses
   host.enter();
   runItems(box, host, plan, ({ firstTry, total, xp: gained }) => {
     let xp = gained;
+    useRestIfNeeded(save, day);
     const before = save.streak;
     save.streak = bumpStreak(save.streak, day);
+    track(save, 'memory', 1, String(day));
     const bonus = before.day === day ? 5 : 15;
     xp += bonus;
     save.xp += bonus;
@@ -319,6 +324,7 @@ export function runItems(
         recordAttempt(save.learn, { skills, ok, day, kind: card ? 'memoria' : quiz && isWhyQuestion(quiz.question) ? 'ragionamento' : 'quiz', error: ok ? undefined : 'risposta' });
       }
       if (ok) {
+        track(save, 'card');
         firstTry++;
         xp += xpEach;
         save.xp += xpEach;

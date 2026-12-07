@@ -1,5 +1,6 @@
 // Esami simulati: elenco, esame teorico a tempo, risultati.
 
+import { track } from '../game/contracts';
 import { allMissions } from '../content';
 import { today } from '../game/cards';
 import { EXAMS, buildExam, chapterName, examPool, grade, type ExamKind, type ExamRecord } from '../game/exam';
@@ -135,6 +136,7 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind): void {
       const skills = skillsInQuiz(q.question, q.options);
       if (skills.length) recordAttempt(save.learn, { skills, ok: answers[i] === q.correct, kind: 'esame', day: today(), error: answers[i] === q.correct ? undefined : 'risposta' });
     });
+    track(save, 'exam');
     const xp = r.passed ? (kind === 'finale' ? 120 : 60) : 0;
     save.xp += xp;
     host.persist();

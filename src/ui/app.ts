@@ -51,7 +51,10 @@ import { annotateGlossary, bindGlossarySearch, glossaryHtml, installGlossary } f
 import { openManual } from './manual';
 import { dueCount, renderMemoryHome } from './memory';
 import { inline, renderMarkup } from './markup';
-import { TerminalView } from './terminal';
+import { TerminalView, termLook, type PromptStyle } from './terminal';
+import { onAwards, setExtraDaily, setSwapsPerDay, track } from '../game/contracts';
+import { badges, itemById, lookOf, owns, type Dept } from '../game/shop';
+import { contractsStrip, renderContracts, renderShop, type ShopHost } from './shop';
 
 interface MissionRun {
   chapter: Chapter;
@@ -167,6 +170,10 @@ export class App {
 
   constructor(private root: HTMLElement) {
     this.applyFont();
+    onAwards((list) => {
+      const tot = list.reduce((a, x) => a + x.reward, 0);
+      this.toast(list.length === 1 ? `✔ Incarico completato: ${list[0].title} · +${tot} cr` : `✔ ${list.length} incarichi completati · +${tot} cr`);
+    });
     installGlossary();
   }
 
@@ -234,6 +241,7 @@ export class App {
       codex: () => this.showCodex(),
       ops: () => this.showOps(),
       career: () => this.showCareer(),
+      contracts: () => this.showContracts(),
     };
     redraw[this.screen]?.();
   }
@@ -260,6 +268,7 @@ export class App {
       const r = await syncOnce(cfg, { v: 1, save: this.save, deck: localDeck, device: deviceName() });
       Object.assign(this.save, r.save);
       writeSave(this.save);
+      this.applyLook();
       const deckApplied = !!r.remoteDeck && (startup || !localDeck) && !this.shell;
       if (deckApplied && typeof r.remoteDeck === 'object') saveDeck(r.remoteDeck);
       saveCloud(r.cfg);
@@ -321,6 +330,9 @@ export class App {
       case 'exams':
         this.showGames();
         return true;
+      case 'shop':
+        this.showContracts();
+        return true;
       default:
         this.showMap();
         return true;
@@ -337,6 +349,48 @@ export class App {
   private applyFont(): void {
     document.documentElement.style.setProperty('--scale', String(this.save.fontScale));
     this.applyFx();
+    this.applyLook();
+  }
+
+  /** Aspetto e attrezzatura comprati nel negozio. */
+  private applyLook(): void {
+    const s = this.save;
+    const root = document.documentElement;
+    for (const c of [...root.classList]) if (/^(term|caret|acc)-/.test(c)) root.classList.remove(c);
+    for (const slot of ['term', 'caret', 'accent'] as const) root.classList.add(lookOf(s, slot));
+    termLook.prompt = lookOf(s, 'prompt').replace('prompt-', '') as PromptStyle;
+    termLook.extraKeys = owns(s, 'tastiera');
+    setExtraDaily(owns(s, 'agenda') ? 1 : 0);
+    setSwapsPerDay(owns(s, 'rubrica') ? 2 : 1);
+    if (this.shell && owns(s, 'bashrc')) this.addProAliases(this.shell);
+    this.term?.refreshLook();
+  }
+
+  /** Gli alias del ".bashrc da professionista", se non ne hai già di tuoi con lo stesso nome. */
+  private addProAliases(sh: Shell): void {
+    const pro: Record<string, string> = { ll: 'ls -la', la: 'ls -a', l: 'ls -l' };
+    for (const [k, v] of Object.entries(pro)) if (!(k in sh.userAliases)) sh.userAliases[k] = v;
+  }
+
+  private shopHost(): ShopHost {
+    return {
+      save: this.save,
+      persist: () => this.persist(),
+      toast: (t) => this.toast(t),
+      applyLook: () => this.applyLook(),
+      contracts: () => this.showContracts(),
+      shop: (d) => this.showShop(d),
+    };
+  }
+
+  private showContracts(): void {
+    const node = this.page('contracts', 'Incarichi', '// giornalieri · settimanali · mensili', '<div class="contracts"></div>');
+    renderContracts(node.querySelector<HTMLElement>('.contracts')!, this.shopHost());
+  }
+
+  private showShop(dept: Dept = 'aspetto'): void {
+    const node = this.page('shop', 'Negozio', '// spendi i crediti degli incarichi', '<div class="shop"></div>');
+    renderShop(node.querySelector<HTMLElement>('.shop')!, this.shopHost(), dept);
   }
 
   /** Effetti visivi: attivi se l'opzione è accesa e il sistema non chiede animazioni ridotte. */
@@ -384,6 +438,7 @@ export class App {
       if (saved?.home) this.shell.fs.overlay(this.shell.home, saved.home);
       if (saved?.deleted?.length) this.shell.fs.removePaths(saved.deleted);
       if (saved?.aliases) this.shell.userAliases = { ...saved.aliases };
+      if (owns(this.save, 'bashrc')) this.addProAliases(this.shell);
       // le modifiche ai file di sistema (configurazioni, servizi, diario)
       const sys = (saved as { sys?: Record<string, { tree: unknown; deleted: string[] }> } | null)?.sys;
       for (const [root, d] of Object.entries(sys ?? {})) {
@@ -533,7 +588,8 @@ export class App {
         <header class="maphead">
           <button class="iconbtn" data-act="title" aria-label="Schermata iniziale">◂</button>
           <div class="who">
-            <div class="handle-name">${s.handle}</div>
+            <div class="handle-name">${s.handle}${badges(s) ? ` <span class="badges">${badges(s)}</span>` : ''}</div>
+            ${lookOf(s, 'title') !== 'title-nessuno' ? `<div class="handle-title">${itemById(lookOf(s, 'title'))?.name ?? ''}</div>` : ''}
             <div class="rank">${rank.name} · ${s.xp} XP</div>
             <div class="xpbar"><span style="width:${pct}%"></span></div>
           </div>
@@ -544,7 +600,10 @@ export class App {
           <span class="cb-count">${doneHere}/${total}</span>
           <span class="cb-switch">Cambia: ${CAMPAIGNS[other].name} ▸</span>
         </button>
+        ${s.completed.length || s.contracts ? contractsStrip(s) : ''}
         <nav class="mapnav">
+          <button data-act="contracts">Incarichi</button>
+          <button data-act="shop">Negozio</button>
           <button data-act="memory" class="${due ? 'has-due' : ''}">Memoria${due ? `<b class="badge">${due}</b>` : ''}</button>
           <button data-act="ops">Operazioni</button>
           <button data-act="manual">Manuale</button>
@@ -654,6 +713,8 @@ export class App {
       else if (t.dataset.act === 'orient') this.showOrientation();
       else if (t.dataset.act === 'mentor') this.showMentor();
       else if (t.dataset.act === 'settings') this.showSettings();
+      else if (t.dataset.act === 'contracts') this.showContracts();
+      else if (t.dataset.act === 'shop') this.showShop();
       else if (t.dataset.act === 'title') this.showTitle();
       else if (t.dataset.act === 'tip') {
         const n = randomTip();
@@ -1035,12 +1096,16 @@ export class App {
       gained = Math.max(0, now - before) * Math.round(o.op.xp / o.op.findings.length);
       if (now > before) this.save.best[key] = now;
       this.save.xp += gained;
-      if (now === o.op.findings.length && first) this.save.ops.push(o.op.id);
+      if (now === o.op.findings.length && first) {
+        this.save.ops.push(o.op.id);
+        track(this.save, 'op');
+      }
       first = gained > 0;
       this.persist();
     } else if (first) {
       this.save.ops.push(o.op.id);
       this.save.xp += o.op.xp;
+      track(this.save, 'op');
       this.persist();
     }
     const rank = rankFor(this.save.xp);
@@ -1517,6 +1582,11 @@ export class App {
   /** Registra i comandi usati con successo, per sapere quali nascondere. */
   private learnCommands(events: ShellEvent[]): void {
     let changed = false;
+    for (const name of new Set(events.filter((e) => e.type === 'command' && e.ok).map((e) => (e as { name: string }).name)))
+      if (name && name !== 'assign') {
+        track(this.save, 'cmd', 1, name);
+        changed = true;
+      }
     const known = new Set(this.save.known);
     for (const ev of events) {
       if (ev.type !== 'command' || !ev.ok) continue;
@@ -1778,6 +1848,7 @@ export class App {
       this.save.completed.push(r.mission.id);
       this.save.xp += r.mission.xp;
       delete this.save.progress[r.mission.id];
+      track(this.save, 'mission');
       this.persist();
     }
     this.showComplete(r.chapter, r.mission, r.index, first);
@@ -1928,6 +1999,7 @@ export class App {
           const out = recordChapterTest(this.save.chTests, chId, res.firstTry, res.total, today());
           const bonus = out.firstPass ? CHAPTER_TEST.xpPass : 0;
           this.save.xp += bonus;
+          if (out.pct >= CHAPTER_TEST.pass) track(this.save, 'chtest', 1, chId);
           // basi già fatte nell'altra campagna e verifica superata: il capitolo si considera fatto
           let skipped = 0;
           if (out.passed && canSkip)
@@ -2141,6 +2213,7 @@ export class App {
     const deck = [...[...open.filter((c) => !fresh.includes(c))].sort(() => Math.random() - 0.5).sort((a, b) => due(b) - due(a)).slice(0, 5), ...fresh].sort(() => Math.random() - 0.5);
     const extra = new Set<(typeof open)[number]>(); // casi diversi aggiunti dopo un errore
     let idx = -1; // -1 = introduzione
+    let finished = false;
     let score = 0;
     const firstCount = deck.length;
     let answered = false;
@@ -2157,6 +2230,11 @@ export class App {
         return;
       }
       if (idx >= deck.length) {
+        if (!finished) {
+          finished = true;
+          track(this.save, 'game');
+          this.persist();
+        }
         const prev = this.save.best[game.id];
         const record = prev === undefined || score > prev;
         if (record) {
@@ -2797,6 +2875,8 @@ export class App {
       if (passed) xp += 50;
     }
     this.save.xp += xp;
+    if (clean > 0) track(this.save, 'drill', clean);
+    if (ex) track(this.save, 'exam');
     this.persist();
     const rows = s.drills
       .map((d, i) => {

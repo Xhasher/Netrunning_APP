@@ -19,6 +19,25 @@ const QUICK_KEYS: { label: string; insert?: string; action?: 'tab' | 'up' | 'dow
   { label: '⏎', action: 'enter', wide: true },
 ];
 
+/** Tasti in più della "tastiera da programmatore" (negozio). */
+const EXTRA_KEYS: { label: string; insert?: string; action?: 'ctrlc' }[] = [
+  { label: '>', insert: '>' },
+  { label: '<', insert: '<' },
+  { label: '*', insert: '*' },
+  { label: '$', insert: '$' },
+  { label: '&', insert: '&' },
+  { label: ';', insert: ';' },
+  { label: "'", insert: "'" },
+  { label: '=', insert: '=' },
+  { label: '_', insert: '_' },
+  { label: '^C', action: 'ctrlc' },
+];
+
+export type PromptStyle = 'classico' | 'minimale' | 'orario' | 'due-righe';
+
+/** Aspetto del terminale scelto nel negozio: vale per tutti i terminali aperti dopo. */
+export const termLook: { prompt: PromptStyle; extraKeys: boolean } = { prompt: 'classico', extraKeys: false };
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export class TerminalView {
@@ -53,23 +72,7 @@ export class TerminalView {
     this.input = this.el.querySelector('.term-in')!;
     this.updatePrompt();
 
-    const qk = this.el.querySelector('.quickkeys')!;
-    for (const k of QUICK_KEYS) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = k.label;
-      if (k.wide) b.classList.add('wide');
-      // pointerdown + preventDefault: il campo non perde il focus e la tastiera resta aperta
-      b.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        if (k.insert) this.insertText(k.insert);
-        else if (k.action === 'tab') this.tab();
-        else if (k.action === 'up') this.historyMove(-1);
-        else if (k.action === 'down') this.historyMove(1);
-        else if (k.action === 'enter') void this.submit();
-      });
-      qk.appendChild(b);
-    }
+    this.buildKeys();
 
     this.input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -100,6 +103,56 @@ export class TerminalView {
     });
   }
 
+  /** Tasti rapidi sotto il terminale (con la tastiera da programmatore, due righe). */
+  private buildKeys(): void {
+    const qk = this.el.querySelector('.quickkeys')!;
+    qk.replaceChildren();
+    const add = (label: string, run: () => void, cls?: string) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      if (cls) b.classList.add(cls);
+      // pointerdown + preventDefault: il campo non perde il focus e la tastiera resta aperta
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        run();
+      });
+      qk.appendChild(b);
+    };
+    for (const k of QUICK_KEYS)
+      add(
+        k.label,
+        () => {
+          if (k.insert) this.insertText(k.insert);
+          else if (k.action === 'tab') this.tab();
+          else if (k.action === 'up') this.historyMove(-1);
+          else if (k.action === 'down') this.historyMove(1);
+          else if (k.action === 'enter') void this.submit();
+        },
+        k.wide ? 'wide' : undefined,
+      );
+    qk.classList.toggle('two-rows', termLook.extraKeys);
+    if (termLook.extraKeys)
+      for (const k of EXTRA_KEYS)
+        add(
+          k.label,
+          () => {
+            if (k.insert) this.insertText(k.insert);
+            else {
+              this.echo(this.input.value + '^C');
+              this.input.value = '';
+            }
+          },
+          'extra',
+        );
+  }
+
+  /** Riapplica l'aspetto scelto nel negozio (prompt e tasti) a un terminale già aperto. */
+  refreshLook(): void {
+    this.buildKeys();
+    this.updatePrompt();
+  }
+
   focus(): void {
     this.input.focus({ preventScroll: true });
   }
@@ -107,14 +160,34 @@ export class TerminalView {
   updatePrompt(): void {
     const sh = this.shell;
     this.promptEl.innerHTML = '';
+    const sign = sh.user === 'root' ? '#' : '$';
+    const now = new Date();
+    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const style = termLook.prompt;
     const parts: [string, string][] = sh.ps
       ? [[psPrompt(sh), 'p-path']]
-      : [
-          [`${sh.user}@${sh.host}`, 'p-user'],
-          [':', 'p-sep'],
-          [sh.promptPath(), 'p-path'],
-          ['$', 'p-sep'],
-        ];
+      : style === 'minimale'
+        ? [
+            [sh.promptPath(), 'p-path'],
+            [' ❯', 'p-sep'],
+          ]
+        : style === 'due-righe'
+          ? [
+              ['┌─(', 'p-sep'],
+              [`${sh.user}@${sh.host}`, 'p-user'],
+              [')-[', 'p-sep'],
+              [sh.promptPath(), 'p-path'],
+              [']\n└─', 'p-sep'],
+              [sign, 'p-sep'],
+            ]
+          : [
+              ...(style === 'orario' ? ([[`[${hhmm}] `, 'p-time']] as [string, string][]) : []),
+              [`${sh.user}@${sh.host}`, 'p-user'],
+              [':', 'p-sep'],
+              [sh.promptPath(), 'p-path'],
+              [sign, 'p-sep'],
+            ];
+    this.promptEl.classList.toggle('two', !sh.ps && style === 'due-righe');
     for (const [t, c] of parts) {
       const s = document.createElement('span');
       s.className = c;
