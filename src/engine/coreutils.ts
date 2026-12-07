@@ -606,6 +606,10 @@ function find(c: Ctx): number {
       del = true;
     } else if (o === '-print') {
       /* è già il comportamento predefinito */
+    } else if (!o.startsWith('-')) {
+      c.err(`find: paths must precede expression: \`${o}'`);
+      c.info('💡 In find l\'ordine conta: prima DOVE cercare, poi le condizioni. Esempio: find ~ -name "*.sh"');
+      return 1;
     } else {
       c.err(`find: unknown predicate \`${o}'`);
       c.info('💡 Supportati: -name -iname -type -user -group -perm -size -empty -maxdepth -mindepth -not -exec -delete.');

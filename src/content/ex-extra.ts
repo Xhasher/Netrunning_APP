@@ -349,7 +349,7 @@ cat /etc/passwd | grep bash | wc -l
 find -name "*.sh" ~
 \`\`\`
 
-Risposta: \`find: unknown predicate '~'\`. In find l'ordine conta.`,
+Risposta: \`find: paths must precede expression\` ("i percorsi vanno prima delle condizioni"). In find l'ordine conta.`,
       objective: 'Trova tutti i file .sh nella tua home.',
       hints: ['find vuole prima DOVE cercare, poi COSA cercare.', 'find ~ -name "*.sh"'],
       check: (ev, sh) => ev.type === 'command' && ev.name === 'find' && ev.ok && (ev.args[0] === '~' || ev.args[0] === sh.home || ev.args[0] === sh.home + '/') && ev.args.includes('*.sh'),

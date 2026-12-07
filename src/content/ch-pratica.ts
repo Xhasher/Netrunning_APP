@@ -108,7 +108,7 @@ Provaci anche tu e guarda il risultato.`,
       objective: 'Fai ping a cassa.lan con 2 pacchetti.',
       hints: ['Come prima, con il nome della cassa.', 'ping -c 2 cassa.lan'],
       check: (ev) => ev.type === 'ping' && ev.ip === '192.168.1.30',
-      success: '100% di pacchetti persi. Mama direbbe "è spenta". Ma ricordi il capitolo 2.2: molti dispositivi **ignorano il ping** di proposito. Il ping non risponde alla domanda vera: *il servizio della cassa funziona?*',
+      success: '100% di pacchetti persi. Mama direbbe "è spenta". Ma ricordi la missione 2.2: molti dispositivi **ignorano il ping** di proposito. Il ping non risponde alla domanda vera: *il servizio della cassa funziona?*',
     },
     {
       kind: 'task',

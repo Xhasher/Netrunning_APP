@@ -318,7 +318,9 @@ Segui la **catena dei processi**: chi ha avviato chi.`,
           answer: ['fattura_novembre.docm'],
           success: `Outlook → Word apre \`fattura_novembre.docm\` (\`.docm\` = documento **con macro**) → l'utente clicca "Abilita contenuto" → la macro lancia PowerShell nascosto e codificato → PowerShell prova a contattare il server dell'attaccante e crea un'attività pianificata per ripartire ogni 5 minuti.
 
-È la catena di un **phishing con macro**, uno dei modi più comuni di entrare in un'azienda.`,
+È la catena di un **phishing con macro**, uno dei modi più comuni di entrare in un'azienda.
+
+Nota che l'attaccante non ha portato programmi suoi: ha usato PowerShell, che è già su ogni Windows. Si chiama **living off the land** ("vivere di ciò che offre il territorio"): usare strumenti legittimi del sistema per non far scattare l'antivirus. Per questo si guarda **chi ha avviato chi**, non solo il nome del programma.`,
         },
         {
           kind: 'task',

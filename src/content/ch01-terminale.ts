@@ -305,7 +305,7 @@ Quasi tutti i comandi funzionano così: **il comando, uno spazio, la cosa su cui
           kind: 'task',
           ownLesson: true,
           title: 'Tornare indietro',
-          body: `@nyx: Sei entrato. Ora esci.
+          body: `@nyx: Dentro. Ora esci.
 
 In ogni cartella esistono due nomi speciali, che non vedi ma ci sono sempre:
 - \`.\` (un punto) → **questa** cartella
@@ -571,7 +571,7 @@ flag NC{...}
     // ------------------------------------------------------------------ 1.4
     {
       id: 'ch01-m4',
-      title: 'Dieci minuti da solo',
+      title: 'Dieci minuti senza Nyx',
       tagline: 'man, ls -l, echo e history: imparare a cavarsela.',
       xp: 150,
       steps: [
@@ -600,7 +600,7 @@ Nella sintassi troverai due segni: ciò che sta tra parentesi quadre \`[ ]\` è 
         {
           kind: 'task',
           title: 'Apri il manuale',
-          body: `Nyx è uscita. Sei solo con il deck.
+          body: `Nyx è uscita. Siete tu e il deck.
 
 Conosci già \`ls\` e la sua opzione \`-a\`. Ne ha altre: scoprile dal manuale.
 
@@ -720,7 +720,7 @@ clear
           check: isCmd('clear'),
           success: `Schermo pulito. (Solo lo schermo: la cronologia è ancora tutta lì.)
 
-@nyx: Sei ancora vivo. E non mi hai chiamato. Bene: adesso smetti di guardare e cominci a costruire.`,
+@nyx: Tutto intero? E non mi hai chiamato. Bene: adesso smetti di guardare e cominci a costruire.`,
         },
       ],
       recap: [
@@ -850,7 +850,7 @@ Lo stesso comando sposta davvero, quando la destinazione è una cartella: \`mv i
         {
           kind: 'lesson',
           title: 'Niente cestino',
-          body: `@nyx: Ora il comando di cui devi avere paura. Te lo insegno apposta adesso, alle tre di notte, quando sei stanco: così te lo ricordi.
+          body: `@nyx: Ora il comando di cui devi avere paura. Te lo insegno apposta adesso, alle tre di notte, quando la stanchezza si fa sentire: così te lo ricordi.
 
 Quando cancelli un file con le finestre e il mouse, finisce nel cestino e puoi ripescarlo. **Nel terminale il cestino non esiste.** Un file cancellato è perso, e il deck non ti chiede "sei sicuro?".
 
@@ -933,13 +933,13 @@ tree laboratorio
           title: 'Messaggio in arrivo',
           body: `Le cinque e mezza. Fuori il cielo sopra Night City passa dal nero al viola. Il deck vibra: un messaggio.
 
-@rook: Allora sei tu il nuovo. Nyx parla bene di te, e Nyx non parla bene di nessuno.
+@rook: Allora è di te che parlava Nyx. Parla bene di te, e Nyx non parla bene di nessuno.
 
 @rook: Prima di darti un lavoro vero voglio vedere come ti muovi. Ti ho mandato dei file nel deck, in **contratti/rook**. Leggi il brief, trova il codice d'accesso e mandamelo. Niente mano sulla spalla, stavolta.
 
 Nyx chiude il suo deck e si appoggia allo schienale.
 
-@nyx: Io non ti dico niente. Hai tutto quello che serve: \`cd\`, \`ls\`, \`ls -a\`, \`cat\`. Se ti blocchi c'è il pulsante **Suggerimento**, ma prima prova da solo. Sbagliare strada fa parte del lavoro.`,
+@nyx: Io non ti dico niente. Hai tutto quello che serve: \`cd\`, \`ls\`, \`ls -a\`, \`cat\`. Se ti blocchi c'è il pulsante **Suggerimento**, ma prima provaci senza aiuti. Sbagliare strada fa parte del lavoro.`,
         },
         {
           kind: 'task',

@@ -402,7 +402,13 @@ risposta     piano di incident response, backup testati
 
 L'**EDR** (*Endpoint Detection and Response*) è un "antivirus evoluto" che osserva il comportamento dei processi su ogni computer e permette di isolarli a distanza.
 
-E i **backup**: la regola **3-2-1** dice 3 copie dei dati, su 2 supporti diversi, di cui 1 fuori sede (e almeno una **offline**, che un ransomware non può raggiungere). Un backup che non hai mai provato a ripristinare non è un backup.`,
+E i **backup**: la regola **3-2-1** dice 3 copie dei dati, su 2 supporti diversi, di cui 1 fuori sede (e almeno una **offline**, che un ransomware non può raggiungere). Un backup che non hai mai provato a ripristinare non è un backup.
+
+Due numeri decidono come fare i backup, e li fissa la direzione, non il tecnico:
+- **RPO** (*Recovery Point Objective*): quanti dati si possono perdere. RPO di 24 ore = basta un backup al giorno
+- **RTO** (*Recovery Time Objective*): in quanto tempo il servizio deve ripartire. RTO di 4 ore = serve un ripristino già provato e veloce
+
+Fanno parte del **piano di continuità operativa** (*business continuity*) e di **disaster recovery**: cosa si fa, chi lo fa e in che ordine se un incendio, un guasto o un ransomware fermano tutto. Un piano si prova con un'esercitazione a tavolino (*tabletop*), prima che serva.`,
         },
         {
           kind: 'lesson',

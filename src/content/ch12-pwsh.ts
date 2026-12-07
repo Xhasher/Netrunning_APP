@@ -198,7 +198,7 @@ Get-ChildItem -Recurse -Filter *.log | Sort-Object Length -Descending | Select-O
     {
       kind: 'task',
       title: 'Conta i fallimenti',
-      body: `Le righe del registro eventi del capitolo 12.3 contengono l'Event ID: 4625 è "accesso non riuscito".
+      body: `Le righe del registro eventi della missione 12.3 contengono l'Event ID: 4625 è "accesso non riuscito".
 
 \`\`\`
 Get-Content windows/security.csv | Select-String 4625 | Measure-Object

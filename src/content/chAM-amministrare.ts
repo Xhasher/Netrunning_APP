@@ -48,7 +48,7 @@ Le otto del mattino. Il telefono vibra.
 
 @rook: Ecco il lavoro vero: metà del tempo non insegui hacker, tieni in piedi le cose.
 
-@nyx: Rook esagera, ma non troppo. Nei primi lavori in sicurezza metà del tempo si passa a fare il **sistemista**: tenere in piedi i server, capire perché un servizio è giù, perché un disco è pieno. Nei primi lavori in sicurezza metà del tempo si passa a fare il **sistemista**: tenere in piedi i server, capire perché un servizio è giù, perché un disco è pieno. Un analista che non sa amministrare Linux non capisce neanche cosa è normale e cosa no.
+@nyx: Rook esagera, ma non troppo. Nei primi lavori in sicurezza metà del tempo si passa a fare il **sistemista**: tenere in piedi i server, capire perché un servizio è giù, perché un disco è pieno. Un analista che non sa amministrare Linux non capisce neanche cosa è normale e cosa no.
 
 @nyx: Prima regola: **non toccare niente finché non hai guardato**. In pochi comandi un professionista fa la "visita medica" di una macchina: che sistema è, da quanto è acceso, quanta memoria e quanto disco ha libero.`,
         },
@@ -70,7 +70,7 @@ Perché proprio il kernel? Molte delle vulnerabilità più gravi di Linux riguar
         {
           kind: 'task',
           title: 'Da quanto è acceso?',
-          body: `\`uptime\` risponde a tre domande in una riga:
+          body: `\`uptime\` dà quattro informazioni in una riga:
 
 \`\`\`
 uptime

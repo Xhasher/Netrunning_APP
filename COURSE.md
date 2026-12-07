@@ -288,3 +288,13 @@ Prove fatte: un bot gioca tutte le 85 missioni dall'interfaccia su schermo da te
 - Copia negli appunti negata dal sistema: non genera più un errore.
 - I file dei nuovi esercizi (9.2, 13.3) sono impaginati per stare nella larghezza di un telefono; l'intestazione di `siem/catena.txt` parla di Kill Chain, come la domanda.
 
+## Aggiunto nella 1.33 (revisione didattica dei testi)
+
+Riletti per intero i 20 capitoli (lezioni, esercizi, spiegazioni dei quiz) per correttezza tecnica, chiarezza e copertura degli argomenti da junior. Il resoconto completo è in `docs/REVISIONE-TESTI.md`.
+
+- **Errori corretti**: l'esercizio "Stesso strumento, altra domanda" usava `conta.sh` nella 5.1, prima che lo script venisse scritto (ora è alla fine della 5.2); il conto 62^12 era sbagliato di mille volte (sono circa 3 mila miliardi di miliardi); `uptime` dà quattro informazioni, non tre; una frase doppia nella AM.1; il messaggio di `find` con l'ordine sbagliato ora è quello vero (*paths must precede expression*); le schede "Un passo in più" dicevano che `ip a` e `ip route` si possono combinare (sono sottocomandi, non opzioni) e ripetevano due volte lo stesso esempio; la titolare di Neon Ottica è la stessa persona nei capitoli F e 10.
+- **Argomenti aggiunti** dentro le lezioni esistenti: DHCP (2.1); IA e voci clonate nell'ingegneria sociale (F.3); RBAC e SSO (F.4); dati a riposo e in transito (6.1); cookie e sessione (7.1); CSRF (7.3); OWASP Top 10:2025 e l'abitudine di scrivere l'edizione (7.4); SOAR e XDR (8.1); TLP (8.3); NIST SP 800-61 rev. 3 (8.5); Wi-Fi: WPA2/WPA3, reti aperte, evil twin (9.2); zero-day (10.4); RPO, RTO, continuità operativa ed esercitazioni tabletop (11.4); i nomi pass-the-hash e Kerberoasting (12.2); living off the land (SO.2); container e CI/CD (13.1).
+- **13 domande di verifica nuove** su questi argomenti; una domanda doppia della SJ.2 sostituita con una sul salvataggio delle scansioni.
+- **Linguaggio neutro**: tolti gli ultimi maschili ("Sei entrato", "Dieci minuti da solo", "Sei ancora vivo", "quando sei stanco", "Allora sei tu il nuovo", "sei stato", "Sicuro?" nei suggerimenti, "prova da solo", "Benvenuto ad Arasaka").
+- Coerenza: "Armamento" e "Preparazione" della Kill Chain collegati tra F e 08; il PC di r.costa riconosciuto nel log del proxy (9.5); riferimenti "capitolo 2.2/12.3" diventati "missione".
+

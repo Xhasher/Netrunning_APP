@@ -109,7 +109,7 @@ export function schedaFor(name: string, avoid: readonly string[] = [], known: Re
     if (t?.read?.length) out.push('**Come si legge**', t.read.map((r) => `- ${r}`).join('\n'));
     else if (!t) {
       const ex = (p.examples ?? []).find(([l]) => norm(l) === norm(demo[0]));
-      if (ex) out.push(`Cioè: ${ex[1]}.`);
+      if (ex) out.push(`In questo esempio: ${ex[1]}${/[.?!]$/.test(ex[1]) ? '' : '.'}`);
     }
   }
 
@@ -165,6 +165,7 @@ export function livelloFor(name: string, fresh: readonly string[], knownFlags: r
   const skip = new Set(avoid.map(norm));
   const out: string[] = [];
   out.push(`@nyx: \`${name}\` lo conosci già: ${p.short || 'lo hai usato negli esercizi precedenti'}. Per il prossimo esercizio ti serve una cosa in più.`);
+  const shown = new Set<string>();
   for (const [k, d] of opts) {
     out.push(`- \`${k}\` → ${d}`);
     const own = t?.optDemo?.[optHead(k)];
@@ -173,13 +174,21 @@ export function livelloFor(name: string, fresh: readonly string[], knownFlags: r
       .map(([l]) => l)
       .find((l) => !skip.has(norm(l)) && canRun(l) && onlyKnown(l, name, known) && (flagsInLine(l)[name] ?? []).includes(optHead(k)) && (flagsInLine(l)[name] ?? []).every((f) => allowed.has(f)));
     const d2 = own && !skip.has(norm(own)) ? own : fromMan;
-    if (d2) {
+    if (d2 && !shown.has(norm(d2))) {
+      shown.add(norm(d2));
       out.push(live([d2], true));
       const ex = (p.examples ?? []).find(([l]) => norm(l) === norm(d2));
-      if (ex) out.push(`Cioè: ${ex[1]}.`);
+      if (ex) out.push(`In questo esempio: ${ex[1]}${/[.?!]$/.test(ex[1]) ? '' : '.'}`);
     }
   }
-  if (knownFlags.length) out.push(`Le opzioni di \`${name}\` che hai già usato: ${knownFlags.map((f) => `\`${f}\``).join(', ')}. Si possono combinare con quella nuova.`);
+  // solo le opzioni con il trattino si combinano; i sottocomandi (ip a, ip route) no
+  const dashed = [...knownFlags, ...fresh].every((f) => f.startsWith('-'));
+  if (knownFlags.length)
+    out.push(
+      dashed
+        ? `Le opzioni di \`${name}\` che hai già usato: ${knownFlags.map((f) => `\`${f}\``).join(', ')}. Si possono combinare con quella nuova.`
+        : `Di \`${name}\` hai già usato: ${knownFlags.map((f) => `\`${name} ${f}\``).join(', ')}. Questa è un'altra forma dello stesso comando: si scrive al suo posto, non insieme.`,
+    );
   return { kind: 'lesson', title: `Un passo in più · ${name} ${fresh.join(' ')}`, body: out.join('\n\n'), scheda: name, since: LEVELS_VER };
 }
 

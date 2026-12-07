@@ -23,6 +23,8 @@ export const IR_MISSION: Mission = {
 - **3. Contenimento, eradicazione e ripristino**: fermare il danno, togliere l'attaccante, tornare alla normalità
 - **4. Attività post-incidente**: la riunione sulle **lezioni apprese** e il report. Ciò che si impara torna nella preparazione
 
+?? Le quattro fasi sono quelle della revisione 2 della SP 800-61, la più citata nei corsi e nei colloqui. Nel 2025 il NIST ha pubblicato la revisione 3, che riorganizza la risposta agli incidenti sulle sei funzioni del Cybersecurity Framework (Govern, Identify, Protect, Detect, Respond, Recover) che hai visto nel capitolo F: le idee restano le stesse.
+
 ?? Un altro modello molto citato è quello SANS in sei passi (PICERL: Preparation, Identification, Containment, Eradication, Recovery, Lessons learned). Sono la stessa idea divisa in modo diverso: ai colloqui va bene citarne uno qualsiasi, purché tu sappia spiegarlo.`,
     },
     {

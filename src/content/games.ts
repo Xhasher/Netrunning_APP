@@ -339,7 +339,7 @@ export function generatePhishingCard(r: R): Card {
     return {
       meta: [['Da', `${brand} <notifiche@${real}>`], ['Tipo', 'Notifica']],
       title: 'Notifica',
-      body: `Hai effettuato un accesso dal nuovo dispositivo "${r.pick(['telefono di casa', 'portatile', 'tablet'])}" alle ${String(r.int(8, 21)).padStart(2, '0')}:${String(r.int(0, 59)).padStart(2, '0')}. Se non sei stato tu, apri l'app ufficiale e cambia la password.`,
+      body: `Hai effettuato un accesso dal nuovo dispositivo "${r.pick(['telefono di casa', 'portatile', 'tablet'])}" alle ${String(r.int(8, 21)).padStart(2, '0')}:${String(r.int(0, 59)).padStart(2, '0')}. Se non hai fatto tu questo accesso, apri l'app ufficiale e cambia la password.`,
       answer: 1,
       explain: '**Legittimo.** Dominio ufficiale, nessun link, nessuna richiesta di dati: ti dice di usare l\'app. È una notifica di sicurezza utile.',
       after: 'chF-m3',

@@ -119,7 +119,7 @@ Dentro scrivi due righe: una **variabile** con il tuo nome di battaglia, e un \`
 
 \`\`\`
 nome = "V"
-print(f"Benvenuto nel deck, {nome}")
+print(f"Jack-in riuscito, {nome}")
 \`\`\`
 
 Salva, poi eseguilo:
@@ -465,7 +465,7 @@ L'IP sta subito dopo la parola \`from\`. Eseguilo e invia con \`flag\` l'IP più
             'ip = parti[parti.index("from") + 1] e alla fine for ip, n in conta.most_common(3): print(ip, n). Poi flag 203.0.113.77',
           ],
           answer: ['203.0.113.77'],
-          success: `**203.0.113.77**, lo stesso attaccante del capitolo 4. Ora però hai uno strumento: cambia il nome del file e funziona su qualsiasi log SSH.`,
+          success: `**203.0.113.77**, lo stesso attaccante del capitolo 04. Ora però hai uno strumento: cambia il nome del file e funziona su qualsiasi log SSH.`,
         },
         {
           kind: 'lesson',

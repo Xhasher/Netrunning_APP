@@ -37,6 +37,12 @@ export const CH06: Chapter = {
 
 **3. Hash**: calcola un'**impronta** dei dati. È **a senso unico**: dall'impronta non si torna ai dati. Serve a verificare (password, integrità dei file). Esempi: SHA-256, bcrypt.
 
+Nel lavoro sentirai anche dire **dove** si cifra:
+- dati **in transito**: mentre viaggiano in rete (HTTPS, SSH, VPN)
+- dati **a riposo**: mentre stanno fermi su un disco, un portatile, un backup, un bucket nel cloud (cifratura del disco come BitLocker o LUKS, database cifrati)
+
+Servono entrambe: un portatile rubato con il disco in chiaro espone tutto, anche se in rete viaggiava solo HTTPS.
+
 !! L'errore classico: "ho protetto la password con Base64". **No**: l'hai solo travestita. Base64 si decodifica in un secondo.`,
         },
         {
@@ -250,7 +256,7 @@ Quale file è stato manomesso? Invia il suo nome con \`flag\`.`,
 @nyx: Prima regola: un sistema fatto bene **non conosce** la tua password. Salva solo il suo hash: quando fai login, calcola l'hash di quello che scrivi e lo confronta.
 
 Ma se un attaccante ruba il database degli hash (succede di continuo: si chiamano **data breach**), può provare a indovinare le password "offline", senza limiti di tentativi:
-1. prende una parola candidata, es. \`estate2023\`
+1. prende una parola candidata, es. \`estate2077\`
 2. ne calcola l'hash
 3. se è uguale a uno di quelli rubati, ha trovato la password
 
@@ -264,7 +270,7 @@ Non deve "rompere" l'hash: deve solo **indovinare** l'originale. E qui entrano i
 \`\`\`
 solo minuscole (26), 6 caratteri    →  26^6  ≈ 300 milioni
 minusc.+maiusc.+cifre (62), 8 car.  →  62^8  ≈ 218 mila miliardi
-62 caratteri, 12 caratteri          →  62^12 ≈ 3 miliardi di miliardi
+62 caratteri, 12 caratteri          →  62^12 ≈ 3 mila miliardi di miliardi
 4 parole a caso da 7776             →  7776^4 ≈ 3,6 milioni di miliardi
 \`\`\`
 
@@ -273,7 +279,7 @@ Con hash veloci, un computer con buone schede grafiche prova **miliardi** di com
 Ma il vero punto debole non è la matematica: sono le **persone**. Gli attaccanti non provano tutto a caso, provano prima:
 - le password più comuni (\`123456\`, \`password\`, \`qwerty\`...)
 - le **liste di password reali** uscite dai breach precedenti: miliardi di voci
-- parole del dizionario con varianti prevedibili: \`Estate2023!\`, \`P4ssw0rd\`
+- parole del dizionario con varianti prevedibili: \`Estate2077!\`, \`P4ssw0rd\`
 
 !! Sostituire lettere con numeri (\`a\`→\`4\`, \`o\`→\`0\`) **non** rende sicura una password: è il primo trucco che gli strumenti di attacco provano.`,
         },

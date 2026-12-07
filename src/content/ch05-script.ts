@@ -136,23 +136,6 @@ Ti ricordi \`>\` della prima notte, che mandava l'output in un file? \`2>\` fa l
           success: `Output pulito: solo \`/etc/passwd\`. \`2>/dev/null\` lo vedrai ovunque negli script e nei comandi dei professionisti.`,
         },
         {
-          kind: 'task',
-          since: V,
-          title: 'Stesso strumento, altra domanda',
-          body: `Il bello di uno script con argomenti: non lo riscrivi, cambi solo la domanda. Usa \`conta.sh\` per contare i tentativi falliti nello stesso log:
-
-\`\`\`
-./conta.sh ~/caso/auth.log Failed
-\`\`\`
-
-Quante righe? Invia il numero con \`flag\`.`,
-          objective: 'Conta le righe con Failed usando conta.sh e invia il numero.',
-          hints: ['Dalla cartella dove hai salvato conta.sh: ./conta.sh ~/caso/auth.log Failed', 'flag 40'],
-          answer: ['40'],
-          solve: ['flag 40'],
-          success: `40, lo stesso numero che hai trovato a mano nel capitolo 04. Stesso risultato, ma ora con un comando corto che chiunque nel team può usare senza ricordare la catena \`grep | wc -l\`.`,
-        },
-        {
           kind: 'quiz',
           title: 'Verifica',
           question: 'Hai scritto `IP=192.168.1.20`. Cosa stampa `echo \'Bersaglio: $IP\'` (con le virgolette singole)?',
@@ -327,6 +310,23 @@ chmod +x conta.sh
           success: `Hai costruito un piccolo strumento riutilizzabile! Ora puoi cercare qualsiasi parola in qualsiasi log con un comando solo.
 
 ?? Le virgolette attorno a \`"$1"\` e \`"$2"\` sono una buona abitudine: proteggono lo script se un argomento contiene spazi.`,
+        },
+        {
+          kind: 'task',
+          since: 25,
+          title: 'Stesso strumento, altra domanda',
+          body: `Il bello di uno script con argomenti: non lo riscrivi, cambi solo la domanda. Usa \`conta.sh\` per contare i tentativi falliti nello stesso log:
+
+\`\`\`
+./conta.sh ~/caso/auth.log Failed
+\`\`\`
+
+Quante righe? Invia il numero con \`flag\`.`,
+          objective: 'Conta le righe con Failed usando conta.sh e invia il numero.',
+          hints: ['Dalla cartella script, dove hai salvato conta.sh: ./conta.sh ~/caso/auth.log Failed', 'flag 40'],
+          answer: ['40'],
+          solve: ['flag 40'],
+          success: `40, lo stesso numero che hai trovato a mano nel capitolo 04. Stesso risultato, ma ora con un comando corto che chiunque nel team può usare senza ricordare la catena \`grep | wc -l\`.`,
         },
         {
           kind: 'quiz',

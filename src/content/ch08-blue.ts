@@ -32,6 +32,10 @@ Un **SIEM** (*Security Information and Event Management*) fa quattro cose:
 
 Strumenti reali: Splunk, Elastic (ELK), Microsoft Sentinel, Wazuh (gratuito e open source).
 
+Accanto al SIEM troverai altre due sigle:
+- **SOAR** (*Security Orchestration, Automation and Response*): esegue in automatico i passi ripetitivi di un playbook. Per esempio, a ogni allarme di phishing controlla gli indirizzi nei bollettini, cerca l'email nelle altre caselle e apre il ticket
+- **XDR** (*Extended Detection and Response*): l'evoluzione dell'EDR, che unisce in una sola console i dati di computer, posta, rete e cloud
+
 Nella cartella \`siem\` trovi un'esportazione degli eventi di login di stanotte, già normalizzati.`,
         },
         {
@@ -162,7 +166,7 @@ La **Cyber Kill Chain** (Lockheed Martin) descrive un attacco in 7 fasi:
 
 \`\`\`
 1. Ricognizione       → studiare il bersaglio
-2. Armamento          → preparare lo strumento d'attacco
+2. Armamento          → preparare lo strumento d'attacco (nel capitolo F: preparazione)
 3. Consegna           → farlo arrivare (email, sito, USB...)
 4. Sfruttamento       → farlo eseguire / sfruttare una falla
 5. Installazione      → mettere radici (persistenza)
@@ -272,6 +276,8 @@ Una fonte di ipotesi è la **threat intelligence**: informazioni condivise su ca
 - **hash** di file malevoli
 - **domini** e **IP** dei server di comando e controllo
 - nomi di file, percorsi, chiavi di registro
+
+I bollettini riportano spesso un'etichetta **TLP** (*Traffic Light Protocol*), che dice con chi puoi condividerli: **TLP:CLEAR** con chiunque, **TLP:GREEN** con la comunità di settore, **TLP:AMBER** solo dentro la tua organizzazione (e con i clienti che ne hanno bisogno), **TLP:RED** solo con i presenti. Rispettarla è un obbligo di fiducia: chi non la rispetta smette di ricevere informazioni.
 
 In Italia bollettini di questo tipo li pubblica per esempio l'**ACN** (Agenzia per la Cybersicurezza Nazionale) con il CSIRT Italia.`,
         },

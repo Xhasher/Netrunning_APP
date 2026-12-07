@@ -143,7 +143,7 @@ export const FACT_DECKS: FactDeck[] = [
       { q: 'la proprietà per cui l\'informazione è esatta e non alterata', a: 'integrità', accept: ['integrity'] },
       { q: 'la proprietà per cui il servizio c\'è quando serve', a: 'disponibilità', accept: ['availability'] },
       { q: 'dimostrare chi sei', a: 'autenticazione', accept: ['authentication'] },
-      { q: 'decidere cosa puoi fare dopo che sei stato riconosciuto', a: 'autorizzazione', accept: ['authorization'] },
+      { q: 'decidere cosa puoi fare dopo il riconoscimento', a: 'autorizzazione', accept: ['authorization'] },
       { q: 'il fatto che non puoi negare di aver compiuto un\'azione', a: 'non ripudio' },
       { q: 'la debolezza che una minaccia può sfruttare', a: 'vulnerabilità' },
       { q: 'probabilità per impatto', a: 'rischio' },

@@ -807,7 +807,7 @@ export const TEACH: Record<string, Teach> = {
     remember: 'Prima di toccare una configurazione, fanne una copia con `cp`. Se sbagli, torni indietro in un secondo.',
   },
   nginx: {
-    why: 'Hai corretto un file di configurazione. Sei sicuro di non aver sbagliato una virgola? Se riavvii il servizio con un errore dentro, il sito si spegne. I professionisti non si fidano dei propri occhi: fanno controllare il file al programma.',
+    why: 'Hai corretto un file di configurazione. Davvero nessuna virgola fuori posto? Se riavvii il servizio con un errore dentro, il sito si spegne. I professionisti non si fidano dei propri occhi: fanno controllare il file al programma.',
     what: ['**nginx** è uno dei server web più diffusi: è il programma che risponde ai browser e consegna le pagine di un sito. La sua configurazione sta in `/etc/nginx`.', '`nginx -t` (*test*) legge tutta la configurazione e dice se è scritta correttamente, **senza toccare il servizio** in funzione.'],
     form: 'sudo nginx -t',
     parts: [

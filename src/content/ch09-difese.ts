@@ -74,7 +74,9 @@ Un computer ha provato più volte a contattare un dominio di malware. Quale? Inv
       answer: ['10.0.3.44'],
       success: `**10.0.3.44** (utente \`r.costa\`) ha provato sei volte, a intervalli regolari, a contattare lo stesso dominio di malware. Il proxy l'ha bloccato: bene. Ma un computer che **continua** a provare da solo, con regolarità, non è una persona distratta che clicca: è un programma installato su quel computer. Il blocco ha evitato il danno, ma il computer va comunque analizzato e probabilmente ripulito.
 
-Una regola d'oro: un blocco non chiude un caso, lo **apre**.`,
+Una regola d'oro: un blocco non chiude un caso, lo **apre**.
+
+@nyx: Ti dice qualcosa \`r.costa\`? È il PC dell'amministrazione del turno al SOC: il phishing con la macro. Qui lo stai guardando con gli occhi della rete.`,
     },
     {
       kind: 'lesson',

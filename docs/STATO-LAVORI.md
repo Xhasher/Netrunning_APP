@@ -65,3 +65,7 @@ ancora la più lunga nel 49% dei casi (a caso sarebbe il 25%), ma di poco; da ab
 Prossimo: fase H (collaudo), poi la riscrittura dal capitolo 06.
 
 Collaudo fatto (1.28.1). Prossimo: riscrittura dal capitolo 06; abbassare la quota di domande con la giusta più lunga (49%).
+
+## Revisione didattica dei testi (1.33.0)
+
+Tutti i capitoli riletti per correttezza, chiarezza e copertura: resoconto in `docs/REVISIONE-TESTI.md`. Da valutare in futuro: versione "a buchi" degli script Python (PY.3, PY.4); argomenti da specializzazione lasciati fuori (DLP, MDM, honeypot, STIX/TAXII, YARA, SBOM, OAuth/SAML, DNSSEC).

@@ -26,9 +26,9 @@ export interface HintGate {
 export function hintGate(policy: HintPolicy, o: { tries: number; level: number; armed: boolean; noHints?: boolean }): HintGate {
   if (o.level > 0) return { ok: true, confirm: false };
   if (o.noHints && o.tries < NO_HINTS_UNLOCK)
-    return { ok: false, confirm: false, reason: `Esercizio senza suggerimenti: prova da solo. Se dopo ${NO_HINTS_UNLOCK} tentativi sei ancora fermo, si sbloccano (ancora ${NO_HINTS_UNLOCK - o.tries}).` };
+    return { ok: false, confirm: false, reason: `Esercizio senza suggerimenti: prova in autonomia. Se dopo ${NO_HINTS_UNLOCK} tentativi resti bloccato, si sbloccano (ancora ${NO_HINTS_UNLOCK - o.tries}).` };
   if (policy === 'dopo-tentativo' && o.tries < 1)
-    return { ok: false, confirm: false, reason: 'Prima prova un comando, anche se non sei sicuro: il suggerimento si sblocca dopo il primo tentativo. Sbagliare qui non costa nulla.' };
+    return { ok: false, confirm: false, reason: 'Prima prova un comando, anche nel dubbio: il suggerimento si sblocca dopo il primo tentativo. Sbagliare qui non costa nulla.' };
   if (policy === 'su-richiesta' && !o.armed) return { ok: true, confirm: true };
   return { ok: true, confirm: false };
 }
@@ -39,4 +39,4 @@ export const POLICY_NOTE: Record<HintPolicy, string> = {
   'su-richiesta': 'Da questo capitolo i suggerimenti si chiedono solo se servono davvero: un passo risolto da solo vale per la competenza "acquisita".',
 };
 
-export const CONFIRM_TEXT = 'Sicuro? Rileggi l\'obiettivo e prova ancora: un passo risolto senza suggerimenti conta per rendere la competenza "acquisita". Tocca di nuovo per vedere il suggerimento.';
+export const CONFIRM_TEXT = 'Davvero? Rileggi l\'obiettivo e prova ancora: un passo risolto senza suggerimenti conta per rendere la competenza "acquisita". Tocca di nuovo per vedere il suggerimento.';

@@ -387,6 +387,8 @@ Attaccare la persona invece del computer si chiama **ingegneria sociale**. Funzi
 - **pretexting**: inventarsi un ruolo credibile. "Buongiorno, sono il tecnico della banca"
 - **tailgating**: entrare in un edificio accodandosi a chi ha il badge
 
+Oggi l'**intelligenza artificiale** rende questi trucchi più credibili: email scritte senza un errore di italiano, nella lingua e nello stile dell'azienda, e perfino **voci clonate** (*deepfake*) di un dirigente che al telefono chiede un bonifico urgente. Per questo non ci si fida più dell'aspetto di un messaggio: ci si fida delle **procedure**. Una richiesta di soldi o di password si verifica sempre per un'altra strada.
+
 I segnali di una trappola sono quasi sempre gli stessi:
 - **fretta**: "entro un'ora", "ultimo avviso"
 - una **paura** o un **premio**: "il tuo conto sarà bloccato", "hai vinto"
@@ -570,6 +572,10 @@ Come la conserva un sistema fatto bene: **mai così com'è**. Ne salva solo un'*
 - **quando se ne va**: l'account si **disattiva il giorno stesso**
 
 In inglese le tre fasi si chiamano *joiner, mover, leaver*: chi entra, chi si sposta, chi esce.
+
+Due parole che troverai in ogni azienda:
+- **RBAC** (*Role-Based Access Control*): i permessi non si danno alle persone una per una, ma ai **ruoli** ("contabilità", "magazzino"). Chi cambia ruolo cambia permessi in un colpo solo
+- **SSO** (*Single Sign-On*): un solo accesso, con MFA, apre tutte le applicazioni aziendali. Comodo e più sicuro, perché c'è un solo punto da proteggere bene; ma proprio per questo quell'account va difeso al massimo
 
 Tre tipi di account da controllare in ogni verifica:
 - **account orfani**: appartengono a persone che non lavorano più lì. Nessuno li usa, nessuno li guarda

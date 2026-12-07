@@ -41,6 +41,10 @@ Gli errori classici:
 - account principale (**root**) senza MFA
 - **log disattivati** (in AWS: CloudTrail): niente prove in caso di incidente
 
+Due parole del cloud che troverai negli annunci:
+- **container** (Docker, Kubernetes): applicazioni impacchettate con tutto ciò che serve per girare. Rischi tipici: immagini vecchie con vulnerabilità note, container che girano come root, segreti scritti dentro l'immagine
+- **CI/CD**: la "catena di montaggio" che prende il codice, lo prova e lo pubblica in automatico. Se un attaccante la controlla, pubblica il suo codice al posto tuo: per questo i segreti della pipeline si proteggono come le chiavi di casa (*DevSecOps* = sicurezza dentro questa catena)
+
 Ti suonano familiari? Sono gli stessi principi di sempre (minimo privilegio, segreti protetti, MFA, log), applicati a un'infrastruttura diversa.`,
         },
         {

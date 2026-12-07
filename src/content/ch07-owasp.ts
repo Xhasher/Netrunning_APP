@@ -26,6 +26,8 @@ Serve a dare a tutti la stessa lingua. Quando in un report scrivi "A01 · Broken
 
 Le categorie si scrivono con una sigla: **A** più il numero in classifica. Qui usiamo l'edizione **2021**, la più citata negli annunci di lavoro e nei corsi.
 
+!! A fine 2025 OWASP ha pubblicato una nuova edizione, la **Top 10:2025**. A01 resta Broken Access Control (e ora include anche l'SSRF); salgono la configurazione sbagliata (A02) e i problemi della **catena di fornitura del software** (A03, *Software Supply Chain Failures*); entra una categoria nuova sulla **gestione degli errori e delle condizioni anomale** (A10). Le famiglie sono quasi le stesse, ma i numeri cambiano: in un report scrivi **sempre l'edizione**, per esempio "A01:2021", così nessuno si confonde.
+
 ?? Non è un elenco di attacchi ma di **debolezze**. Ogni voce raccoglie decine di problemi specifici (catalogati come *CWE*), con la loro causa e la loro cura.`,
       },
       {

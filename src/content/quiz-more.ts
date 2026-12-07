@@ -135,7 +135,7 @@ const M: Record<string, Q[]> = {
     ['Secondo l\'ordine di volatilità, cosa raccogli per primo?', 'La memoria RAM e le connessioni di rete', ['Gli archivi e i backup più vecchi', 'Il disco, perché è il più grande', 'I documenti stampati in ufficio'], 'Prima ciò che sparisce più in fretta: la RAM si perde allo spegnimento, il disco resta.'],
   ],
   'chSJ-m2': [
-    ['Che differenza c\'è tra vulnerability assessment e pentest?', 'L\'assessment non sfrutta le vulnerabilità', ['L\'assessment si fa senza autorizzazione', 'Il pentest non produce un report finale', 'Sono la stessa attività con nomi diversi'], 'L\'assessment trova e ordina le vulnerabilità; il pentest prova anche a sfruttarle, con il permesso del cliente.'],
+    ['Perché il risultato della scansione si salva in un file (nmap -oN)?', 'È la prova del lavoro fatto, con data e comando', ['Perché nmap a schermo mostra solo metà delle porte', 'Per poterla riavviare dal punto in cui si è fermata', 'Perché senza file la scansione non è autorizzata'], 'Il file documenta cosa hai controllato e quando: serve per il report, per il confronto con la scansione successiva e per dimostrare di essere rimasto nel perimetro.'],
     ['Per decidere cosa correggere prima, cosa conta oltre al CVSS?', 'Esposizione, KEV e importanza del server', ['Solo il CVSS, dal più alto al più basso', 'L\'ordine alfabetico dei nomi dei server', 'La data in cui è uscita la vulnerabilità'], 'Una falla media su un server esposto e già sfruttata (KEV) è più urgente di una critica su un server spento.'],
   ],
   'chSJ-m3': [
@@ -152,16 +152,61 @@ const M: Record<string, Q[]> = {
   ],
 };
 
+/** Domande sui concetti aggiunti con la revisione dei testi (versione dei contenuti 25). */
+const REV_VER = 25;
+const REV: Record<string, Q[]> = {
+  'ch02-m1': [
+    ['Il telefono di un cliente oggi ha un indirizzo IP diverso da ieri. Chi l\'ha deciso, di solito?', 'Il router, con il DHCP', ['Il cliente, nelle impostazioni del wifi', 'Il DNS, quando traduce il nome', 'Il gestore telefonico, da remoto'], 'Il DHCP presta gli indirizzi per un certo tempo: per sapere chi aveva un IP a una certa ora si consulta il suo registro.'],
+  ],
+  'chF-m3': [
+    ['Al telefono la voce del direttore chiede un bonifico urgente a un nuovo conto. Cosa fai?', 'Verifico per un\'altra strada nota', ['Lo eseguo: la voce è proprio la sua', 'Chiedo una mail con la stessa richiesta', 'Lo eseguo e poi avviso il direttore'], 'Le voci si possono clonare (deepfake). Una richiesta di soldi si verifica sempre con un canale indipendente e già conosciuto.'],
+  ],
+  'chF-m4': [
+    ['Con l\'SSO un dipendente entra una volta e usa tutte le applicazioni. Cosa diventa più importante?', 'Proteggere bene quell\'unico account', ['Avere password diverse per ogni app', 'Disattivare la MFA, ormai inutile', 'Cambiare la password ogni settimana'], 'Un solo accesso apre tutto: l\'account SSO va difeso con MFA forte e sorvegliato, perché è la chiave di ogni porta.'],
+  ],
+  'ch06-m1': [
+    ['Un portatile aziendale viene rubato. Quale protezione salva i dati sul disco?', 'La cifratura dei dati a riposo', ['L\'HTTPS su tutti i siti aziendali', 'La VPN accesa quando si lavora', 'Il firewall del router di casa'], 'HTTPS e VPN proteggono i dati in transito. Su un disco rubato conta solo la cifratura a riposo (BitLocker, LUKS).'],
+  ],
+  'ch07-m1': [
+    ['Un attaccante ruba il cookie di sessione di un utente collegato. Cosa può fare?', 'Usare il sito come quell\'utente', ['Leggere la password in chiaro', 'Niente, senza la password', 'Solo vedere la pagina iniziale'], 'Il cookie di sessione dice al server "è già autenticato": chi lo ha entra senza password. Per questo esistono i flag Secure e HttpOnly.'],
+  ],
+  'ch07-m3': [
+    ['Qual è la difesa principale contro il CSRF?', 'Un token casuale nei moduli', ['Una password più lunga', 'Il blocco degli IP stranieri', 'Nascondere il modulo con robots.txt'], 'Il sito malevolo non conosce il token anti-CSRF, quindi la sua richiesta falsa viene rifiutata. Aiutano anche i cookie SameSite.'],
+  ],
+  'ch08-m3': [
+    ['Un bollettino è marcato TLP:AMBER. Con chi puoi condividerlo?', 'Dentro la tua organizzazione', ['Con chiunque, anche sui social', 'Solo con chi era alla riunione', 'Con nessuno, nemmeno con il SOC'], 'CLEAR: chiunque; GREEN: la comunità; AMBER: la tua organizzazione (e chi ne ha bisogno); RED: solo i presenti.'],
+  ],
+  'ch09-m2': [
+    ['Al bar compare una seconda rete Wi-Fi con lo stesso nome di quella vera. Cos\'è probabilmente?', 'Un evil twin, una rete finta', ['Un ripetitore messo dal gestore', 'La rete 5 GHz dello stesso router', 'Un errore del telefono del cliente'], 'Un evil twin imita il nome della rete vera per far collegare le persone all\'attaccante, che vede o altera il loro traffico.'],
+  ],
+  'chSOC-m2': [
+    ['Un attaccante usa solo PowerShell e strumenti già presenti su Windows. Come si chiama questa tattica?', 'Living off the land', ['Supply chain attack', 'Password spraying', 'Security through obscurity'], 'Usare strumenti legittimi del sistema aiuta a non far scattare l\'antivirus: si riconosce dalla catena dei processi, non dal nome del programma.'],
+  ],
+  'ch10-m4': [
+    ['Cosa vuol dire che una vulnerabilità è uno "zero-day"?', 'Viene sfruttata prima della correzione', ['Ha un punteggio CVSS pari a zero', 'È stata scoperta oggi da un ricercatore', 'Si corregge in meno di un giorno'], 'Il produttore ha avuto "zero giorni" per rimediare: aggiornare non basta, servono gli altri strati di difesa.'],
+  ],
+  'ch11-m4': [
+    ['La direzione dice: "possiamo perdere al massimo un giorno di dati". Quale numero ha fissato?', 'L\'RPO', ['L\'RTO', 'Il CVSS', 'L\'MTTD'], 'RPO = quanti dati si possono perdere (frequenza dei backup); RTO = in quanto tempo il servizio deve ripartire.'],
+  ],
+  'ch12-m2': [
+    ['In un allarme leggi "possibile pass-the-hash". Cosa ha fatto l\'attaccante?', 'Ha riusato l\'impronta di una password', ['Ha indovinato la password a caso', 'Ha cancellato il registro eventi', 'Ha cambiato la password dell\'utente'], 'Con l\'impronta (hash) rubata dalla memoria si può entrare su altre macchine senza conoscere la password: per questo servono LAPS, tiering e meno NTLM.'],
+  ],
+  'ch13-m1': [
+    ['Un\'immagine Docker contiene, scritta dentro, la password del database. Perché è un problema?', 'Chi ottiene l\'immagine ha la password', ['Il container parte più lentamente', 'Docker non accetta file di testo', 'La password scade dopo un giorno'], 'Le immagini si copiano e si pubblicano: i segreti vanno passati al momento dell\'avvio, da un gestore di segreti, mai scritti dentro.'],
+  ],
+};
+
 export function addMoreQuizzes(chapters: Chapter[]): void {
-  for (const ch of chapters)
-    for (const m of ch.missions) {
-      const list = M[m.id];
-      if (!list) continue;
-      const steps: QuizStep[] = list.map(([question, right, wrong, explain]) => ({ kind: 'quiz', since: MORE_VER, title: 'Verifica', question, options: [right, ...wrong], correct: 0, explain }));
-      const lastQuiz = m.steps.map((s) => s.kind).lastIndexOf('quiz');
-      const at = lastQuiz >= 0 ? lastQuiz + 1 : m.steps.length;
-      m.steps.splice(at, 0, ...steps);
-    }
+  for (const [bank, ver] of [[M, MORE_VER], [REV, REV_VER]] as const)
+    for (const ch of chapters)
+      for (const m of ch.missions) {
+        const list = bank[m.id];
+        if (!list) continue;
+        const steps: QuizStep[] = list.map(([question, right, wrong, explain]) => ({ kind: 'quiz', since: ver, title: 'Verifica', question, options: [right, ...wrong], correct: 0, explain }));
+        const lastQuiz = m.steps.map((s) => s.kind).lastIndexOf('quiz');
+        const at = lastQuiz >= 0 ? lastQuiz + 1 : m.steps.length;
+        m.steps.splice(at, 0, ...steps);
+      }
 }
 
 export const MORE_COUNT = Object.values(M).reduce((a, l) => a + l.length, 0);

@@ -33,7 +33,7 @@ export const CH02: Chapter = {
           title: 'Il jukebox che suona da solo',
           body: `Le nove del mattino. Il bar è chiuso, le sedie sono sui tavoli. Dietro il bancone c'è una donna con le braccia tatuate e una tazza di caffè: Mama Reyes, la proprietaria di Lo Scantinato.
 
-@mama: Allora sei tu quello che manda Rook. Ti dico com'è. Da una settimana, alle tre di notte, il jukebox si accende da solo e suona canzoni che nessuno ha scelto. Il bar è chiuso, le porte sono sbarrate. Qualcuno mi entra nella rete. Voglio sapere chi, e voglio che smetta.
+@mama: Allora ti manda Rook. Ti dico com'è. Da una settimana, alle tre di notte, il jukebox si accende da solo e suona canzoni che nessuno ha scelto. Il bar è chiuso, le porte sono sbarrate. Qualcuno mi entra nella rete. Voglio sapere chi, e voglio che smetta.
 
 @rook: Mama ha firmato il contratto ieri sera. Hai l'autorizzazione per controllare tutta la rete del bar. Cerca i buchi, poi le spieghi come chiuderli.
 
@@ -93,6 +93,8 @@ Gli indirizzi sono di due tipi.
 - da \`172.16.\` a \`172.31.\` qualcosa
 
 **Pubblici**: unici in tutto il mondo, visibili da Internet. Di solito ce l'ha solo il router, che lo **condivide** con tutti i dispositivi della casa: verso l'esterno, il bar intero ha un indirizzo solo.
+
+Chi assegna gli indirizzi privati? Di solito il router, con un servizio chiamato **DHCP**: quando un telefono si collega al wifi, chiede "che indirizzo posso usare?" e il router gliene presta uno libero, per un certo tempo. Per questo lo stesso dispositivo può avere oggi un indirizzo e domani un altro.
 
 Poi c'è un indirizzo speciale: \`127.0.0.1\`, detto **localhost**. È quello della scheda finta \`lo\`: vuol dire "me stesso". Ogni computer al mondo ce l'ha.
 

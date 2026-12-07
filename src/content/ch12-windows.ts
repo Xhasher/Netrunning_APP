@@ -141,7 +141,7 @@ E l'esportazione mostra un altro problema: \`stagista\` **non compare** nella li
 
 Esiste anche il vecchio protocollo **NTLM**, ancora presente per compatibilità, che è più debole.
 
-Molti attacchi ad Active Directory abusano di questi meccanismi, per esempio rubando ticket o hash di password dalla memoria di un computer già compromesso e riusandoli su altri (movimento laterale). Non serve conoscerne i dettagli tecnici per difendersi; le contromisure principali sono:
+Molti attacchi ad Active Directory abusano di questi meccanismi, per esempio rubando ticket o hash di password dalla memoria di un computer già compromesso e riusandoli su altri (movimento laterale). Ne sentirai i nomi negli allarmi e nei report: **pass-the-hash** (riusare l'impronta di una password senza conoscerla), **pass-the-ticket**, **Kerberoasting** (chiedere ticket di account di servizio per provare a indovinarne la password offline). Non serve conoscerne i dettagli tecnici per difendersi; le contromisure principali sono:
 - **minimo privilegio** e tiering degli account amministrativi
 - **LAPS** per password locali tutte diverse
 - disattivare NTLM dove possibile

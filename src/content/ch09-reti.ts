@@ -179,7 +179,9 @@ Una rete ben progettata la divide, per esempio:
 
 Tra le sottoreti c'è un **firewall** che lascia passare solo il traffico necessario. Così un problema in un segmento **non si propaga** agli altri: l'attaccante deve superare un'altra barriera (in ATT&CK, il *Lateral Movement* diventa molto più difficile).
 
-?? Le **VLAN** permettono di creare reti separate anche usando gli stessi switch fisici.`,
+?? Le **VLAN** permettono di creare reti separate anche usando gli stessi switch fisici.
+
+**E il Wi-Fi?** Una rete senza fili si protegge con la cifratura **WPA2** o, meglio, **WPA3**: chi non conosce la password non può né entrare né leggere il traffico. Una rete **aperta** (senza password) o con il vecchio **WEP** lascia leggere tutto a chiunque sia nei paraggi. Attenzione anche agli **evil twin**: reti finte con lo stesso nome di quella vera ("ScantinatoWiFi"), create da un attaccante per far collegare i clienti a lui. Per il Wi-Fi ospiti: password diversa da quella dello staff, cambiata ogni tanto, e isolamento tra i dispositivi collegati.`,
         },
         {
           kind: 'task',

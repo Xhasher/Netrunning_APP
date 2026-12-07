@@ -84,7 +84,7 @@ export const CHSJ: Chapter = {
       steps: [
         {
           kind: 'lesson',
-          title: 'Benvenuto ad Arasaka Logistics',
+          title: 'Assunzione ad Arasaka Logistics',
           body: `@rook: Dopo il turno di prova al SOC, Arasaka Logistics ti ha assunto come **junior security analyst**. La tua responsabile, Sasha Ivanova, ti ha lasciato un programma per la settimana in \`settimana/LEGGIMI.txt\`.
 
 @nyx: Questa settimana non c'è niente di nuovo da imparare: c'è da mettere insieme tutto quello che sai, con pochi aiuti, come al lavoro. Ogni giorno un tipo di attività diverso, tutte comuni nei primi mesi di un junior.
@@ -254,7 +254,7 @@ Il metodo lo conosci: **chi**, **da dove**, **quanto**, **cosa è successo dopo*
           objective: 'Quante cartelle condivise ha aperto f.romano di notte? Invia il numero con flag.',
           hints: ['grep 5140.', 'grep 5140 settimana/eventi.csv e poi: flag 2'],
           answer: ['2'],
-          success: '**Contabilita** e **HR**: dati finanziari e personali di un magazziniere che di notte non avrebbe motivo di guardarli. Questo è un **incidente**, con possibile violazione di dati personali (GDPR: notifica al Garante entro 72 ore, se confermata).',
+          success: '**Contabilita** e **HR**: dati finanziari e personali di un account del magazzino che di notte non avrebbe motivo di guardarli. Questo è un **incidente**, con possibile violazione di dati personali (GDPR: notifica al Garante entro 72 ore, se confermata).',
         },
         {
           kind: 'task',

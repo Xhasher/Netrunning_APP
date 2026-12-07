@@ -16,9 +16,9 @@ export const CH10: Chapter = {
         {
           kind: 'lesson',
           title: 'Un incarico diverso',
-          body: `@mama: Il proprietario dell'ottica qui all'angolo mi ha chiesto se conosco qualcuno di fidato. Gli ho dato il tuo nome.
+          body: `@mama: La proprietaria dell'ottica qui all'angolo mi ha chiesto se conosco qualcuno di fidato. Le ho dato il tuo nome.
 
-@rook: È Neon Ottica. Il titolare ha letto di un'azienda simile finita nei guai per una truffa via email molto credibile. Vogliono sapere **cosa può scoprire un attaccante su di loro** senza nemmeno toccare i loro sistemi.
+@rook: È Neon Ottica, la signora che hai conosciuto alla mia scrivania. Ha letto di un'azienda simile finita nei guai per una truffa via email molto credibile. Vogliono sapere **cosa può scoprire un attaccante su di loro** senza nemmeno toccare i loro sistemi.
 
 @nyx: Si chiama **OSINT**, *Open Source Intelligence*: raccogliere informazioni da **fonti aperte**, cioè pubbliche. Registri dei domini, DNS, siti web, documenti pubblicati, social network aziendali, offerte di lavoro...
 
@@ -257,6 +257,8 @@ A ogni CVE si associa un punteggio **CVSS** da 0 a 10 che ne misura la gravità:
 \`\`\`
 
 Il CVSS considera per esempio: si può sfruttare **da remoto**? Serve un **account**? Serve un'**azione dell'utente**? Cosa si ottiene (lettura di dati, controllo totale)?
+
+Una vulnerabilità che gli attaccanti sfruttano **prima** che esista una correzione si chiama **zero-day** ("giorno zero": il produttore ha avuto zero giorni per rimediare). Contro una zero-day l'aggiornamento non basta, perché non c'è ancora: servono gli altri strati, cioè esposizione minima, segmentazione, monitoraggio.
 
 Il database pubblico di riferimento è il **NVD** del NIST. In più, l'agenzia americana CISA mantiene la lista **KEV** (*Known Exploited Vulnerabilities*): le CVE che gli attaccanti **stanno già sfruttando** davvero.`,
         },

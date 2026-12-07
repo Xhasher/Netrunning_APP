@@ -1340,7 +1340,7 @@ export class App {
     if (gate.confirm) {
       r.hintArmed = true;
       queueMicrotask(() => this.renderStep(true));
-      return 'Sicuro? Rileggi l\'obiettivo e prova ancora: un passo risolto senza suggerimenti rende la competenza "acquisita". Scrivi di nuovo "hint" per vederlo.';
+      return 'Davvero? Rileggi l\'obiettivo e prova ancora: un passo risolto senza suggerimenti rende la competenza "acquisita". Scrivi di nuovo "hint" per vederlo.';
     }
     if (r.hintLevel === 0) this.pushLog(r.mission.id, { l: '', d: this.shell?.cwd ?? '', s: r.step, k: 'h' });
     const h = step.hints[Math.min(r.hintLevel, step.hints.length - 1)];
@@ -1680,7 +1680,7 @@ export class App {
       .join('');
     const body = a
       ? html`
-          <div class="prose coach-intro">${renderMarkup(`@nyx: Ho riletto tutto quello che hai scritto in questo capitolo, comando per comando. Non ti giudico per il risultato, quello l'hai portato a casa. Ti dico **come** ci sei arrivato, e cosa ti farebbe lavorare meglio.`)}</div>
+          <div class="prose coach-intro">${renderMarkup(`@nyx: Ho riletto tutto quello che hai scritto in questo capitolo, comando per comando. Non ti giudico per il risultato, quello l'hai portato a casa. Ti dico **come** hai lavorato per arrivarci, e cosa ti farebbe lavorare meglio.`)}</div>
           ${this.statsHtml(a)}
           <h3 class="coach-h">Cosa fai bene e cosa migliorare</h3>
           ${this.coachHtml(a, 6)}

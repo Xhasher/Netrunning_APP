@@ -68,6 +68,10 @@ I **codici di stato** si riconoscono dalla prima cifra:
 - \`4xx\` errore del client → \`401\` serve login, \`403\` vietato, \`404\` non trovato
 - \`5xx\` errore del server → \`500\` il programma sul server è andato in crash
 
+**Cookie e sessione**. HTTP non ha memoria: ogni richiesta è indipendente dalle altre. Per ricordarsi che hai già fatto il login, il server ti consegna un **cookie**: un piccolo testo che il browser salva e rimanda in **ogni** richiesta successiva a quel sito. Di solito contiene un **identificativo di sessione**, un codice lungo e casuale che per il server vuol dire "è sempre la stessa persona, già autenticata".
+
+Per questo il cookie di sessione vale quanto la password: chi lo ruba entra senza conoscerla (*session hijacking*). I flag che lo proteggono: \`Secure\` (viaggia solo su HTTPS), \`HttpOnly\` (gli script della pagina non possono leggerlo), \`SameSite\` (non viene mandato nelle richieste che partono da altri siti).
+
 ?? Un \`500\` in risposta a una richiesta strana è un indizio importante: vuol dire che l'input dell'utente ha fatto andare in crash l'applicazione. Ricordatelo per la terza missione.`,
         },
         {
@@ -304,6 +308,9 @@ E la richiesta con \`OR 1=1\` ha ricevuto \`200\` con una risposta **molto più 
 
 **XSS** (*Cross-Site Scripting*): \`cerca.php?q=%3Cscript%3E...\` (\`%3C\` e \`%3E\` sono \`<\` e \`>\`). L'attaccante prova a far stampare alla pagina del codice JavaScript, che verrebbe eseguito nel browser **degli altri visitatori**, per esempio per rubare la loro sessione.
 **Difesa**: l'**output encoding**, cioè trasformare i caratteri speciali come \`<\` in testo innocuo prima di mostrarli nella pagina, più un header **Content-Security-Policy** che limita gli script eseguibili.
+
+**CSRF** (*Cross-Site Request Forgery*): un sito malevolo fa partire, dal browser della vittima, una richiesta verso un sito dove la vittima ha già fatto il login (per esempio "cambia l'email dell'account"). Il browser aggiunge da solo il cookie di sessione, e il sito vero crede che la richiesta sia voluta.
+**Difesa**: un **token anti-CSRF** (un codice casuale nascosto nel modulo, che il sito malevolo non può conoscere) e i cookie con \`SameSite\`.
 
 ?? Questi attacchi fanno parte della **OWASP Top 10**, la lista delle vulnerabilità web più importanti, aggiornata periodicamente dalla fondazione OWASP. È la base di qualsiasi lavoro sulla sicurezza web, sia in attacco sia in difesa.`,
         },
