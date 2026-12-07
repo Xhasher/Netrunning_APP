@@ -7,6 +7,7 @@ import { addReconLab } from './chPT-recon';
 import { addWeekFiles } from './chSJ-settimana';
 import { addHackingFiles } from './chEH-ethical';
 import { addLanternaFiles } from './chH0-lanterna';
+import { addClinicaFiles } from './chH1-terminale';
 import '../engine/coreutils';
 import '../engine/pycmd';
 import '../engine/manual';
@@ -659,6 +660,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   addWeekFiles(shell);
   addHackingFiles(shell);
   addLanternaFiles(shell);
+  addClinicaFiles(shell);
   return shell;
 }
 

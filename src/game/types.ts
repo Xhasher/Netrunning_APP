@@ -91,6 +91,8 @@ export interface Chapter {
   missions: Mission[];
   /** campagna a cui appartiene (se manca: cyber security) */
   campaign?: CampaignId;
+  /** capitoli dell'altra campagna che insegnano le stesse basi: chi li ha completati può superare questo con la verifica */
+  skipIf?: string[];
 }
 
 /** Capitolo futuro, mostrato nella mappa come "in arrivo". */

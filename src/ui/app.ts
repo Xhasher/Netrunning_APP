@@ -589,6 +589,7 @@ export class App {
           </div>
           ${s.orient?.choice && FOCUS[s.orient.choice].includes(ch.id) ? `<p class="ch-focus">★ Centrale per il percorso ${TRACKS.find((t) => t.id === s.orient.choice)!.name}</p>` : ''}
           <ol class="missions"></ol>
+          ${this.canSkip(ch) ? `<button class="ch-test skip" data-chtest="${ch.id}"><span class="ct-stars">⇥</span><span class="ct-name">Hai già queste basi</span><span class="ct-state">supera il capitolo con la verifica</span></button>` : ''}
           ${doneCount === ch.missions.length ? this.chapterTestButton(ch.id) + (GENERATORS[ch.id]?.length ? this.bossButton(ch.id) : '') + `<button class="ch-debrief" data-debrief="${ch.id}">Debriefing del capitolo ▸</button>` : ''}
         </article>`);
       const ol = art.querySelector('ol')!;
@@ -1855,6 +1856,16 @@ export class App {
     this.startSim(chs, 3, false, undefined, undefined, { kind: 'boss', chapter: chId });
   }
 
+  /** Un capitolo di basi si può superare con la verifica se le stesse basi sono già state fatte nell'altra campagna. */
+  private canSkip(ch: Chapter): boolean {
+    const done = this.save.completed;
+    if (!ch.skipIf?.length || chapterComplete(ch, done) || !isUnlocked(this.save, ch.missions[0].id)) return false;
+    return ch.skipIf.every((id) => {
+      const other = CHAPTERS.find((c) => c.id === id);
+      return !!other && chapterComplete(other, done);
+    });
+  }
+
   private chapterTestButton(chId: string): string {
     const r = this.save.chTests[chId];
     const st = stars(r);
@@ -1884,14 +1895,14 @@ export class App {
       html`
         <div class="prose">
           ${renderMarkup(
-            `@nyx: Finire un capitolo non vuol dire ricordarlo. Questa verifica serve a **fissare**: ${own} domande ed esercizi sul capitolo${items.length > own ? `, più ${items.length - own} di ripasso sui capitoli precedenti` : ''}. Ci sono domande a scelta, comandi da ricomporre e comandi da scrivere a memoria.\n\nSe sbagli, leggi la spiegazione: la domanda **torna in coda** finché non la sai. Il punteggio conta solo il primo tentativo; la soglia è il **${CHAPTER_TEST.pass}%**. Puoi rifarla quando vuoi: ogni volta le domande cambiano.`,
+            `@${campaignOf(chId) === 'eh' ? 'vex' : 'nyx'}: Finire un capitolo non vuol dire ricordarlo. Questa verifica serve a **fissare**: ${own} domande ed esercizi sul capitolo${items.length > own ? `, più ${items.length - own} di ripasso sui capitoli precedenti` : ''}. Ci sono domande a scelta, comandi da ricomporre e comandi da scrivere a memoria.\n\nSe sbagli, leggi la spiegazione: la domanda **torna in coda** finché non la sai. Il punteggio conta solo il primo tentativo; la soglia è il **${CHAPTER_TEST.pass}%**. Puoi rifarla quando vuoi: ogni volta le domande cambiano.`,
           )}
         </div>
         <div class="ct-box">
           <div class="ct-row"><span class="ct-k">TEORIA</span><span class="ct-v">${r ? `${r.passed ? '★ superata' : 'non ancora superata'} · record ${r.best}% · ${r.tries} ${r.tries === 1 ? 'tentativo' : 'tentativi'}` : 'mai tentata'}</span></div>
           ${hasPrat ? `<div class="ct-row"><span class="ct-k">PRATICA</span><span class="ct-v">${r?.prat ? `${r.prat[0] / r.prat[1] >= 0.75 ? '★ superata' : 'non ancora superata'} · ${r.prat[0]}/${r.prat[1]} senza suggerimenti` : 'mai tentata'}</span></div>` : ''}
         </div>
-        ${ready ? '' : '<p class="small">Non hai ancora completato tutte le missioni di questo capitolo: la verifica contiene anche argomenti che non hai visto.</p>'}
+        ${ready ? '' : this.canSkip(CHAPTERS.find((c) => c.id === chId)!) ? '<p class="small"><b>Hai già fatto queste basi nell\'altro percorso.</b> Se superi la verifica, le missioni del capitolo si considerano fatte (e restano sempre giocabili, per la storia).</p>' : '<p class="small">Non hai ancora completato tutte le missioni di questo capitolo: la verifica contiene anche argomenti che non hai visto.</p>'}
         <div class="step-actions">
           ${hasPrat ? `<button class="ghost" data-ct="prat">Parte pratica · ${CHAPTER_TEST.practical} esercizi nel terminale</button>` : ''}
           <button class="next" data-ct="go" ${items.length ? '' : 'disabled'}>${r ? 'Rifai la verifica ▸' : 'Inizia la verifica ▸'}</button>
@@ -1912,9 +1923,21 @@ export class App {
         items as RunItem[],
         (res) => {
           const before = rankFor(this.save.xp).name;
+          const skipCh = CHAPTERS.find((c) => c.id === chId)!;
+          const canSkip = this.canSkip(skipCh);
           const out = recordChapterTest(this.save.chTests, chId, res.firstTry, res.total, today());
           const bonus = out.firstPass ? CHAPTER_TEST.xpPass : 0;
           this.save.xp += bonus;
+          // basi già fatte nell'altra campagna e verifica superata: il capitolo si considera fatto
+          let skipped = 0;
+          if (out.passed && canSkip)
+            for (const m of skipCh.missions)
+              if (!this.save.completed.includes(m.id)) {
+                this.save.completed.push(m.id);
+                this.save.xp += m.xp;
+                delete this.save.progress[m.id];
+                skipped++;
+              }
           this.persist();
           this.screen = 'chtest';
           const missed = res.missed
@@ -1932,6 +1955,7 @@ export class App {
                     : 'Superata di nuovo: ogni ripasso allunga la memoria.'
                   : `Soglia ${CHAPTER_TEST.pass}%. Le risposte sbagliate sono qui sotto e torneranno in Memoria nei prossimi giorni. Riprova tra qualche ora: la memoria lavora anche mentre fai altro.`
               }</p>
+              ${skipped ? `<p><b>Capitolo superato con la verifica:</b> ${skipped} missioni segnate come fatte. Puoi sempre giocarle quando vuoi, per la storia o per ripassare.</p>` : ''}
               ${missed ? `<h3>Da rivedere</h3><ul class="ct-missed">${missed}</ul>` : ''}
               <div class="step-actions">
                 <button class="ghost" data-ct2="map">Mappa</button>

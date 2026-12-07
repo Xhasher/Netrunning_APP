@@ -8,6 +8,7 @@ import { CHSOC } from './chSOC-turno';
 import { CHSJ } from './chSJ-settimana';
 import { CHEH } from './chEH-ethical';
 import { CHH0, PLANNED_EH } from './chH0-lanterna';
+import { CHH1 } from './chH1-terminale';
 import { CH05 } from './ch05-script';
 import { CH06 } from './ch06-cripto';
 import { CH07 } from './ch07-web';
@@ -46,14 +47,14 @@ export const CAMPAIGNS: Record<CampaignId, { id: CampaignId; name: string; short
     id: 'eh',
     name: 'Ethical hacking',
     short: 'ETHICAL HACKING',
-    tagline: 'Pensare come chi attacca, con un permesso firmato, per far correggere le falle prima dei criminali.',
-    who: 'Con il Collettivo Lanterna: Vex, Juno e l\'avvocata Sato, contro la banda di Ghiaccio Nero.',
-    topics: 'CTF, ricognizione, enumerazione, web hacking, credenziali, privilege escalation, bug bounty, red team',
+    tagline: 'Contro chi abusa del potere: portare alla luce gli inganni di corporazioni e governi, con prove che reggono.',
+    who: 'Con il Collettivo Lanterna: Vex, Juno e l\'avvocata Sato, contro MedNet, la banda di Ghiaccio Nero e chi la paga.',
+    topics: 'CTF, OSINT d\'inchiesta, smontare i prodotti delle corporazioni, web hacking, privilege escalation, spyware, divulgazione',
   },
 };
 
 const CYBER: Chapter[] = [CH01, CHF, CH02, CH03, CH04, CHAM, CH05, CH06, CHPY, CH07, CH08, CHSOC, CH09, CH10, CH11, CHEH, CHPT, CH12, CHDF, CHSJ, CH13];
-const ETHICAL: Chapter[] = [CHH0];
+const ETHICAL: Chapter[] = [CHH0, CHH1];
 for (const c of ETHICAL) c.campaign = 'eh';
 
 /** Tutti i capitoli, di entrambe le campagne (per cercare missioni e capitoli per id). */

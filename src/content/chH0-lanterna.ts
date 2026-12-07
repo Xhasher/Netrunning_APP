@@ -18,7 +18,7 @@ export function addLanternaFiles(sh: Shell): void {
   w('invito.txt', [
     'Se stai leggendo, hai già fatto più di quasi tutti.',
     '',
-    'Noi siamo la Lanterna. Troviamo le falle nei sistemi di Night City prima di chi le userebbe per fare del male, e le facciamo chiudere. Con il permesso di chi ci chiama. Sempre.',
+    'Noi siamo la Lanterna. Portiamo alla luce quello che le corporazioni e chi le protegge vogliono tenere al buio: le falle che non correggono per risparmiare, i dati che vendono, la sorveglianza sui cittadini. Lavoriamo per le persone. Mai per loro.',
     '',
     'La prova vera non è questo file. In questa cartella c\'è qualcosa che "ls" da solo non ti mostra.',
     '',
@@ -34,11 +34,11 @@ export function addLanternaFiles(sh: Shell): void {
   w('manifesto.txt', [
     'IL MANIFESTO DELLA LANTERNA',
     '',
-    '1. Prima il permesso. Senza un permesso scritto di chi ne ha l\'autorità, non si tocca niente.',
-    '2. Il perimetro è sacro. Ciò che non è scritto è vietato.',
-    '3. La prova minima. Si dimostra un problema, non si fanno danni.',
-    '4. Ciò che vediamo resta qui. I dati degli altri non sono nostri.',
-    '5. Tutto nel report. Anche ciò che ci fa fare brutta figura.',
+    '1. Per le persone, mai per le corporazioni. Lavoriamo per chi non ha i mezzi per difendersi.',
+    '2. Prove che reggono. Niente intrusioni, niente scorciatoie: una prova rubata la vince l\'avvocato della corporazione.',
+    '3. Le nostre armi: fonti aperte, i nostri laboratori, i dispositivi che le vittime ci affidano, la luce del giorno.',
+    '4. Proteggi le fonti e le vittime prima di tutto. Anche prima della notizia.',
+    '5. Tutto alla luce. Ciò che troviamo si pubblica, quando farlo non mette in pericolo nessuno.',
     '6. Insegnare. Chi ha imparato da noi, insegna a qualcun altro.',
   ]);
   w('richieste.txt', [
@@ -48,7 +48,7 @@ export function addLanternaFiles(sh: Shell): void {
     '',
     'B. "Sono il responsabile IT della Biblioteca Civica di Watson. In allegato la lettera firmata dalla direttrice, il perimetro (il sito catalogo.biblio.nc e la sua area utenti), le date e il mio numero per le emergenze."',
     '',
-    'C. "Un mio ex collega ha lasciato aperto il server dell\'azienda dove lavoravo. Vi do io le credenziali, tanto ormai non è più affar mio."',
+    'C. "Siamo Arasaka. Vi paghiamo il triplo della vostra tariffa per un anno di test sui nostri server. Contratto in allegato, tutto regolare."',
     '',
     'D. "Ghiaccio Nero paga bene chi gli trova porte aperte negli ospedali. Interessati? Nessuna domanda."',
   ]);
@@ -67,7 +67,7 @@ export const CHH0: Chapter = {
   id: 'chH0',
   code: 'H0',
   title: 'La Lanterna',
-  subtitle: 'Un enigma, un collettivo di hacker etici e la tua prima corsa: chi sono gli eroi della rete',
+  subtitle: 'Un enigma, un collettivo di hacker contro chi abusa del potere e la tua prima corsa',
   missions: [
     // ------------------------------------------------------------------ H0.1
     {
@@ -213,7 +213,7 @@ Il messaggio dice: Molo 7, dopo mezzanotte.`,
     {
       id: 'chH0-m2',
       title: 'Molo 7',
-      tagline: 'Vex e il Collettivo Lanterna: cos\'è un hacker etico, da dove viene la parola, i cappelli e due storie vere.',
+      tagline: 'Vex e il Collettivo Lanterna: cos\'è un hacker etico, da dove viene la parola, i cappelli e tre storie vere.',
       xp: 150,
       steps: [
         {
@@ -223,9 +223,9 @@ Il messaggio dice: Molo 7, dopo mezzanotte.`,
 
 @vex: Hai trovato la strada fin qui leggendo un file nascosto. Bene. Sono Vex. Questa è la **Lanterna**.
 
-@vex: Facciamo una cosa precisa: entriamo nei sistemi di Night City **prima** dei criminali, troviamo le porte lasciate aperte e le facciamo chiudere. Banche, cliniche, scuole, il bar sotto casa tua. Ma solo quando chi ne è responsabile ce lo chiede, **per iscritto**.
+@vex: A Night City quasi tutti quelli che sanno fare quello che facciamo noi lavorano per una corporazione: proteggono i suoi server, i suoi segreti, i suoi profitti. Noi stiamo dall'altra parte. Portiamo alla luce le falle che le corporazioni non correggono per risparmiare, i dati dei cittadini che vendono, la sorveglianza che qualcuno in Comune finge di non vedere. E difendiamo chi non ha i mezzi per difendersi: la clinica di quartiere, il giornalista, il bar sotto casa tua.
 
-@vex: Il nostro mestiere ha un nome: **ethical hacking**, *hacking etico*. Usare le stesse conoscenze, gli stessi strumenti e lo stesso modo di pensare di chi attacca, ma con il **permesso** del proprietario e con uno **scopo**: far correggere le falle.
+@vex: Il nostro mestiere ha un nome: **ethical hacking**, *hacking etico*. Usare le stesse conoscenze e lo stesso modo di pensare di chi attacca, per uno **scopo**: rendere i sistemi più giusti e più sicuri per tutti, non solo per chi paga. E con metodi che reggono: le fonti aperte, i nostri laboratori, i dispositivi che le vittime ci affidano. Non entriamo di nascosto nei server di nessuno, e tra poco capirai perché.
 
 ?? Una **falla** (o *vulnerabilità*) è una debolezza di un sistema che qualcuno potrebbe usare per fare ciò che non dovrebbe: leggere dati altrui, entrare senza password, bloccare un servizio.`,
         },
@@ -243,7 +243,9 @@ Si parla anche di **cappelli**, come nei vecchi film western:
 - **black hat** (nero): criminale
 - **grey hat** (grigio): entra senza permesso ma "a fin di bene"
 
-@vex: Io un tempo ero grigia. Ho trovato una falla nel sistema delle borse di studio dell'università, ci sono entrata per "dimostrarlo" e ho scritto al rettore. Mi hanno ringraziata con una denuncia. Avevano ragione loro: senza permesso, per la legge, ero entrata in casa d'altri. Da allora la prima regola della Lanterna è una sola: **prima il permesso**.`,
+@vex: Io un tempo ero grigia. Avevo scoperto che l'università truccava le borse di studio a favore dei figli dei dirigenti di Arasaka. Sono entrata di notte nei loro server per prendere le prove, e le ho mandate ai giornali. Sai com'è finita? Le prove non valevano niente in tribunale, perché rubate. I dirigenti sono stati assolti. Io sono stata denunciata, e la notizia è diventata "hacker attacca l'università", non "l'università ruba ai poveri".
+
+@vex: Avevo ragione sul torto, e ho perso lo stesso. Ho regalato la vittoria a loro. Da allora la Lanterna combatte con prove che **reggono**: chi abusa del potere ha avvocati, giornali e polizia dalla sua parte, e aspetta solo un nostro passo falso.`,
         },
         {
           kind: 'task',
@@ -251,14 +253,14 @@ Si parla anche di **cappelli**, come nei vecchi film western:
           title: 'Il manifesto',
           body: `@vex: Ogni persona della Lanterna ha firmato un manifesto. È in \`lanterna/manifesto.txt\`. Leggilo.
 
-Quale regola viene **prima** di tutte le altre? Invia con \`flag\` la parola chiave della regola numero 1.`,
-          objective: 'Leggi il manifesto e trova la parola chiave della prima regola.',
-          hints: ['cat lanterna/manifesto.txt', 'La prima regola è "Prima il permesso": flag permesso'],
-          answer: ['permesso', 'il permesso', 'prima il permesso'],
-          solve: ['cat lanterna/manifesto.txt', 'flag permesso'],
-          success: `**Il permesso.** Tutto il resto viene dopo: senza permesso, anche la persona più brava e più onesta del mondo sta commettendo un reato.
+La regola numero 1 dice **per chi** lavoriamo. Invia con \`flag\` la parola chiave: chi?`,
+          objective: 'Leggi il manifesto e trova per chi lavora la Lanterna.',
+          hints: ['cat lanterna/manifesto.txt', 'La prima regola: "Per le persone, mai per le corporazioni": flag persone'],
+          answer: ['persone', 'le persone', 'per le persone'],
+          solve: ['cat lanterna/manifesto.txt', 'flag persone'],
+          success: `**Per le persone.** Mai per le corporazioni.
 
-Nota l'ultima regola: **insegnare**. È per questo che sei qui.`,
+Guarda anche la regola 2: **prove che reggono**. È la lezione che Vex ha pagato cara. E l'ultima, **insegnare**: è per questo che sei qui.`,
         },
         {
           kind: 'lesson',
@@ -269,7 +271,9 @@ Nota l'ultima regola: **insegnare**. È per questo che sei qui.`,
 
 **2018, Meltdown e Spectre.** Diversi gruppi di ricerca, tra cui Jann Horn di Google Project Zero e alcune università, scoprono che quasi tutti i processori moderni, il "cervello" dei computer, potevano essere ingannati per leggere dati che non avrebbero dovuto. Per **mesi** lavorano in segreto con i produttori di processori e di sistemi operativi. Quando la scoperta diventa pubblica, all'inizio del 2018, le prime correzioni sono già pronte.
 
-@juno: Hai visto? Nessuno di loro ha "bucato" qualcosa per farsi notare. Hanno trovato, avvisato chi poteva correggere, aspettato che la correzione fosse pronta. Si chiama **divulgazione coordinata**, e la imparerai bene.`,
+@juno: E ce n'è una terza, quella che a Vex piace di più. **2021, Pegasus.** Uno spyware venduto dall'azienda israeliana NSO ai governi, ufficialmente "contro terroristi e criminali". I ricercatori del **Citizen Lab** dell'Università di Toronto, insieme ad Amnesty International, analizzano con il loro consenso i telefoni di giornalisti, avvocati e attivisti, e lo trovano lì: usato per spiare chi dava fastidio al potere. Nessuna intrusione: solo i telefoni delle vittime, l'analisi forense e la pubblicazione. Il risultato è un'inchiesta mondiale e sanzioni contro l'azienda. In cambio, quei ricercatori sono stati presi di mira a loro volta da spie e da cause legali.
+
+@juno: Hai visto? Nessuno di loro ha rubato niente. Hanno trovato, dimostrato e portato tutto alla luce, e così hanno vinto contro chi era molto più forte di loro.`,
         },
         {
           kind: 'lesson',
@@ -279,9 +283,11 @@ Nota l'ultima regola: **insegnare**. È per questo che sei qui.`,
 - **penetration tester**: prova la sicurezza di reti, server e applicazioni su incarico, e scrive un report con cosa correggere
 - **bug bounty hunter**: cerca falle nei programmi con cui le aziende invitano chiunque a farlo, e viene pagato per ogni problema valido
 - **red teamer**: per settimane simula un attaccante vero, di nascosto, per mettere alla prova anche chi difende
-- **ricercatore di vulnerabilità**: studia un software o un dispositivo per trovarne le falle e farle correggere al produttore
+- **ricercatore di vulnerabilità**: smonta nel proprio laboratorio un software o un dispositivo comprato, per trovarne le falle e costringere il produttore a correggerle
+- **investigatore OSINT**: ricostruisce con le fonti aperte ciò che il potere vuole nascondere, come fa Bellingcat
+- **ricercatore di sorveglianza**: trova gli spyware nei telefoni di chi viene spiato, come fa il Citizen Lab
 
-E quasi tutti hanno cominciato dalle **CTF**. Juno ne vince una al mese.
+La Lanterna li fa tutti, ma sempre dalla stessa parte. E quasi tutti hanno cominciato dalle **CTF**. Juno ne vince una al mese.
 
 @juno: Una ogni due. Non esageriamo.`,
         },
@@ -296,18 +302,18 @@ E quasi tutti hanno cominciato dalle **CTF**. Juno ne vince una al mese.
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Vex era entrata nel sistema dell\'università "per dimostrare la falla". Che cappello era?',
-          options: ['Grey hat: senza permesso, a fin di bene', 'White hat: lo faceva per aiutare', 'Black hat: voleva i soldi', 'Nessuno: non era un attacco'],
+          question: 'Vex aveva ragione sull\'università, eppure ha perso. Perché?',
+          options: ['Le prove rubate non valgono in tribunale', 'Non aveva trovato abbastanza prove', 'I giornali non le credettero', 'L\'università aveva cancellato tutto'],
           correct: 0,
-          explain: `Senza autorizzazione, anche con buone intenzioni, è **grey hat**. E per la legge resta un accesso abusivo.`,
+          explain: `Prove ottenute con un accesso abusivo si possono contestare, e il reato di chi le ha prese diventa la notizia. Per questo la Lanterna usa solo metodi che reggono.`,
         },
         {
           kind: 'quiz',
           title: 'Verifica',
-          question: 'Perché i ricercatori di Meltdown e Spectre lavorarono mesi in segreto con i produttori?',
-          options: ['Per avere le correzioni pronte all\'annuncio', 'Per vendere la scoperta al miglior prezzo', 'Perché non erano sicuri della scoperta', 'Perché la legge vietava di parlarne'],
+          question: 'Come ha trovato Pegasus il Citizen Lab?',
+          options: ['Analizzando i telefoni delle vittime', 'Entrando nei server di NSO', 'Comprando lo spyware sul mercato nero', 'Grazie a una talpa nel governo'],
           correct: 0,
-          explain: `Pubblicarla subito avrebbe dato un'arma a tutti, senza difese pronte. È la **divulgazione coordinata**.`,
+          explain: `Con il consenso delle persone spiate, ne hanno analizzato i telefoni. Le prove reggevano, e il caso è diventato mondiale.`,
         },
       ],
       recap: [
@@ -315,7 +321,8 @@ E quasi tutti hanno cominciato dalle **CTF**. Juno ne vince una al mese.
         ['falla / vulnerabilità', 'debolezza che qualcuno potrebbe sfruttare'],
         ['hacker', 'in origine: chi capisce a fondo un sistema, per curiosità'],
         ['white / grey / black hat', 'autorizzato / senza permesso "a fin di bene" / criminale'],
-        ['Heartbleed, Meltdown e Spectre', 'trovare, avvisare, aspettare la correzione'],
+        ['Heartbleed, Meltdown, Pegasus', 'trovare, dimostrare, portare alla luce'],
+        ['prove che reggono', 'fonti aperte, laboratori propri, dispositivi affidati dalle vittime'],
       ],
     },
 
@@ -323,7 +330,7 @@ E quasi tutti hanno cominciato dalle **CTF**. Juno ne vince una al mese.
     {
       id: 'chH0-m3',
       title: 'Il codice',
-      tagline: 'L\'avvocata Sato: le leggi sui reati informatici, chi può dare un permesso e come si sceglie un incarico.',
+      tagline: 'L\'avvocata Sato: le leggi sui reati informatici, le strade che reggono in tribunale e come si sceglie un lavoro.',
       xp: 150,
       steps: [
         {
@@ -344,30 +351,32 @@ E quasi tutti hanno cominciato dalle **CTF**. Juno ne vince una al mese.
         },
         {
           kind: 'lesson',
-          title: 'Chi può dire sì',
-          body: `@sato: Il permesso vale solo se lo dà chi ha **l'autorità** sul sistema: il proprietario, la direzione, chi ne è responsabile per contratto. Non un amico che ci lavora, non un ex dipendente, non "il cugino del titolare".
+          title: 'Le strade che reggono',
+          body: `@sato: Allora, come si combatte una corporazione senza darle in mano la vittoria? Con le strade che reggono in tribunale e davanti all'opinione pubblica. Sono quattro, e la Lanterna le usa tutte:
 
-Un incarico serio ha sempre, **per iscritto**:
-- l'**autorizzazione** firmata da chi ha l'autorità
-- il **perimetro** (*scope*): l'elenco esatto di cosa si può toccare. Tutto il resto è vietato
-- le **regole d'ingaggio**: orari, tecniche escluse, cosa fare se si trovano dati personali o se qualcosa si rompe, chi chiamare
+- **le fonti aperte** (*OSINT*): tutto ciò che è pubblico. Registri delle imprese, bilanci, siti, documenti pubblicati, foto, metadati, dati dei satelliti. Bellingcat ha smascherato agenti segreti e crimini di Stato senza entrare in un solo server
+- **i tuoi sistemi**: un dispositivo che hai **comprato** lo puoi smontare e studiare nel tuo laboratorio. È così che si trovano le falle dei prodotti delle corporazioni: l'impianto oculare, la serratura smart, il jukebox
+- **il consenso di chi è colpito**: una vittima, un giornalista, una clinica ti affidano il loro telefono o i loro server, per iscritto. Lì puoi cercare lo spyware, ricostruire l'attacco, dimostrare chi è stato
+- **gli inviti**: programmi di bug bounty e incarichi firmati da chi ha l'autorità sul sistema. Anche una piccola organizzazione può chiederti di provare le sue difese
 
-@sato: E poi c'è il GDPR, il regolamento europeo sui dati personali. I dati che vedi durante un lavoro non sono tuoi: li guardi solo quanto basta, li proteggi, e alla fine li cancelli.
+E una regola su chi può dire "sì": solo chi ha **l'autorità** sul sistema, **per iscritto**. Non un dipendente qualsiasi, non un ex collega, non "il cugino del titolare".
 
-?? Prima di accettare un incarico, la Lanterna verifica sempre che la richiesta sia vera: chiama l'organizzazione a un numero preso dal suo sito ufficiale, non a quello scritto nell'email. Un falso "incarico" è uno dei trucchi preferiti dei criminali per farsi fare il lavoro sporco.`,
+@sato: E poi il GDPR: i dati delle persone che incontri non sono tuoi. Li guardi solo quanto serve, li proteggi, e alla fine li cancelli. Anche quando indaghi su una corporazione: le vittime sono le persone dentro quei database.
+
+?? Prima di accettare un lavoro, la Lanterna verifica sempre che la richiesta sia vera: chiama al numero del sito ufficiale, non a quello scritto nel messaggio. Un falso "incarico" è uno dei trucchi preferiti per farsi fare il lavoro sporco.`,
         },
         {
           kind: 'task',
           since: V,
           title: 'Quale accettiamo?',
-          body: `@sato: Questa settimana alla Lanterna sono arrivati quattro messaggi. Uno solo si può accettare. Quale?
+          body: `@sato: Questa settimana alla Lanterna sono arrivati quattro messaggi. Uno solo fa per noi. Quale?
 
 \`\`\`
 cat lanterna/richieste.txt
 \`\`\`
 
 Invia la lettera con \`flag\`.`,
-          objective: 'Trova l\'unica richiesta che la Lanterna può accettare.',
+          objective: 'Trova l\'unica richiesta che la Lanterna accetta.',
           hints: ['Serve chi ha l\'autorità sul sistema, per iscritto, con un perimetro.', 'È la biblioteca, con la lettera firmata dalla direttrice: flag B'],
           answer: ['B', 'b'],
           solve: ['cat lanterna/richieste.txt', 'flag B'],
@@ -375,7 +384,7 @@ Invia la lettera con \`flag\`.`,
 
 Le altre:
 - **A**: entrare nel profilo di un'altra persona è un reato e una forma di controllo. Si rifiuta, sempre
-- **C**: un ex collega non ha nessuna autorità, e usare credenziali avute così è accesso abusivo
+- **C**: è tutto legale e pagato benissimo. Ma è Arasaka: la regola 1 del manifesto dice **mai per le corporazioni**. Vex risponde con una riga: "No, grazie". Juno la incornicia
 - **D**: è Ghiaccio Nero. Si rifiuta, si conserva il messaggio, e Sato valuta se segnalarlo alla Polizia Postale`,
         },
         {
@@ -389,7 +398,7 @@ Le altre:
 - **niente lasciato indietro**: account di prova, file e strumenti usati durante il lavoro si tolgono, e si scrive che sono stati tolti
 - **onestà sui limiti**: se non hai provato qualcosa, lo scrivi. Un report che sembra completo e non lo è fa più danni di uno che ammette i suoi buchi
 
-@vex: Ghiaccio Nero sa fare quasi tutto quello che sappiamo fare noi. La differenza tra noi e loro è tutta in queste righe.`,
+@vex: Ghiaccio Nero sa fare quasi tutto quello che sappiamo fare noi. Le corporazioni hanno più soldi, più avvocati e più amici in Comune. Noi abbiamo una cosa sola che loro non hanno: siamo credibili. Queste regole servono a restarlo.`,
         },
         {
           kind: 'quiz',
@@ -504,13 +513,17 @@ Torna a casa con \`cd\`: la prossima missione parte da lì.`,
 
 Un **ransomware** è un programma malevolo che rende i file illeggibili e chiede un riscatto per restituirli.
 
-@vex: Sappiamo come sono entrati. Una falla nel portale delle prenotazioni, che qualcuno aveva trovato mesi fa. Invece di avvisare la clinica, l'ha venduta. A Ghiaccio Nero.
+@vex: Sappiamo come sono entrati. Una falla nel portale delle prenotazioni, che la clinica aveva comprato da **MedNet**, la corporazione che vende lo stesso portale a mezza Night City. Un ricercatore gliel'aveva segnalata un anno fa. MedNet ha risposto con una lettera dei suoi avvocati, e non ha corretto niente: costava troppo.
 
-@vex: Ghiaccio Nero è una banda di Night City. Sanno fare quasi tutto quello che sappiamo fare noi: cercano le stesse falle, usano gli stessi strumenti. La differenza è cosa ne fanno.
+@vex: Poi qualcuno ha venduto quella falla a **Ghiaccio Nero**, una banda di Night City. Sanno fare quasi tutto quello che sappiamo fare noi. La differenza è cosa ne fanno, e per chi.
 
-@vex: Da domani sei della Lanterna. Ti insegneremo tutto: come pensa chi attacca, come si cerca una falla, come la si dimostra senza fare danni e come la si fa correggere. Imparerai a correre più veloce di loro.
+@juno: E MedNet? Domani dirà che è stato un attacco imprevedibile.
 
-@sato: E con un contratto firmato. Sempre.
+@vex: Non se arriviamo prima noi. Abbiamo uno di quei portali in laboratorio, comprato in regola. Lo smonteremo, troveremo la falla, la documenteremo. E quando MedNet proverà a negare, la porteremo alla luce davanti a tutta la città.
+
+@vex: Da domani sei della Lanterna. Ti insegneremo tutto: come pensa chi attacca, come si cerca una falla, come la si dimostra con prove che reggono e come la si porta alla luce. Imparerai a correre più veloce di loro.
+
+@sato: E a non dare mai a MedNet un motivo per trascinarti in tribunale.
 
 @juno: E vincerai almeno una CTF. Questo lo prometto io.`,
         },
@@ -553,22 +566,21 @@ Un **ransomware** è un programma malevolo che rende i file illeggibili e chiede
 
 /** I capitoli della campagna di ethical hacking non ancora pubblicati, mostrati come "in arrivo". */
 export const PLANNED_EH: PlannedChapter[] = [
-  { code: 'H1', title: 'Il terminale di chi entra', subtitle: 'Linux visto da chi attacca', topics: ['muoversi, leggere e cercare file', 'utenti, gruppi e permessi', 'trovare ciò che è stato dimenticato'] },
-  { code: 'H2', title: 'Bussare alle porte', subtitle: 'Reti, porte e servizi', topics: ['indirizzi IP, DNS e porte', 'scansioni con nmap, solo nel perimetro', 'banner e versioni'] },
+  { code: 'H2', title: 'Bussare alle porte', subtitle: 'Reti, porte e servizi, nel laboratorio della Lanterna', topics: ['indirizzi IP, DNS e porte', 'nmap sul portale MedNet comprato per il laboratorio', 'banner, versioni e cosa rivelano'] },
   { code: 'H3', title: 'Il web dall\'altra parte', subtitle: 'Come parla un sito, visto da chi lo mette alla prova', topics: ['HTTP, curl e header', 'cookie e sessioni', 'l\'idea del proxy (Burp)'] },
-  { code: 'H4', title: 'Attrezzi propri', subtitle: 'Bash e Python per automatizzare', topics: ['variabili, cicli e condizioni', 'piccoli strumenti fatti da te', 'leggere i risultati'] },
-  { code: 'H5', title: 'Metodo e regole', subtitle: 'Come si lavora in un test autorizzato', topics: ['fasi di un test', 'regole d\'ingaggio', 'appunti, prove e report'] },
-  { code: 'H6', title: 'Ricognizione', subtitle: 'Cosa sa Internet di un bersaglio', topics: ['OSINT', 'sottodomini e certificati', 'superficie d\'attacco'] },
-  { code: 'H7', title: 'Enumerazione', subtitle: 'Contare porte, servizi e cartelle', topics: ['FTP, SMB, HTTP', 'cartelle nascoste con le wordlist', 'versioni e CVE'] },
-  { code: 'H8', title: 'Web I: injection', subtitle: 'Quando i dati diventano comandi', topics: ['SQL injection', 'command injection', 'come si curano'] },
-  { code: 'H9', title: 'Web II: accessi e sessioni', subtitle: 'Chi può vedere cosa', topics: ['IDOR', 'XSS e CSRF', 'login e upload di file'] },
-  { code: 'H10', title: 'Credenziali', subtitle: 'Password, impronte e riuso', topics: ['audit delle password in laboratorio', 'riuso delle credenziali', 'MFA'] },
-  { code: 'H11', title: 'Dentro la macchina', subtitle: 'Dall\'accesso alla shell', topics: ['l\'accesso iniziale', 'cosa si guarda appena entrati', 'tracce da non lasciare'] },
-  { code: 'H12', title: 'Salire di livello', subtitle: 'Privilege escalation su Linux', topics: ['sudo', 'SUID', 'lavori pianificati e permessi'] },
+  { code: 'H4', title: 'Attrezzi propri', subtitle: 'Bash e Python per chi lavora senza i soldi delle corporazioni', topics: ['variabili, cicli e condizioni', 'piccoli strumenti fatti da te', 'leggere migliaia di righe in un secondo'] },
+  { code: 'H5', title: 'Prove che reggono', subtitle: 'Metodo, appunti, catena di custodia e report', topics: ['come si lavora senza dare appigli agli avvocati', 'impronte e catena di custodia', 'il report che un giornalista può pubblicare'] },
+  { code: 'H6', title: 'Fonti aperte', subtitle: 'OSINT d\'inchiesta, alla maniera di Bellingcat', topics: ['registri delle imprese e società di comodo', 'sottodomini, certificati e documenti dimenticati', 'verificare foto e metadati'] },
+  { code: 'H7', title: 'Smontare i loro prodotti', subtitle: 'Ricerca di vulnerabilità sui dispositivi comprati', topics: ['firmware, file e stringhe', 'il portale MedNet in laboratorio', 'servizi nascosti e password di fabbrica'] },
+  { code: 'H8', title: 'Web I: injection', subtitle: 'Quando i dati diventano comandi', topics: ['SQL injection nel portale di laboratorio', 'command injection', 'come si curano'] },
+  { code: 'H9', title: 'Web II: accessi e sessioni', subtitle: 'Chi può vedere i dati di chi', topics: ['IDOR: i dati dei pazienti degli altri', 'XSS e CSRF', 'login e upload di file'] },
+  { code: 'H10', title: 'Credenziali', subtitle: 'Password, impronte e riuso', topics: ['audit delle password in laboratorio', 'le fughe di dati delle corporazioni e cosa ci insegnano', 'MFA'] },
+  { code: 'H11', title: 'Dentro la macchina', subtitle: 'Nel poligono: dall\'accesso alla shell', topics: ['l\'accesso iniziale', 'cosa si guarda appena entrati', 'dimostrare senza fare danni'] },
+  { code: 'H12', title: 'Salire di livello', subtitle: 'Privilege escalation su Linux, nel poligono', topics: ['sudo', 'SUID', 'lavori pianificati e permessi'] },
   { code: 'H13', title: 'Il dominio', subtitle: 'Windows e Active Directory', topics: ['come è fatto un dominio', 'gli attacchi più noti, a livello di concetti', 'le difese'] },
-  { code: 'H14', title: 'Muoversi nella rete', subtitle: 'Pivoting e movimento laterale', topics: ['tunnel', 'riuso delle credenziali', 'segmentazione'] },
+  { code: 'H14', title: 'Chi ci spia', subtitle: 'Sorveglianza e spyware, alla maniera del Citizen Lab', topics: ['l\'analisi forense del telefono di una vittima', 'indicatori di compromissione', 'dalla traccia a chi c\'è dietro'] },
   { code: 'H15', title: 'CTF: crypto, forensics, reversing', subtitle: 'Le categorie delle gare', topics: ['codifiche e cifrari', 'file e catture di rete', 'leggere un programma'] },
-  { code: 'H16', title: 'Caccia ai bug', subtitle: 'Bug bounty', topics: ['programmi e perimetro', 'duplicati e triage', 'report che vengono pagati'] },
-  { code: 'H17', title: 'Red team', subtitle: 'Simulare un avversario', topics: ['campagne autorizzate', 'ingegneria sociale', 'purple team'] },
-  { code: 'H18', title: 'La falla della città', subtitle: 'Il finale della campagna', topics: ['ricerca e divulgazione coordinata', 'CTF attack-defense', 'il lavoro'] },
+  { code: 'H16', title: 'Portare alla luce', subtitle: 'La divulgazione come arma', topics: ['divulgazione coordinata e full disclosure', 'scadenze e corporazioni che negano', 'lavorare con i giornalisti, bug bounty'] },
+  { code: 'H17', title: 'Proteggere le persone', subtitle: 'Fonti, informatori e sicurezza operativa', topics: ['comunicazioni sicure', 'proteggere un informatore', 'non diventare il bersaglio'] },
+  { code: 'H18', title: 'La notte della Lanterna', subtitle: 'Il finale della campagna', topics: ['MedNet, Ghiaccio Nero e chi li copre', 'la CTF attack-defense', 'il lavoro, dalla parte giusta'] },
 ];
