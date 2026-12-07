@@ -114,7 +114,8 @@ export function buildChapterTest(chId: string, completed: readonly string[], kno
   const past = list.slice(0, ci);
   // le carte disponibili: quelle sbloccate dal capitolo e dai precedenti (anche se non tutte le missioni sono segnate)
   const ids = [...new Set([...completed, ...list.slice(0, ci + 1).flatMap((c) => c.missions.map((m) => m.id))])];
-  const cards = buildCards(ids, known);
+  // solo ciò che il corso ha mostrato: le opzioni mai viste in una missione restano alla Palestra
+  const cards = buildCards(ids, known, campaignOf(chId)).filter((c) => c.kind !== 'opt' || c.taught);
   const tagOf = (c: Chapter) => `${c.code} · ${c.title}`;
 
   const ownCards = cards.filter((c) => chapterOfCard(c) === chId);

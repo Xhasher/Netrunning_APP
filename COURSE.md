@@ -329,3 +329,13 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
 - **H4 · Attrezzi propri** (5 missioni): variabili, $(...), cicli, il primo script con argomenti, if e &&, Python con Counter, e lo script che la Lanterna regala alle cliniche per controllare il **proprio** portale.
 - Nel deck: `nc HOST PORTA` legge il banner di un servizio. I file della campagna EH non interferiscono con gli esercizi della cyber security.
 
+
+## Corretto nella 1.36.1 (esercizi "Ricomponi il comando")
+
+- **Solo ciò che il corso ha mostrato**: gli esempi del Manuale diventano esercizi "Ricomponi" e "Scrivi" solo se tutte le opzioni che usano sono già comparse in una missione completata (lezioni, consegne, spiegazioni, quiz; non gli aiuti, che si vedono solo a richiesta). Prima 52 esempi su 227 chiedevano opzioni mai spiegate (`ls -R`, `cp -r`, `mkdir -p`, `grep -w`, `find -exec`...). Anche le carte sulle opzioni, nelle verifiche, usano solo opzioni viste.
+- **Descrizioni che stanno in piedi da sole**: esclusi gli esempi che avevano senso solo dopo il precedente nel Manuale ("lo stesso, indicando la porta", "applica e verifica", "...o con wc -l").
+- **Un aiuto e un solo pezzo di troppo**: l'esercizio dice da quale comando si parte e quanti pezzi servono. Il pezzo di troppo è un altro comando già incontrato, che non fa lo stesso lavoro (mai `dig` per `nslookup`, mai `sudo` davanti a un comando che resterebbe giusto): si scarta ragionando su cosa fa. Prima i pezzi di troppo erano fino a due opzioni, spesso innocue (`cp -r` su un file funziona comunque), e la risposta "sbagliata" poteva essere corretta.
+- **Ordini equivalenti accettati**: `ls -l -a` = `ls -la`, `nmap -p 22 -sV h` = `nmap -sV -p 22 h`, `cat a b` = `cat b a`; restano diversi `cp a b` e `cp b a`, l'ordine nelle espressioni di `find` e nelle pipe. Vale anche quando il comando si scrive a mano.
+- **Dopo un errore si scende davvero di livello**: il secondo tentativo su un comando è "Completa il comando" a scelta (l'opzione o il comando mancante), non un'altra ricomposizione.
+- **Campagna EH**: chi segue solo l'ethical hacking sblocca le carte dei comandi dalle proprie missioni, e le verifiche dei capitoli H hanno di nuovo esercizi propri sui comandi.
+- Test nuovi: per ogni capitolo di entrambe le campagne si simula chi conosce solo ciò che le missioni fino a lì hanno mostrato e si controlla che ogni pezzo di ogni ricomposizione sia già stato spiegato.

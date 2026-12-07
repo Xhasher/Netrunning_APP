@@ -5,6 +5,7 @@ import {
   buildCards,
   buildSession,
   bumpStreak,
+  checkBuild,
   checkTyped,
   exerciseFor,
   liveStreak,
@@ -258,8 +259,8 @@ export function runItems(
   const render = () => {
     if (pos >= queue.length) return finish();
     const { item, retry } = queue[pos];
-    // al secondo tentativo si torna a un esercizio più facile
-    ex = item.quiz ? quizExercise(item.quiz) : exerciseFor(item.card!, retry ? Math.min(item.box, 1) : item.box);
+    // al secondo tentativo si torna a un esercizio più facile (per i comandi: completarne uno scegliendo il pezzo mancante)
+    ex = item.quiz ? quizExercise(item.quiz) : exerciseFor(item.card!, retry ? (item.card!.kind === 'ex' ? 0 : Math.min(item.box, 1)) : item.box);
     answered = false;
     built = [];
     const left = queue.length - total;
@@ -275,7 +276,8 @@ export function runItems(
           ${ex.options.map((o, i) => `<button class="opt ${code ? 'mem-codeopt' : ''}" data-o="${i}"><span>${code ? `<code>${esc(o)}</code>` : item.quiz ? inline(o) : esc(o)}</span></button>`).join('')}
         </div>`;
     } else if (ex.type === 'build') {
-      body = `<div class="mem-line" data-m="line"></div>
+      body = `<p class="mem-hint">${inline(ex.hint)}</p>
+        <div class="mem-line" data-m="line"></div>
         <div class="mem-bank">${ex.tokens.map((t, i) => `<button class="chip" data-k="${i}">${esc(t)}</button>`).join('')}</div>
         <div class="step-actions"><button class="next" data-m="check" disabled>Verifica</button></div>`;
     } else {
@@ -419,7 +421,7 @@ export function runItems(
       else if (m === 'check') {
         const tokens = ex.tokens;
         const given = built.map((k) => tokens[k]).join(' ');
-        return settle(given === ex.answer.join(' '), given);
+        return settle(checkBuild(ex, built.map((k) => tokens[k])), given);
       }
       return drawLine();
     }

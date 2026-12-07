@@ -1,6 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { allMissions } from '../src/content';
-import { INTERVALS, buildCards, buildSession, bumpStreak, checkTyped, exerciseFor, review, stats, tokenize, type Srs } from '../src/game/cards';
+import { allMissions, chaptersOf } from '../src/content';
+import {
+  CONTEXTUAL_DESC,
+  INTERVALS,
+  buildCards,
+  buildSession,
+  bumpStreak,
+  checkBuild,
+  checkTyped,
+  exerciseFor,
+  normalizeCommand,
+  review,
+  stats,
+  taughtFlags,
+  tokenize,
+  unlockedCommands,
+  usesTaughtFlags,
+  type Srs,
+} from '../src/game/cards';
+import { buildChapterTest } from '../src/game/chaptertest';
+import { commandsInLine } from '../src/game/cmdparse';
 
 const ALL = allMissions().map((m) => m.id);
 const seeded = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -99,3 +118,69 @@ describe('palestra della memoria', () => {
     expect(s).toEqual({ day: 14, count: 1, best: 2 });
   });
 });
+
+describe('ricomporre un comando: solo con ciò che il corso ha già mostrato', () => {
+  // Per ogni capitolo di ogni campagna si simula chi ha appena finito quel capitolo e conosce
+  // SOLO ciò che le missioni fino a lì hanno mostrato (nessun comando provato per conto suo).
+  it('nelle verifiche di capitolo ogni pezzo è già stato spiegato', { timeout: 120000 }, () => {
+    for (const camp of ['cyber', 'eh'] as const) {
+      const done: string[] = [];
+      for (const ch of chaptersOf(camp)) {
+        done.push(...ch.missions.map((m) => m.id));
+        const taught = taughtFlags(done);
+        const cmds = unlockedCommands(done, []);
+        for (let k = 1; k <= 12; k++)
+          for (const item of buildChapterTest(ch.id, done, [], {}, 100, seeded(k))) {
+            const c = item.card;
+            if (!c) continue;
+            if (c.kind === 'opt') expect(c.taught, `${ch.id} ${c.id}: opzione mai mostrata`).toBe(true);
+            if (c.kind !== 'ex') continue;
+            const where = `${ch.id} · ${c.answer}`;
+            expect(usesTaughtFlags(c.answer, taught), `${where}: usa un'opzione mai mostrata`).toBe(true);
+            for (const u of commandsInLine(c.answer)) if (u !== 'assign' && u !== 'script') expect(cmds.has(u), `${where}: ${u} mai spiegato`).toBe(true);
+            expect(CONTEXTUAL_DESC.test(c.prompt.replace(/^Scrivi il comando: \*\*/, '')), `${where}: descrizione che dipende da un altro esempio`).toBe(false);
+            const ex = exerciseFor(c, item.box, seeded(k));
+            if (ex.type !== 'build') continue;
+            const extra = [...ex.tokens];
+            for (const t of ex.answer) extra.splice(extra.indexOf(t), 1);
+            expect(extra.length, where).toBeLessThanOrEqual(1);
+            // il pezzo di troppo è un comando che la persona conosce: lo scarta ragionando, non tirando a indovinare
+            for (const x of extra) {
+              expect(x.startsWith('-'), `${where}: pezzo di troppo ${x} è un'opzione`).toBe(false);
+              expect(cmds.has(x), `${where}: pezzo di troppo ${x} mai spiegato`).toBe(true);
+            }
+            expect(ex.hint).toContain(`\`${ex.answer[0]}\``);
+            expect(checkBuild(ex, ex.answer)).toBe(true);
+            // al secondo tentativo l'esercizio diventa più facile: si sceglie il pezzo mancante
+            expect(['choice', 'build']).toContain(exerciseFor(c, 0, seeded(k)).type);
+          }
+      }
+    }
+  });
+
+  it('accetta un ordine diverso delle opzioni, non degli argomenti che contano', () => {
+    const same = (a: string, b: string) => normalizeCommand(a) === normalizeCommand(b);
+    expect(same('ls -a -l x', 'ls -l -a x')).toBe(true);
+    expect(same('ls -la x', 'ls -l -a x')).toBe(true);
+    expect(same('nmap -sV -p 22,80 h', 'nmap -p 22,80 -sV h')).toBe(true);
+    expect(same('cut -d ":" -f 1 /etc/passwd', 'cut -f 1 -d ":" /etc/passwd')).toBe(true);
+    expect(same('cat a b', 'cat b a')).toBe(true);
+    expect(same('mkdir x y', 'mkdir y x')).toBe(true);
+    expect(same('cp a b', 'cp b a')).toBe(false);
+    expect(same('mv a b', 'mv b a')).toBe(false);
+    expect(same('find . -name x -type f', 'find . -type f -name x')).toBe(false);
+    expect(same('head -n 3 f', 'head -n f 3')).toBe(false);
+    expect(same('grep a f | wc -l', 'wc -l | grep a f')).toBe(false);
+  });
+
+  anchor();
+});
+
+function anchor() {
+  it('chi segue solo l\'ethical hacking sblocca i comandi dalle sue missioni', () => {
+    const h1 = chaptersOf('eh').slice(0, 2).flatMap((c) => c.missions.map((m) => m.id));
+    const cmds = unlockedCommands(h1, []);
+    expect(cmds.has('ls')).toBe(true);
+    expect(cmds.has('cat')).toBe(true);
+  });
+}

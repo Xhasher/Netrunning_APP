@@ -70,6 +70,8 @@ export function flagsInLine(line: string): Record<string, string[]> {
       if (heads.has(t)) add(t);
       else if (/^-[A-Za-z]{2,}$/.test(t) && [...t.slice(1)].every((ch) => heads.has('-' + ch))) [...t.slice(1)].forEach((ch) => add('-' + ch));
       else if (/^--?[\w-]+=/.test(t) && heads.has(t.split('=')[0])) add(t.split('=')[0]);
+      // valore attaccato all'opzione: -A1, -n5
+      else if (/^-[A-Za-z]\d+$/.test(t) && heads.has(t.slice(0, 2))) add(t.slice(0, 2));
     }
     if (found.length) out[c] = [...new Set([...(out[c] ?? []), ...found])];
   }
