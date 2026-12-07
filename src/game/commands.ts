@@ -1,7 +1,7 @@
 // Comandi già spiegati prima di un certo passo: serve a nasconderli nei compiti
 // quando il giocatore li ha già visti in una lezione o usati con successo.
 
-import { CHAPTERS } from '../content';
+import { chaptersOf } from '../content';
 import { commandsInMarkup } from './cmdparse';
 
 export { PROSE_SKIP, cmdName, commandsInLine, commandsInMarkup } from './cmdparse';
@@ -16,7 +16,10 @@ export function taughtBefore(missionId: string, stepIndex: number): Set<string> 
   if (!taughtCache) {
     taughtCache = new Map();
     const running = new Set<string>();
-    for (const ch of CHAPTERS)
+    // ogni campagna insegna i comandi per conto suo
+    for (const camp of ['cyber', 'eh'] as const) {
+      running.clear();
+      for (const ch of chaptersOf(camp))
       for (const m of ch.missions) {
         const perStep: Set<string>[] = [];
         for (const s of m.steps) {
@@ -25,6 +28,7 @@ export function taughtBefore(missionId: string, stepIndex: number): Set<string> 
         }
         taughtCache.set(m.id, perStep);
       }
+    }
   }
   return taughtCache.get(missionId)?.[stepIndex] ?? new Set();
 }

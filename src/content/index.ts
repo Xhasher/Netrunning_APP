@@ -1,4 +1,4 @@
-import type { Chapter, Mission, PlannedChapter } from '../game/types';
+import type { CampaignId, Chapter, Mission, PlannedChapter } from '../game/types';
 import { CH01 } from './ch01-terminale';
 import { CH02 } from './ch02-reti';
 import { CH03 } from './ch03-linux';
@@ -7,6 +7,7 @@ import { CHAM } from './chAM-amministrare';
 import { CHSOC } from './chSOC-turno';
 import { CHSJ } from './chSJ-settimana';
 import { CHEH } from './chEH-ethical';
+import { CHH0, PLANNED_EH } from './chH0-lanterna';
 import { CH05 } from './ch05-script';
 import { CH06 } from './ch06-cripto';
 import { CH07 } from './ch07-web';
@@ -31,7 +32,45 @@ import { addExtraQuizzes, shuffleQuizOptions } from './quiz-extra';
 import { rebalanceQuizzes } from './quiz-fix';
 import { addMoreQuizzes } from './quiz-more';
 
-export const CHAPTERS: Chapter[] = [CH01, CHF, CH02, CH03, CH04, CHAM, CH05, CH06, CHPY, CH07, CH08, CHSOC, CH09, CH10, CH11, CHEH, CHPT, CH12, CHDF, CHSJ, CH13];
+/** Le due campagne del gioco. */
+export const CAMPAIGNS: Record<CampaignId, { id: CampaignId; name: string; short: string; tagline: string; who: string; topics: string }> = {
+  cyber: {
+    id: 'cyber',
+    name: 'Cyber security',
+    short: 'CYBER SECURITY',
+    tagline: 'Difendere, indagare, mettere in sicurezza. E il pentest visto da chi lavora in azienda.',
+    who: 'Con Nyx, Rook e Mama, dal bar Lo Scantinato fino al SOC di Arasaka.',
+    topics: 'Linux, reti, log, SOC, crittografia, web, Windows, analisi forense, pentest guidato, cloud',
+  },
+  eh: {
+    id: 'eh',
+    name: 'Ethical hacking',
+    short: 'ETHICAL HACKING',
+    tagline: 'Pensare come chi attacca, con un permesso firmato, per far correggere le falle prima dei criminali.',
+    who: 'Con il Collettivo Lanterna: Vex, Juno e l\'avvocata Sato, contro la banda di Ghiaccio Nero.',
+    topics: 'CTF, ricognizione, enumerazione, web hacking, credenziali, privilege escalation, bug bounty, red team',
+  },
+};
+
+const CYBER: Chapter[] = [CH01, CHF, CH02, CH03, CH04, CHAM, CH05, CH06, CHPY, CH07, CH08, CHSOC, CH09, CH10, CH11, CHEH, CHPT, CH12, CHDF, CHSJ, CH13];
+const ETHICAL: Chapter[] = [CHH0];
+for (const c of ETHICAL) c.campaign = 'eh';
+
+/** Tutti i capitoli, di entrambe le campagne (per cercare missioni e capitoli per id). */
+export const CHAPTERS: Chapter[] = [...CYBER, ...ETHICAL];
+
+/** I capitoli di una campagna, nell'ordine in cui si giocano. */
+export function chaptersOf(c: CampaignId): Chapter[] {
+  return c === 'eh' ? ETHICAL : CYBER;
+}
+
+export function missionsOf(c: CampaignId): Mission[] {
+  return chaptersOf(c).flatMap((ch) => ch.missions);
+}
+
+export function campaignOf(chapterId: string): CampaignId {
+  return CHAPTERS.find((c) => c.id === chapterId)?.campaign ?? 'cyber';
+}
 
 CH07.missions.push(...OWASP_MISSIONS);
 CH08.missions.push(PHISHING_MISSION, IR_MISSION);
@@ -44,12 +83,22 @@ CH12.missions.push(PWSH_MISSION, PSIR_MISSION);
 addExtra(CHAPTERS);
 addExtraQuizzes(CHAPTERS);
 addMoreQuizzes(CHAPTERS);
-addSchede(CHAPTERS);
+// le schede dei comandi si contano per campagna: chi comincia dall'ethical hacking le trova lì
+addSchede(CYBER);
+addSchede(ETHICAL);
+// nella campagna di ethical hacking le schede dei comandi le racconta Vex
+for (const ch of ETHICAL)
+  for (const m of ch.missions)
+    for (const s of m.steps)
+      if (s.kind === 'lesson' && s.scheda) {
+        s.title = s.title.replace(/^Nyx spiega/, 'Vex spiega');
+        s.body = s.body.replace(/^@nyx:/gm, '@vex:');
+      }
 rebalanceQuizzes(CHAPTERS);
 shuffleQuizOptions(CHAPTERS);
 
-/** Il resto del corso: capitoli pianificati, mostrati nella mappa come "in arrivo". */
-/** Capitoli futuri, mostrati nella mappa come "in arrivo" (al momento il corso è completo). */
+/** Capitoli futuri di ogni campagna, mostrati nella mappa come "in arrivo". */
+export const PLANNED_BY: Record<CampaignId, PlannedChapter[]> = { cyber: [], eh: PLANNED_EH };
 export const PLANNED: PlannedChapter[] = [];
 
 export function allMissions(): Mission[] {

@@ -148,3 +148,27 @@ describe('terminale: abitudini reali e tastiere dei telefoni', () => {
     expect(run(sh, 'dig jukebox.lan').join(' ')).toContain('192.168.1.20');
   });
 });
+
+import { CHAPTERS as ALL_CH, campaignOf as campOf, chaptersOf as chOf, missionsOf as msOf } from '../src/content';
+import { isUnlocked, nextMissionId } from '../src/game/state';
+describe('due campagne', () => {
+  it('ogni capitolo appartiene a una campagna e le campagne non si sovrappongono', () => {
+    const cy = chOf('cyber').map((c) => c.id);
+    const eh = chOf('eh').map((c) => c.id);
+    expect(cy.length + eh.length).toBe(ALL_CH.length);
+    expect(cy.filter((id) => eh.includes(id))).toEqual([]);
+    expect(eh[0]).toBe('chH0');
+    for (const id of eh) expect(campOf(id)).toBe('eh');
+  });
+  it('sblocchi e prossima missione sono separati per campagna', () => {
+    const s = { ...defaultSave(), completed: msOf('cyber').slice(0, 10).map((m) => m.id) };
+    expect(nextMissionId(s, 'eh')).toBe('chH0-m1');
+    expect(nextMissionId(s, 'cyber')).toBe(msOf('cyber')[10].id);
+    expect(isUnlocked(s, 'chH0-m1')).toBe(true);
+    expect(isUnlocked(s, 'chH0-m2')).toBe(false);
+    // la cyber security non si sblocca facendo l'ethical hacking
+    const t = { ...defaultSave(), completed: msOf('eh').map((m) => m.id) };
+    expect(isUnlocked(t, msOf('cyber')[1].id)).toBe(false);
+    expect(nextMissionId(t, 'cyber')).toBe(msOf('cyber')[0].id);
+  });
+});

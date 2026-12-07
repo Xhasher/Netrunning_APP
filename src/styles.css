@@ -3235,3 +3235,145 @@ pre.code.term .cl-note { color: #7d8399; font-family: var(--sans); font-style: i
 .speech.luca .who {
   color: var(--green);
 }
+
+/* voci della campagna di ethical hacking */
+.speech.vex {
+  border-left-color: #b98cff;
+}
+
+.speech.vex .who {
+  color: #b98cff;
+}
+
+.speech.juno {
+  border-left-color: #ff9f43;
+}
+
+.speech.juno .who {
+  color: #ff9f43;
+}
+
+.speech.sato {
+  border-left-color: #7fb8ff;
+}
+
+.speech.sato .who {
+  color: #7fb8ff;
+}
+
+/* --- campagne */
+
+.camp-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  width: 100%;
+  text-align: left;
+  margin: 0.6rem 0 0.2rem;
+  padding: 0.55rem 0.8rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cyan);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.camp-bar.camp-eh {
+  border-left-color: #b98cff;
+}
+
+.camp-bar .cb-k {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.camp-bar .cb-name {
+  font-weight: 700;
+  min-width: 0;
+}
+
+.camp-bar .cb-count {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.camp-bar .cb-switch {
+  grid-column: 1 / -1;
+  font-size: 0.82rem;
+  color: var(--cyan);
+}
+
+.camp-bar.camp-eh .cb-switch {
+  color: var(--cyan);
+}
+
+.screen.campaigns .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.camp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.9rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--cyan);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.camp-card.camp-eh {
+  border-left-color: #b98cff;
+}
+
+.camp-card.current {
+  box-shadow: 0 0 0 1px var(--yellow) inset;
+}
+
+.camp-card .cc-k {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--yellow);
+}
+
+.camp-card .cc-tag {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.camp-card .cc-who,
+.camp-card .cc-topics {
+  font-size: 0.86rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.camp-card .cc-bar {
+  display: block;
+  height: 4px;
+  background: var(--line);
+}
+
+.camp-card .cc-bar span {
+  display: block;
+  height: 100%;
+  background: var(--cyan);
+}
+
+.camp-card .cc-state {
+  font-size: 0.85rem;
+  color: var(--cyan);
+}
+

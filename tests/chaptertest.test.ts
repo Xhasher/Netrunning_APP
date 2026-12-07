@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAPTERS } from '../src/content';
+import { CHAPTERS, campaignOf, chaptersOf } from '../src/content';
 import { extraQuizCount } from '../src/content/quiz-extra';
 import { CHAPTER_TEST, buildChapterTest, practicalPlan, recordChapterTest, recordPractical, stars, type ChapterTestRecord } from '../src/game/chaptertest';
 import { makeRng } from '../src/content/drills';
@@ -16,7 +16,9 @@ describe('verifica di fine capitolo', () => {
       const past = items.filter((i) => i.tag.startsWith('Ripasso'));
       expect(own.length, `${ch.id}: domande del capitolo`).toBeGreaterThanOrEqual(6);
       expect(own.length).toBeLessThanOrEqual(CHAPTER_TEST.own);
-      if (ci > 0) expect(past.length, `${ch.id}: ripasso`).toBe(CHAPTER_TEST.past);
+      // il primo capitolo di ogni campagna non ha precedenti da ripassare
+      const first = chaptersOf(campaignOf(ch.id))[0].id === ch.id;
+      if (!first) expect(past.length, `${ch.id}: ripasso`).toBe(CHAPTER_TEST.past);
       else expect(past.length).toBe(0);
       for (const it of items) {
         expect(!!it.card !== !!it.quiz).toBe(true);

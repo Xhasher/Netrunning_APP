@@ -308,3 +308,14 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
 - **EH.4 Da dove si comincia**: le fondamenta; le CTF (jeopardy e attack-defense, categorie, writeup); dove allenarsi legalmente, anche in Italia (OliCyber.IT, CyberChallenge.IT, TeamItaly); certificazioni (eJPT, PNPT, OSCP, e cosa pensare di CEH). Esercizio: **la prima CTF di Nyx**, tre sfide (forensics, crypto, log) risolte solo con ciò che si è imparato.
 - 14 domande di verifica, 3 domande nuove nell'esame finale, 5 voci nuove nel glossario, il capitolo è tra quelli centrali del percorso pentest nel mentore.
 
+## Aggiunto nella 1.35 (due campagne: Cyber security ed Ethical hacking)
+
+- **Scelta del percorso**: dopo il nome si sceglie tra **Cyber security** (il corso di sempre, pentest compreso) ed **Ethical hacking**, la campagna nuova. Dalla mappa si può cambiare percorso in qualsiasi momento: ognuno riprende da dove era rimasto. Competenze, Memoria, giochi e Palestra sono in comune. Chi giocava già continua la cyber security, senza perdere niente.
+- **Sblocchi, prossima missione, verifiche di capitolo, sfide finali e schede dei comandi** sono calcolati per campagna. La campagna EH insegna i comandi per conto suo, con Vex come voce delle schede.
+- **Capitolo H0 · La Lanterna**, prologo della campagna EH, pensato per chi parte da zero:
+  - H0.1 un enigma di reclutamento e i primi comandi (whoami, ls, cat, file nascosti, la prima flag);
+  - H0.2 il Collettivo Lanterna, cos'è un hacker etico, la storia della parola, i cappelli, Heartbleed, Meltdown e Spectre;
+  - H0.3 l'avvocata Sato: i reati informatici, chi può autorizzare, il codice del mestiere;
+  - H0.4 la prima corsa di Juno (pwd, cd, una flag nascosta tra le cartelle) e l'arrivo di Ghiaccio Nero.
+- I capitoli H1-H18 della campagna sono già nella mappa come "in arrivo", con i loro argomenti. Nuovi personaggi: Vex, Juno, l'avvocata Sato.
+

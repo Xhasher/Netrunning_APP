@@ -143,6 +143,8 @@ export function mergeSaves(localIn: SaveData, remoteIn: SaveData): SaveData {
     warmup: local.warmup,
     skillsBackfilled: !!(local.skillsBackfilled || remote.skillsBackfilled),
     handle: newer.handle ?? older.handle,
+    // la campagna in corso è una scelta di questo dispositivo, se l'ha già fatta
+    campaign: local.campaign ?? remote.campaign,
     xp: Math.max(local.xp ?? 0, remote.xp ?? 0),
     completed,
     progress,

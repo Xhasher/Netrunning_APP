@@ -4,7 +4,7 @@
 // scelta multipla ed esercizi "ricomponi / scrivi il comando". Chi sbaglia rivede la
 // spiegazione e ritrova la domanda in coda, finché non la sa.
 
-import { CHAPTERS, allMissions } from '../content';
+import { CHAPTERS, allMissions, campaignOf, chaptersOf } from '../content';
 import { EXAM_BANK } from '../content/exam-bank';
 import { GENERATORS } from '../content/drills';
 import { PALESTRA_SKILLS } from '../content/palestra';
@@ -106,12 +106,14 @@ export function chapterComplete(ch: Chapter, completed: readonly string[]): bool
 
 /** Compone la verifica del capitolo: domande sue + ripasso dei precedenti. */
 export function buildChapterTest(chId: string, completed: readonly string[], known: readonly string[], srs: Srs, day: number, rnd: Rnd = Math.random): TestItem[] {
-  const ci = CHAPTERS.findIndex((c) => c.id === chId);
+  // il ripasso pesca dai capitoli precedenti della stessa campagna
+  const list = chaptersOf(campaignOf(chId));
+  const ci = list.findIndex((c) => c.id === chId);
   if (ci < 0) return [];
-  const ch = CHAPTERS[ci];
-  const past = CHAPTERS.slice(0, ci);
+  const ch = list[ci];
+  const past = list.slice(0, ci);
   // le carte disponibili: quelle sbloccate dal capitolo e dai precedenti (anche se non tutte le missioni sono segnate)
-  const ids = [...new Set([...completed, ...CHAPTERS.slice(0, ci + 1).flatMap((c) => c.missions.map((m) => m.id))])];
+  const ids = [...new Set([...completed, ...list.slice(0, ci + 1).flatMap((c) => c.missions.map((m) => m.id))])];
   const cards = buildCards(ids, known);
   const tagOf = (c: Chapter) => `${c.code} · ${c.title}`;
 
@@ -165,7 +167,8 @@ export function practicalPlan(chId: string): { pool: { skill: string; weight: nu
   const pool = [...count].map(([skill, n]) => ({ skill, weight: Math.min(4, n) }));
   const drills = !!GENERATORS[chId]?.length;
   // i capitoli senza sfide proprie, dall'amministrazione in poi, hanno una riparazione nella parte pratica
-  const repair = !drills && CHAPTERS.findIndex((c) => c.id === chId) >= CHAPTERS.findIndex((c) => c.id === 'chAM');
+  const camp = chaptersOf(campaignOf(chId));
+  const repair = !drills && (campaignOf(chId) === 'eh' ? camp.findIndex((c) => c.id === chId) >= 1 : camp.findIndex((c) => c.id === chId) >= camp.findIndex((c) => c.id === 'chAM'));
   return { pool, drills, repair };
 }
 

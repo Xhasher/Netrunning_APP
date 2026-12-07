@@ -1,4 +1,4 @@
-import { CAREER, CHAPTERS, PLANNED, allMissions, findMission } from '../content';
+import { CAMPAIGNS, CAREER, CHAPTERS, PLANNED_BY, allMissions, campaignOf, chaptersOf, findMission, missionsOf } from '../content';
 import { GAMES, generatePhishingCard, generateTriageCard } from '../content/games';
 import { GENERATORS, LEVELS, generateSession, makeRng, type Drill, type Level } from '../content/drills';
 import { SYS_ROOTS } from '../content/world-admin';
@@ -32,7 +32,7 @@ import {
 } from '../game/state';
 import { migrateProgress } from '../game/migrate';
 import { CONFIRM_TEXT, NO_HINTS_UNLOCK, POLICY_NOTE, hintGate, hintPolicy, type HintGate } from '../game/hints';
-import type { Chapter, Mission, QuizStep, Step, TaskStep } from '../game/types';
+import type { CampaignId, Chapter, Mission, QuizStep, Step, TaskStep } from '../game/types';
 import { MANPAGES } from '../engine/manpages';
 import { PROSE_SKIP, cmdName, commandsInLine, commandsInMarkup, taughtBefore } from '../game/commands';
 import { analyze, type Analysis, type LogEntry } from '../game/coach';
@@ -175,6 +175,11 @@ export class App {
       this.save = migrateProgress(this.save);
       writeSave(this.save);
     }
+    // chi giocava prima delle due campagne continua il corso di cyber security
+    if (this.save.campaign === undefined && this.save.handle && this.save.completed.length) {
+      this.save.campaign = 'cyber';
+      writeSave(this.save);
+    }
     if (!this.save.skillsBackfilled) {
       // chi ha già giocato non riparte da zero: le competenze si ricostruiscono dal diario delle missioni
       backfill(this.save.skills, this.save.logs ?? {}, today());
@@ -281,6 +286,10 @@ export class App {
       case 'map':
       case 'handle':
         this.showTitle();
+        return true;
+      case 'campaigns':
+        if (this.save.campaign) this.showMap();
+        else this.showTitle();
         return true;
       case 'operation':
       case 'op-done':
@@ -408,7 +417,7 @@ export class App {
           <p class="disclaimer">Ogni sistema nel gioco è simulato. Usa ciò che impari solo dove hai un'autorizzazione esplicita.</p>
         </div>
       </div>`);
-    node.querySelector('.cta')!.addEventListener('click', () => (this.save.handle ? this.showMap() : this.showHandle()));
+    node.querySelector('.cta')!.addEventListener('click', () => (!this.save.handle ? this.showHandle() : this.save.campaign ? this.showMap() : this.showCampaigns()));
     const video = node.querySelector('video')!;
     video.addEventListener('error', () => video.remove());
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) video.removeAttribute('autoplay');
@@ -444,10 +453,63 @@ export class App {
       }
       this.save.handle = h;
       this.persist();
-      this.showMap();
+      if (this.save.campaign) this.showMap();
+      else this.showCampaigns();
     });
     this.mount('handle', node);
     setTimeout(() => input.focus(), 50);
+  }
+
+  // ------------------------------------------------------------- campagne
+
+  /** La campagna in corso (chi non l'ha ancora scelta è nel corso di cyber security). */
+  private get camp(): CampaignId {
+    return this.save.campaign ?? 'cyber';
+  }
+
+  /** Scelta del percorso: all'inizio del gioco e, in qualsiasi momento, dalla mappa. */
+  private showCampaigns(): void {
+    const s = this.save;
+    const card = (id: CampaignId) => {
+      const c = CAMPAIGNS[id];
+      const ms = missionsOf(id);
+      const done = ms.filter((m) => s.completed.includes(m.id)).length;
+      const next = nextMissionId(s, id);
+      const nextInfo = next ? findMission(next) : null;
+      const state = !done ? 'Inizia da zero' : nextInfo ? `Riprendi da ${nextInfo.chapter.code}.${nextInfo.index + 1} · ${nextInfo.mission.title}` : 'Completata: rigioca quando vuoi';
+      return html`
+        <button class="camp-card camp-${id} ${s.campaign === id ? 'current' : ''}" data-camp="${id}">
+          <span class="cc-k">${s.campaign === id ? 'IN CORSO · ' : ''}${c.short}</span>
+          <span class="cc-tag">${c.tagline}</span>
+          <span class="cc-who">${c.who}</span>
+          <span class="cc-topics">${c.topics}</span>
+          <span class="cc-bar"><span style="width:${ms.length ? Math.round((done / ms.length) * 100) : 0}%"></span></span>
+          <span class="cc-state">${done}/${ms.length} missioni · ${state} ▸</span>
+        </button>`;
+    };
+    const node = el(html`
+      <div class="screen campaigns">
+        <div class="panel">
+          ${s.campaign ? `<button class="iconbtn" data-act="back" aria-label="Torna alla mappa">◂</button>` : ''}
+          <div class="kicker">// scegli il percorso</div>
+          <h2>Che strada vuoi prendere?</h2>
+          <p class="small">Puoi cambiare percorso quando vuoi, dalla mappa: ognuno riprende esattamente da dove l'avevi lasciato. Le competenze, la Memoria e i giochi sono in comune: ciò che impari in un percorso vale anche nell'altro.</p>
+          ${card('cyber')}
+          ${card('eh')}
+          <p class="small">Non sai quale scegliere? La sezione <b>Orientamento</b> ti aiuta a capire quale lavoro della sicurezza fa per te.</p>
+        </div>
+      </div>`);
+    node.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-camp],[data-act]');
+      if (!t) return;
+      if (t.dataset.act === 'back') return this.showMap();
+      const id = t.dataset.camp as CampaignId | undefined;
+      if (!id) return;
+      this.save.campaign = id;
+      this.persist();
+      this.showMap();
+    });
+    this.mount('campaigns', node);
   }
 
   // ------------------------------------------------------------- mappa
@@ -457,9 +519,12 @@ export class App {
     const s = this.save;
     const rank = rankFor(s.xp);
     const pct = rank.next ? Math.round(((s.xp - rank.floor) / (rank.next - rank.floor)) * 100) : 100;
-    const next = nextMissionId(s);
+    const camp = this.camp;
+    const next = nextMissionId(s, camp);
     const nextInfo = next ? findMission(next) : null;
-    const total = allMissions().length;
+    const total = missionsOf(camp).length;
+    const doneHere = missionsOf(camp).filter((m) => s.completed.includes(m.id)).length;
+    const other: CampaignId = camp === 'eh' ? 'cyber' : 'eh';
     const tip = randomTip();
     const due = dueCount(s);
 
@@ -473,6 +538,12 @@ export class App {
             <div class="xpbar"><span style="width:${pct}%"></span></div>
           </div>
         </header>
+        <button class="camp-bar camp-${camp}" data-act="campaigns">
+          <span class="cb-k">PERCORSO</span>
+          <span class="cb-name">${CAMPAIGNS[camp].name}</span>
+          <span class="cb-count">${doneHere}/${total}</span>
+          <span class="cb-switch">Cambia: ${CAMPAIGNS[other].name} ▸</span>
+        </button>
         <nav class="mapnav">
           <button data-act="memory" class="${due ? 'has-due' : ''}">Memoria${due ? `<b class="badge">${due}</b>` : ''}</button>
           <button data-act="ops">Operazioni</button>
@@ -492,7 +563,7 @@ export class App {
               <span class="c-title">${nextInfo.mission.title}</span>
               <span class="c-tag">${inline(nextInfo.mission.tagline)}</span>
             </button>`
-          : `<div class="continue done"><span class="c-kicker">${s.completed.length}/${total} MISSIONI</span>
+          : `<div class="continue done"><span class="c-kicker">${doneHere}/${total} MISSIONI</span>
               <span class="c-title">Hai completato tutte le missioni disponibili!</span>
               <span class="c-tag">Nuovi capitoli sono in arrivo. Intanto prova i laboratori nella sezione Carriera.</span></div>`}
         ${this.save.orient?.choice ? this.mentorCardHtml() : ''}
@@ -504,7 +575,7 @@ export class App {
       </div>`);
 
     const list = node.querySelector('.chapters')!;
-    for (const ch of CHAPTERS) {
+    for (const ch of chaptersOf(camp)) {
       const doneCount = ch.missions.filter((m) => s.completed.includes(m.id)).length;
       const art = el(html`
         <article class="chapter">
@@ -541,7 +612,7 @@ export class App {
       });
       list.appendChild(art);
     }
-    for (const p of PLANNED) {
+    for (const p of PLANNED_BY[camp]) {
       list.appendChild(
         el(html`
           <article class="chapter planned">
@@ -575,6 +646,7 @@ export class App {
       else if (t.dataset.act === 'manual') openManual();
       else if (t.dataset.act === 'games') this.showGames();
       else if (t.dataset.act === 'memory') this.showMemory();
+      else if (t.dataset.act === 'campaigns') this.showCampaigns();
       else if (t.dataset.act === 'exams') this.showExams();
       else if (t.dataset.act === 'skills') this.showSkills();
       else if (t.dataset.act === 'career') this.showCareer();
@@ -1079,6 +1151,12 @@ export class App {
   private showMission(id: string): void {
     const found = findMission(id);
     if (!found || !isUnlocked(this.save, id)) return;
+    // giocare una missione porta nella sua campagna: la mappa riprenderà da lì
+    const missionCamp = campaignOf(found.chapter.id);
+    if (this.save.campaign !== missionCamp) {
+      this.save.campaign = missionCamp;
+      this.persist();
+    }
     if (this.save.warmup && !this.warmed.has(id) && !this.save.completed.includes(id) && !(this.save.progress[id] > 0) && this.save.completed.length >= 2) return this.showWarmup(id);
     const shell = this.ensureShell();
     const term = this.term!;
@@ -1771,8 +1849,9 @@ export class App {
 
   /** Avvia la sfida finale di un capitolo: le sue sfide e quelle dei capitoli precedenti. */
   private startBoss(chId: string): void {
-    const idx = CHAPTERS.findIndex((c) => c.id === chId);
-    const chs = CHAPTERS.slice(0, idx + 1).filter((c) => GENERATORS[c.id]?.length).map((c) => c.id);
+    const list = chaptersOf(campaignOf(chId));
+    const idx = list.findIndex((c) => c.id === chId);
+    const chs = list.slice(0, idx + 1).filter((c) => GENERATORS[c.id]?.length).map((c) => c.id);
     this.startSim(chs, 3, false, undefined, undefined, { kind: 'boss', chapter: chId });
   }
 
@@ -2158,7 +2237,7 @@ export class App {
 
   /** Capitolo a cui si è arrivati: il primo non ancora completo. */
   private reachedChapter(): Chapter | null {
-    return CHAPTERS.find((ch) => ch.missions.some((m) => !this.save.completed.includes(m.id))) ?? null;
+    return chaptersOf(this.camp).find((ch) => ch.missions.some((m) => !this.save.completed.includes(m.id))) ?? null;
   }
 
   /** Il cruscotto del motore di apprendimento, in cima alla pagina Competenze. */
@@ -2954,7 +3033,7 @@ export class App {
   private mentorAdvice() {
     const choice = this.save.orient.choice!;
     const ctx = this.skillCtx();
-    const next = allMissions().find((m) => !this.save.completed.includes(m.id) && isUnlocked(this.save, m.id));
+    const next = missionsOf(this.camp).find((m) => !this.save.completed.includes(m.id) && isUnlocked(this.save, m.id));
     const found = next ? findMission(next.id) : null;
     const chName = (id: string) => {
       const c = CHAPTERS.find((x) => x.id === id);
@@ -3252,7 +3331,7 @@ export class App {
         <p class="small">Hai cambiato versione dell'app e riparti da zero? Segna come già svolti i capitoli che hai completato prima. Ricevi gli XP corrispondenti e le Operazioni collegate si sbloccano.</p>
         <div class="font-row">
           <select class="skip-select" aria-label="Capitoli già completati">
-            ${CHAPTERS.map((ch) => `<option value="${ch.id}">Fino al capitolo ${ch.code} · ${ch.title}</option>`).join('')}
+            ${chaptersOf(this.camp).map((ch) => `<option value="${ch.id}">Fino al capitolo ${ch.code} · ${ch.title}</option>`).join('')}
           </select>
           <button class="ghost" data-act="skip-to">Segna</button>
         </div>
@@ -3348,8 +3427,9 @@ export class App {
       }
       if (act === 'skip-to') {
         const upTo = node.querySelector<HTMLSelectElement>('.skip-select')!.value;
-        const idx = CHAPTERS.findIndex((c) => c.id === upTo);
-        const missions = CHAPTERS.slice(0, idx + 1).flatMap((c) => c.missions).filter((m) => !this.save.completed.includes(m.id));
+        const camps = chaptersOf(campaignOf(upTo));
+        const idx = camps.findIndex((c) => c.id === upTo);
+        const missions = camps.slice(0, idx + 1).flatMap((c) => c.missions).filter((m) => !this.save.completed.includes(m.id));
         if (!missions.length) {
           msg.textContent = 'Quei capitoli risultano già completati.';
           return;

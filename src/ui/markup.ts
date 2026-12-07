@@ -5,6 +5,9 @@ const SPEAKERS: Record<string, { name: string; cls: string }> = {
   rook: { name: 'ROOK', cls: 'rook' },
   mama: { name: 'MAMA', cls: 'mama' },
   luca: { name: 'LUCA', cls: 'luca' },
+  vex: { name: 'VEX', cls: 'vex' },
+  juno: { name: 'JUNO', cls: 'juno' },
+  sato: { name: 'AVV. SATO', cls: 'sato' },
 };
 
 function escapeHtml(s: string): string {

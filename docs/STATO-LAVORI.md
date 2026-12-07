@@ -77,3 +77,7 @@ Annotate alla fine della revisione dei testi, da fare in un secondo momento:
 2. **Argomenti da specializzazione** (oggi esclusi apposta): DLP, MDM/BYOD, honeypot, STIX/TAXII, regole YARA, SBOM, OAuth/SAML in dettaglio, DNSSEC, analisi dei malware oltre a `file` e `strings`.
 3. **Quiz**: abbassare la quota di domande in cui la risposta giusta è la più lunga (ora circa 49%).
 
+## Campagna Ethical hacking (in corso)
+
+Piano, storia, capitoli e fasi in `docs/CAMPAGNA-EH.md`. Fase 1 (struttura a due campagne e capitolo H0) fatta nella 1.35.0. **Prossimo passo: fase 2, capitoli H1-H4**, con le basi superabili con una verifica da chi le ha già fatte nella cyber security.
+

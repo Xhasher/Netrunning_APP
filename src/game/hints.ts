@@ -6,9 +6,12 @@ export type HintPolicy = 'libero' | 'dopo-tentativo' | 'su-richiesta';
 
 const FREE = new Set(['ch01', 'chF', 'ch02', 'ch03']);
 const AFTER_TRY = new Set(['ch04', 'chAM', 'ch05', 'ch06', 'chPY', 'ch07']);
+// campagna di ethical hacking: suggerimenti liberi nel prologo e nelle basi, poi dopo un tentativo
+const FREE_EH = /^chH[0-4]$/;
+const AFTER_TRY_EH = /^chH([5-9]|1[0-1])$/;
 
 export function hintPolicy(chapterId: string): HintPolicy {
-  return FREE.has(chapterId) ? 'libero' : AFTER_TRY.has(chapterId) ? 'dopo-tentativo' : 'su-richiesta';
+  return FREE.has(chapterId) || FREE_EH.test(chapterId) ? 'libero' : AFTER_TRY.has(chapterId) || AFTER_TRY_EH.test(chapterId) ? 'dopo-tentativo' : 'su-richiesta';
 }
 
 /** Tentativi dopo cui un esercizio "senza suggerimenti" li concede comunque, per non restare bloccati. */

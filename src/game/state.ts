@@ -1,6 +1,7 @@
 import type { Learn, Snapshot } from './engine';
 import type { OrientationSave } from './orientation';
-import { allMissions } from '../content';
+import { allMissions, campaignOf, findMission, missionsOf } from '../content';
+import type { CampaignId } from './types';
 import type { LogEntry } from './coach';
 import type { ExamRecord } from './exam';
 import type { Skills } from './skills';
@@ -53,6 +54,8 @@ export interface SaveData {
   orient: OrientationSave;
   /** versione dei contenuti per cui sono scritti i progressi (passi inseriti dopo spostano gli indici) */
   contentVer?: number;
+  /** campagna in corso: cyber security o ethical hacking (null = ancora da scegliere) */
+  campaign?: CampaignId | null;
 }
 
 /** Versione attuale dei contenuti (vedi game/migrate.ts). */
@@ -110,7 +113,8 @@ export function rankFor(xp: number): { name: string; next: number | null; floor:
 
 /** Le missioni si sbloccano in ordine: una è aperta se la precedente è completata (o se è già stata completata). */
 export function isUnlocked(s: SaveData, missionId: string): boolean {
-  const list = allMissions();
+  const found = findMission(missionId);
+  const list = found ? missionsOf(campaignOf(found.chapter.id)) : allMissions();
   const i = list.findIndex((m) => m.id === missionId);
   if (i <= 0) return i === 0;
   // una missione già completata resta sempre rigiocabile, anche se nel corso ne sono state aggiunte di nuove prima
@@ -119,8 +123,9 @@ export function isUnlocked(s: SaveData, missionId: string): boolean {
   return list.slice(i + 1).some((m) => s.completed.includes(m.id));
 }
 
-export function nextMissionId(s: SaveData): string | null {
-  return allMissions().find((m) => !s.completed.includes(m.id))?.id ?? null;
+/** La prossima missione da fare nella campagna indicata (di default quella in corso). */
+export function nextMissionId(s: SaveData, campaign: CampaignId = s.campaign ?? 'cyber'): string | null {
+  return missionsOf(campaign).find((m) => !s.completed.includes(m.id))?.id ?? null;
 }
 
 /** Nome utente valido per Linux: minuscole, cifre, trattino e underscore, inizia con una lettera. */

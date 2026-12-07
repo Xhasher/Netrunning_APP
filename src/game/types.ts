@@ -81,12 +81,16 @@ export interface Mission {
   recap: [string, string][];
 }
 
+export type CampaignId = 'cyber' | 'eh';
+
 export interface Chapter {
   id: string;
   code: string; // es. "01"
   title: string;
   subtitle: string;
   missions: Mission[];
+  /** campagna a cui appartiene (se manca: cyber security) */
+  campaign?: CampaignId;
 }
 
 /** Capitolo futuro, mostrato nella mappa come "in arrivo". */
