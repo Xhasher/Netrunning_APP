@@ -78,6 +78,11 @@ export function addLaboratorioLanterna(sh: Shell): void {
     pages: {
       '/': { body: ['<!DOCTYPE html>', '<html><head><title>MedNet - Prenotazioni</title></head>', '<body>', '  <h1>Prenota la tua visita</h1>', '  <a href="/prenota.php">Prenota</a> · <a href="/supporto/">Area assistenza</a>', '  <!-- MedNet Portale 4.2 build 2071.06 -->', '</body></html>'].join('\n') },
       '/supporto/': { body: '<html><body><h2>Assistenza remota MedNet</h2><form>Utente: <input name="u"> Password: <input type="password" name="p"></form><p>Credenziali nel manuale di installazione.</p></body></html>' },
+      '/robots.txt': { type: 'text/plain', body: ['User-agent: *', 'Disallow: /supporto/', 'Disallow: /export/'].join('\n') },
+      '/export/': { body: ['<html><head><title>Index of /export</title></head><body>', '<h1>Index of /export</h1>', '<pre>', '<a href="prenotazioni-demo.csv">prenotazioni-demo.csv</a>   02-Dic-2077 03:00   4.1K', '<a href="LEGGIMI.txt">LEGGIMI.txt</a>             01-Giu-2071 10:00   0.2K', '</pre></body></html>'].join('\n') },
+      '/export/LEGGIMI.txt': { type: 'text/plain', body: 'Esportazione notturna automatica delle prenotazioni (impostazione predefinita MedNet: attiva).' },
+      '/export/prenotazioni-demo.csv': { type: 'text/csv', body: ['data,ora,paziente,reparto,telefono', '2077-12-03,09:00,Paziente Demo 1,Cardiologia,555-0101', '2077-12-03,09:30,Paziente Demo 2,Pediatria,555-0102'].join('\n') },
+      '/prenota.php': { body: '<html><body><h2>Prenota</h2><form method="POST"><input name="nome"><input type="hidden" name="prezzo" value="35"><button>Conferma</button></form></body></html>' },
     },
   });
   const w = (rel: string, lines: string[]) => sh.localFs.writeFile(`${sh.home}/laboratorio/${rel}`, lines.join('\n') + '\n', mine);

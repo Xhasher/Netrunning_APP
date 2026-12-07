@@ -135,6 +135,10 @@ const SOLUTIONS: Record<string, string[][]> = {
   'chH2-m3': [],
   'chH2-m4': [],
   'chH2-m5': [],
+  'chH3-m1': [],
+  'chH3-m2': [],
+  'chH3-m3': [],
+  'chH3-m4': [],
   'chEH-m1': [],
   'chEH-m2': [],
   'chEH-m3': [],
@@ -382,7 +386,7 @@ describe('ogni missione è completabile', () => {
               const res = sh.run(cmd === '@hash' ? `flag ${DOCM_HASH.slice(0, 8)}` : cmd);
               events = res.events;
               const errs = res.lines.filter((l) => l.cls === 'err').map((l) => l.text);
-              expect(errs, `"${cmd}" ha prodotto errori inattesi`).toEqual(errs.filter((e) => /Permission denied|command not found|not in the sudoers|need to be root/.test(e) || ['cat /etc/shadow', 'cd /root', 'Whoami', 'sha256sum -c SHA256SUMS', 'find / -name passwd 2>/dev/null', 'nmap helix.corp', 'python3 py/rotto.py'].includes(cmd)));
+              expect(errs, `"${cmd}" ha prodotto errori inattesi`).toEqual(errs.filter((e) => /Permission denied|command not found|not in the sudoers|need to be root/.test(e) || ['cat /etc/shadow', 'cd /root', 'Whoami', 'sha256sum -c SHA256SUMS', 'find / -name passwd 2>/dev/null', 'nmap helix.corp', 'python3 py/rotto.py', 'curl -I http://portale.lab/pannello/'].includes(cmd)));
             }
             const out = evaluate(step, events, sh);
             expect(out, `"${cmd}" non dovrebbe dare risposta errata (${step.title})`).not.toBe('wrong-answer');

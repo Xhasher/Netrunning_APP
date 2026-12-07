@@ -9,6 +9,7 @@ import { addHackingFiles } from './chEH-ethical';
 import { addLanternaFiles } from './chH0-lanterna';
 import { addClinicaFiles } from './chH1-terminale';
 import { addLaboratorioLanterna } from './chH2-porte';
+import { addWebLabFiles } from './chH3-web';
 import '../engine/coreutils';
 import '../engine/pycmd';
 import '../engine/manual';
@@ -663,6 +664,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   addLanternaFiles(shell);
   addClinicaFiles(shell);
   addLaboratorioLanterna(shell);
+  addWebLabFiles(shell);
   return shell;
 }
 
