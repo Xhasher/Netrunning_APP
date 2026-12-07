@@ -218,7 +218,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
     ].join('\n'),
     mine,
   );
-  fs.writeFile(`${audit}/menu.txt`, 'Synth-burger ........ 12 €$\nNoodles al neon ...... 9 €$\nBirra Broseph ........ 5 €$\n', mine);
+  fs.writeFile(`${audit}/menu.txt`, 'Synth-burger ........ 12 €$\nNoodles al neon ...... 9 €$\nBirra Bear\'s ........ 5 €$\n', mine);
   fs.writeFile(
     `${audit}/config.bak`,
     ['# configurazione del gestionale (copia di backup)', 'db_host=192.168.1.30', 'db_user=cassa', 'db_password=Sc4ntinat0!2045'].join('\n'),
@@ -1458,7 +1458,7 @@ function addNetDefense(sh: Shell, home: string, mine: { owner: string; group: st
   add('08:58:12', '10.0.3.12', 'a.berg', 'ALLOW', 'news', 'https://nightcity-today.nc/');
   add('09:01:40', '10.0.3.21', 'k.tanaka', 'ALLOW', 'business', 'https://intranet.arasaka-logistics.nc/');
   add('09:03:02', '10.0.3.44', 'r.costa', 'BLOCK', 'malware', 'http://cdn-upd4te.nc:8443/beacon?id=7f3a');
-  add('09:05:10', '10.0.3.33', 'l.moreau', 'BLOCK', 'gambling', 'https://casino-afterlife.nc/');
+  add('09:05:10', '10.0.3.33', 'l.moreau', 'BLOCK', 'gambling', 'https://casino-doppiozero.nc/');
   add('09:08:02', '10.0.3.44', 'r.costa', 'BLOCK', 'malware', 'http://cdn-upd4te.nc:8443/beacon?id=7f3a');
   add('09:09:55', '10.0.3.21', 'k.tanaka', 'ALLOW', 'webmail', 'https://mail.arasaka-logistics.nc/');
   add('09:13:02', '10.0.3.44', 'r.costa', 'BLOCK', 'malware', 'http://cdn-upd4te.nc:8443/beacon?id=7f3a');

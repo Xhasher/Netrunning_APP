@@ -805,7 +805,7 @@ Ci sono **4 problemi** da segnalare con \`report\`.`,
         '%META Author: Jackie',
         '%META Creator Tool: LibreOffice 7.4',
         '%META Comments: x lo staff: wifi "Scantinato-Staff" password Jukebox!77',
-        '%PDF-1.7 (synth-burger, noodles al neon, birra Broseph...)',
+        '%PDF-1.7 (synth-burger, noodles al neon, birra Bear\'s...)',
       ].join('\n'),
       own,
     );

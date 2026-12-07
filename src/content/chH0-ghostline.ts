@@ -223,6 +223,8 @@ Il messaggio dice: Molo 7, dopo mezzanotte.`,
 
 @vex: Hai trovato la strada fin qui leggendo un file nascosto. Bene. Sono Vex. Questa è la **Ghostline**.
 
+@juno: Il tuo nome me l'hanno fatto allo **Short Circuit**, il bar dei netrunner e dei tecnici in Little Europe. Lì dentro si entra solo se qualcuno garantisce per te. Per te ho garantito io: non farmi fare brutta figura.
+
 @vex: A Night City quasi tutti quelli che sanno fare quello che facciamo noi lavorano per una corporazione: proteggono i suoi server, i suoi segreti, i suoi profitti. Noi stiamo dall'altra parte. Portiamo alla luce le falle che le corporazioni non correggono per risparmiare, i dati dei cittadini che vendono, la sorveglianza che qualcuno in Comune finge di non vedere. E difendiamo chi non ha i mezzi per difendersi: la clinica di quartiere, il giornalista, il bar sotto casa tua.
 
 @vex: Il nostro mestiere ha un nome: **ethical hacking**, *hacking etico*. Usare le stesse conoscenze e lo stesso modo di pensare di chi attacca, per uno **scopo**: rendere i sistemi più giusti e più sicuri per tutti, non solo per chi paga. E con metodi che reggono: le fonti aperte, i nostri laboratori, i dispositivi che le vittime ci affidano. Non entriamo di nascosto nei server di nessuno, e tra poco capirai perché.

@@ -28,7 +28,7 @@ export const SC01: Operation = {
   xp: 300,
   brief: `Lunedì, le nove. Mama ha la faccia di chi non ha dormito.
 
-@mama: Il birrificio Broseph mi ha chiamato: il pagamento di sabato non è mai arrivato. Duemilaquattrocento eddies. Il bonifico parte da solo, con l'IBAN scritto nel file dei fornitori sul portatile dell'ufficio. E l'IBAN nel file non è più il loro.
+@mama: Il birrificio Bear's, quello giù nella Glen, mi ha chiamato: il pagamento di sabato non è mai arrivato. Duemilaquattrocento eddies. Il bonifico parte da solo, con l'IBAN scritto nel file dei fornitori sul portatile dell'ufficio. E l'IBAN nel file non è più il loro.
 
 @nyx: Rook ha fatto una **copia del disco** del portatile e l'ha messa sul tuo deck, in \`${BASE}\`. Si lavora sempre su una copia: l'originale resta com'è, perché potrebbe servire alla polizia. La copia è in sola lettura.
 
@@ -46,7 +46,7 @@ export const SC01: Operation = {
     conclusions: [
       { text: 'Jackie ha sbagliato a scrivere l\'IBAN mentre aggiornava il file', after: null },
       { text: 'Il birrificio ha cambiato banca: il file è giusto, il problema è loro', after: null },
-      { text: 'Il file dei fornitori è stato modificato sabato notte e l\'IBAN di Broseph sostituito; dai soli file non si può ancora dire chi è stato', after: 'ch01-m5' },
+      { text: 'Il file dei fornitori è stato modificato sabato notte e l\'IBAN di Bear\'s sostituito; dai soli file non si può ancora dire chi è stato', after: 'ch01-m5' },
       { text: 'Qualcuno con un account nuovo, "tecnico", ha cambiato il file e ha lasciato un programma acceso: non è un errore di un dipendente', after: 'ch03-m3' },
       { text: 'Un intruso è entrato da 203.0.113.140 con la password di Jackie, ha creato l\'account "tecnico", ha cambiato l\'IBAN per dirottare il pagamento e ha lasciato un accesso nascosto', after: 'ch04-m2' },
     ],
@@ -64,10 +64,10 @@ export const SC01: Operation = {
       id: 'iban',
       after: 'ch01-m5',
       time: '01:15',
-      event: 'L\'IBAN di Broseph viene sostituito in fornitori.txt',
+      event: 'L\'IBAN di Bear\'s viene sostituito in fornitori.txt',
       title: 'L\'IBAN inserito al posto di quello vero',
       answers: ['NC99 6666 0101 2045 1313', 'nc99666601012077 1313', 'nc996666010120771313'],
-      hints: ['Confronta la riga di Broseph nei due file: quello attuale e la copia nascosta.', `cat ${BASE}/home/jackie/Documenti/fornitori.txt`, 'report NC99 6666 0101 2045 1313'],
+      hints: ['Confronta la riga di Bear\'s nei due file: quello attuale e la copia nascosta.', `cat ${BASE}/home/jackie/Documenti/fornitori.txt`, 'report NC99 6666 0101 2045 1313'],
       explain: 'Era `NC77 0420 1984 0000 5521`, ora è `NC99 6666 0101 2045 1313`. E guarda con `ls -l` la data del file: **15 novembre, 01:15**. Sabato notte, a bar chiuso. Questo è il primo punto della timeline.',
     },
     {
@@ -134,7 +134,7 @@ export const SC01: Operation = {
       explain: 'L\'impronta di `sync` coincide con quella di **NightTunnel**, un programma di accesso remoto già visto in altri attacchi. Gli **indicatori di compromissione** condivisi tra aziende (impronte, indirizzi, nomi) servono proprio a riconoscere in un attimo un attrezzo già noto.',
     },
   ],
-  debrief: `@nyx: Ecco cosa hai ricostruito. Mama ora sa cosa dire alla banca, alla polizia e a Broseph.
+  debrief: `@nyx: Ecco cosa hai ricostruito. Mama ora sa cosa dire alla banca, alla polizia e a Bear's.
 
 Le azioni da consigliare:
 - **subito**: avvisare la banca per tentare di bloccare il bonifico; denuncia alla Polizia Postale, con la copia del disco e il registro delle prove
@@ -151,19 +151,19 @@ Le azioni da consigliare:
       'NOTA-DI-MAMA.txt',
       [
         'Lunedì mattina, 08:30.',
-        'Broseph dice che il pagamento di sabato (2.400 eb) non è arrivato.',
+        'Bear\'s dice che il pagamento di sabato (2.400 eb) non è arrivato.',
         'Il bonifico automatico usa l\'IBAN scritto in home/jackie/Documenti/fornitori.txt.',
         'Venerdì sera il file era giusto: l\'ho controllato io.',
         'Sul portatile lavoriamo io e Jackie. Nessun altro.',
         '-- Mama',
       ].join('\n') + '\n',
     );
-    const rows = (broseph: string) =>
-      ['FORNITORI - Lo Scantinato', '', 'Birrificio Broseph     IBAN ' + broseph, 'Noodle Kenji           IBAN NC12 3300 4411 0000 7788', 'Ottica Neon (magliette) IBAN NC45 9090 1212 0000 3434'].join('\n') + '\n';
+    const rows = (bears: string) =>
+      ['FORNITORI - Lo Scantinato', '', 'Birrificio Bear\'s      IBAN ' + bears, 'Noodle Kenji           IBAN NC12 3300 4411 0000 7788', 'Ottica Neon (magliette) IBAN NC45 9090 1212 0000 3434'].join('\n') + '\n';
     w('home/jackie/Documenti/fornitori.txt', rows('NC99 6666 0101 2045 1313'), { perms: 'rw-rw-rw-', mtime: 'Nov 15 01:15', owner: 'jackie' });
     w('home/jackie/Documenti/.fornitori.txt.bak', rows('NC77 0420 1984 0000 5521'), { perms: 'rw-r--r--', mtime: 'Nov 10 18:02', owner: 'jackie' });
     w('home/jackie/Documenti/menu-autunno.txt', 'Zuppa di miso sintetica\nNoodles al neon\n', { mtime: 'Nov 12 16:40', owner: 'jackie' });
-    w('home/mama/promemoria.txt', 'Pagare Broseph sabato (automatico)\nChiamare il tecnico del jukebox\n', { mtime: 'Nov 13 11:05', owner: 'mama' });
+    w('home/mama/promemoria.txt', 'Pagare Bear\'s sabato (automatico)\nChiamare il tecnico del jukebox\n', { mtime: 'Nov 13 11:05', owner: 'mama' });
     w(
       'etc/passwd',
       [

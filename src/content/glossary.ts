@@ -98,6 +98,8 @@ export const GLOSSARY: GlossaryEntry[] = [
 
   // --- reti
   { term: 'eddies', def: 'Nel mondo di gioco: gli eurodollari (o eurobuck, sigla eb), la valuta di Night City.' },
+  { term: 'Short Circuit', def: 'Nel mondo di gioco: il bar dei netrunner e dei tecnici in Little Europe. Si entra solo se qualcuno garantisce per te.' },
+  { term: 'Forlorn Hope', def: 'Nel mondo di gioco: il bar di Night City dove vanno i solitari, chi lavora per conto suo e non gioca secondo le regole delle corporazioni.' },
   { term: 'DataKrash', def: 'Nel mondo di gioco: il crollo della vecchia Rete globale nel 2022, infettata da virus impossibili da ripulire. Le reti di Night City nel 2045 sono state ricostruite con i protocolli di sempre (TCP/IP, DNS, HTTP).' },
   { term: 'rete', exact: true, def: 'Un insieme di dispositivi collegati che si scambiano dati.' },
   { term: 'LAN', exact: true, def: 'Local Area Network: la rete locale, come quella di casa o di un ufficio.' },

@@ -360,3 +360,11 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
 - Il cliente del pentest (capitoli PT e EH) è **Raven Microcybernetics**.
 - La valuta torna a chiamarsi **eddies**: gli eurodollari (eurobuck, eb). Voce nuova nel glossario.
 - Il collettivo della campagna EH si chiama **Ghostline**: la cartella di partenza è `ghostline/`, il segno lasciato nei messaggi è un piccolo fantasma disegnato con la tastiera, e il motto è "Passiamo dove nessuno guarda e portiamo a galla quello che vogliono tenere al buio".
+
+## Rivisto nella 1.38.2 (luoghi di Night City)
+
+- Il birrificio di Mama (scena del crimine del capitolo 1, menu del bar) è **Bear's**, nella Glen.
+- Il sito di scommesse nei log del proxy non usa più il nome dell'Afterlife, che a Night City è un bar.
+- **Short Circuit**, il bar dei netrunner in Little Europe: è lì che Juno ha sentito il tuo nome, nel prologo della campagna EH.
+- **Forlorn Hope**, il bar dei solitari: è lì che Rook riceve il contratto del primo pentest in solitaria.
+- Short Circuit e Forlorn Hope hanno una voce nel glossario.
