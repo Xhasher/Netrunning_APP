@@ -8,6 +8,7 @@ import { addWeekFiles } from './chSJ-settimana';
 import { addHackingFiles } from './chEH-ethical';
 import { addLanternaFiles } from './chH0-lanterna';
 import { addClinicaFiles } from './chH1-terminale';
+import { addLaboratorioLanterna } from './chH2-porte';
 import '../engine/coreutils';
 import '../engine/pycmd';
 import '../engine/manual';
@@ -661,6 +662,7 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   addHackingFiles(shell);
   addLanternaFiles(shell);
   addClinicaFiles(shell);
+  addLaboratorioLanterna(shell);
   return shell;
 }
 

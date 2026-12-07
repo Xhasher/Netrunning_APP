@@ -8,6 +8,8 @@ export interface Port {
   title?: string;
   /** FTP con accesso anonimo: i file visibili (script ftp-anon) */
   anon?: string[];
+  /** ciò che il servizio scrive appena ci si collega (nc HOST PORTA) */
+  banner?: string[];
 }
 
 export interface Host {

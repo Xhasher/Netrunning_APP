@@ -553,9 +553,10 @@ function nc(c: Ctx): number {
   const args = c.args.filter((a) => !a.startsWith('-'));
   const [target, portS] = args;
   const port = Number(portS);
-  if (!c.args.some((a) => /^-[zv]+$/.test(a) && a.includes('z')) || !target || !Number.isInteger(port)) {
-    c.err('Usage: nc -zv HOST PORTA');
-    c.info('💡 In questo deck nc serve a verificare se una porta è aperta: nc -zv jukebox.lan 22');
+  const zero = c.args.some((a) => /^-[zv]+$/.test(a) && a.includes('z'));
+  if (!target || !Number.isInteger(port)) {
+    c.err('Usage: nc [-zv] HOST PORTA');
+    c.info('💡 nc -zv HOST PORTA verifica se una porta è aperta; nc HOST PORTA si collega e mostra cosa risponde il servizio (il suo banner).');
     return 1;
   }
   const res = lookup(c.sh.net, target);
@@ -568,6 +569,15 @@ function nc(c: Ctx): number {
     return 1;
   }
   const open = res.host?.ports.find((x) => x.port === port);
+  if (open && !zero) {
+    // senza -z: ci si collega davvero e si legge il "biglietto da visita" del servizio
+    const lines = open.banner ?? (open.version ? [open.version] : []);
+    if (lines.length) for (const l of lines) c.out(l);
+    else c.info('(connessione aperta: questo servizio non scrive niente finché non gli si parla)');
+    c.info('💡 Nel deck la connessione si chiude subito: non si inviano password né comandi. Hai letto il banner, ed è quello che serve.');
+    c.emit({ type: 'command', name: 'nc-banner', args: [target, String(port)], ok: true });
+    return 0;
+  }
   if (open) {
     c.out(`Connection to ${target} (${res.ip}) ${port} port [tcp/${open.service}] succeeded!`, 'ok');
     c.emit({ type: 'command', name: 'nc-open', args: [target, String(port)], ok: true });

@@ -566,7 +566,6 @@ Un **ransomware** è un programma malevolo che rende i file illeggibili e chiede
 
 /** I capitoli della campagna di ethical hacking non ancora pubblicati, mostrati come "in arrivo". */
 export const PLANNED_EH: PlannedChapter[] = [
-  { code: 'H2', title: 'Bussare alle porte', subtitle: 'Reti, porte e servizi, nel laboratorio della Lanterna', topics: ['indirizzi IP, DNS e porte', 'nmap sul portale MedNet comprato per il laboratorio', 'banner, versioni e cosa rivelano'] },
   { code: 'H3', title: 'Il web dall\'altra parte', subtitle: 'Come parla un sito, visto da chi lo mette alla prova', topics: ['HTTP, curl e header', 'cookie e sessioni', 'l\'idea del proxy (Burp)'] },
   { code: 'H4', title: 'Attrezzi propri', subtitle: 'Bash e Python per chi lavora senza i soldi delle corporazioni', topics: ['variabili, cicli e condizioni', 'piccoli strumenti fatti da te', 'leggere migliaia di righe in un secondo'] },
   { code: 'H5', title: 'Prove che reggono', subtitle: 'Metodo, appunti, catena di custodia e report', topics: ['come si lavora senza dare appigli agli avvocati', 'impronte e catena di custodia', 'il report che un giornalista può pubblicare'] },
