@@ -102,6 +102,10 @@ doc('cd', {
     ['cd /var/log && cd ../../etc && pwd', 'percorso relativo: sale di due livelli (da /var/log a /) ed entra in etc'],
     ['cd ~/siem/allegati', 'parti dalla home con la tilde'],
     ['cd /etc && cd - && pwd', 'vai in /etc, torna indietro con - e verifica'],
+    ['cd ../..', 'sale di due livelli con un solo comando'],
+    ['cd missioni ; ls', 'due comandi in fila: il secondo parte comunque'],
+    ['cd missioni && cat benvenuto.txt', 'entra e, solo se ci riesce, legge il file'],
+    ['cd .. && ls', 'sale di un livello e, se ci riesce, elenca'],
   ],
   notes: [
     'Premi TAB per completare i nomi: eviti errori e vedi subito se la cartella esiste.',

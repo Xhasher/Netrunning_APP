@@ -11,6 +11,7 @@
 //   automatico prima dell'esercizio: qui i compiti dicono cosa fare e perché, nella storia
 
 import type { Chapter } from '../game/types';
+import { CHAIN_CYBER, chainMission } from './chain';
 
 const isCmd = (name: string) => (ev: { type: string; name?: string; ok?: boolean }) =>
   ev.type === 'command' && ev.name === name && ev.ok === true;
@@ -920,6 +921,8 @@ tree laboratorio
         ['log', 'file in cui un programma annota ciò che succede'],
       ],
     },
+
+    chainMission(CHAIN_CYBER),
 
     // ------------------------------------------------------------------ 1.6 esame
     {

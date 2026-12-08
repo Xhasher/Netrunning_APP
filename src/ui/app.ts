@@ -49,6 +49,7 @@ import { JOBS, JOBS_CHECKED, MARKET } from '../content/jobs';
 import { SyncError, describe as describeSave, deviceName, loadCloud, saveCloud, syncOnce, type CloudConfig } from '../game/sync';
 import { annotateGlossary, bindGlossarySearch, glossaryHtml, installGlossary } from './glossary';
 import { openManual } from './manual';
+import { Assistant } from './assistant';
 import { dueCount, renderMemoryHome } from './memory';
 import { inline, renderMarkup } from './markup';
 import { TerminalView, termLook, type PromptStyle } from './terminal';
@@ -122,6 +123,8 @@ export class App {
   private pristineFor: string | null = null;
   private term: TerminalView | null = null;
   private run: MissionRun | null = null;
+  private bit: Assistant | null = null;
+  private bitErr: { err: string; line: string } | null = null;
   private sim: {
     drills: Drill[];
     idx: number;
@@ -1288,6 +1291,20 @@ export class App {
     node.querySelector('.term-area')!.appendChild(term.el);
     node.querySelector('[data-act="map"]')!.addEventListener('click', () => this.showMap());
     this.addManualButton(node);
+    this.bit = null;
+    this.bitErr = null;
+    if (this.save.assistant !== false) {
+      this.bit = new Assistant({
+        ctx: () => (this.run ? { steps: this.run.mission.steps, at: this.run.step } : null),
+        lastError: () => this.bitErr,
+      });
+      node.appendChild(this.bit.el);
+      if (!this.save.bitGreeted) {
+        this.save.bitGreeted = true;
+        this.persist();
+        setTimeout(() => this.bit?.greet(), 900);
+      }
+    }
     this.mount('mission', node);
     this.renderStep();
   }
@@ -1436,6 +1453,7 @@ export class App {
     r.hintNote = false;
     r.quizPicked = null;
     r.minimized = false;
+    this.bit?.onStep();
     this.renderStep();
   }
 
@@ -1682,6 +1700,9 @@ export class App {
     const done = this.stepIsDone();
     const outcome = evaluate(done ? undefined : step, events, this.shell!);
     this.logCommand(outcome, events);
+    const lr = this.shell!.lastRun;
+    if (lr?.err) this.bitErr = { err: lr.err, line: lr.line };
+    this.bit?.onCommand(outcome === 'pass' ? null : lr?.err ?? null);
     if (outcome === 'pass') {
       term.system('✔ OBIETTIVO COMPLETATO', 'ok');
       this.creditMission(step);
@@ -3415,6 +3436,13 @@ export class App {
           <span>Transizioni e animazioni (si spengono da sole se il telefono è impostato per ridurre il movimento)</span>
         </label>
       </section>
+      <section class="setting">
+        <h3>Assistente</h3>
+        <label class="toggle">
+          <input type="checkbox" data-act="assistant" ${this.save.assistant !== false ? 'checked' : ''} />
+          <span>Bit, il drone che nelle missioni risponde alle domande sulla lezione e spiega gli errori</span>
+        </label>
+      </section>
       <section class="setting cloud">
         <h3>Gioca su più dispositivi</h3>
         ${this.cloudHtml()}
@@ -3488,6 +3516,11 @@ export class App {
         if (!confirm('Scollegare questo dispositivo dal salvataggio nel cloud? I progressi restano sia qui sia su GitHub.')) return;
         saveCloud(null);
         this.showSettings();
+        return;
+      }
+      if (act === 'assistant') {
+        this.save.assistant = (e.target as HTMLInputElement).checked;
+        this.persist();
         return;
       }
       if (act === 'effects') {

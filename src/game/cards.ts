@@ -226,6 +226,7 @@ export function buildCards(completed: readonly string[], known: readonly string[
   const missions = allMissions();
   const cmds = unlockedCommands(completed, known, prefer);
   const taught = taughtFlags(completed);
+  const chainTaught = missions.some((m) => done.has(m.id) && missionCodeLines(m).some((l) => /&&/.test(l)));
   const names = [...cmds.keys()].filter((c) => COMMANDS[c] && MANPAGES[c]?.short);
   const allFlags = new Set<string>();
   for (const c of cmds.keys()) for (const [k] of MANPAGES[c]?.options ?? []) if (!k.includes(' / ')) allFlags.add(flagOf(k));
@@ -311,6 +312,8 @@ export function buildCards(completed: readonly string[], known: readonly string[
       // solo gli esempi con una consegna completa (cosa fare e con quali file): vedi extasks.ts
       const task = EX_TASKS[line];
       if (!task || !exampleOk(line, desc)) return;
+      // più comandi in una riga (; e &&) solo dopo la missione che li spiega
+      if (!chainTaught && /&&|;/.test(line.replace(/"[^"]*"|'[^']*'/g, ''))) return;
       const used = commandsInLine(line);
       if (!used.every((c) => cmds.has(c) || c === 'assign' || c === 'script')) return;
       // si chiede di ricomporre o scrivere solo ciò che il corso ha mostrato: niente opzioni mai viste

@@ -3773,3 +3773,206 @@ button.small {
   border-radius: 50%;
   border: 1px solid var(--line);
 }
+
+/* ------------------------------------------------------------------ Bit, l'assistente */
+.screen.mission {
+  position: relative;
+}
+
+.bit {
+  position: absolute;
+  right: 0.6rem;
+  bottom: calc(var(--safe-bottom) + 4.4rem);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.bit > * {
+  pointer-events: auto;
+}
+
+.bit-btn {
+  width: 3rem;
+  height: 3rem;
+  padding: 0.35rem;
+  border-radius: 50%;
+  border: 1px solid var(--cyan-dim);
+  background: rgba(13, 14, 22, 0.88);
+  color: var(--cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+  opacity: 0.8;
+}
+
+.bit.open .bit-btn,
+.bit.talking .bit-btn {
+  opacity: 1;
+}
+
+.bit-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fx .bit-btn {
+  animation: bit-hover 3.2s ease-in-out infinite;
+}
+
+.fx .bit.talking .bit-eye {
+  animation: bit-blink 1.4s steps(2) infinite;
+}
+
+@keyframes bit-hover {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes bit-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.bit-bubble {
+  max-width: min(16rem, 70vw);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--cyan-dim);
+  border-radius: 0.8rem 0.8rem 0.2rem 0.8rem;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.bit-panel {
+  width: min(24rem, calc(100vw - 1.2rem));
+  max-height: min(30rem, 62dvh);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--cyan-dim);
+  border-radius: 0.8rem;
+  background: var(--panel);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.bit-panel[hidden],
+.bit-bubble[hidden] {
+  display: none;
+}
+
+.bit-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--cyan);
+}
+
+.bit-head div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--display);
+  letter-spacing: 0.08em;
+}
+
+.bit-head small {
+  color: var(--muted);
+  letter-spacing: 0;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+}
+
+.bit-ava {
+  width: 2rem;
+  height: 2rem;
+}
+
+.bit-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.bit-body p {
+  margin: 0 0 0.6rem;
+}
+
+.bit-body ul {
+  margin: 0 0 0.6rem;
+  padding-left: 1.1rem;
+}
+
+.bit-q {
+  color: var(--yellow);
+  font-style: italic;
+}
+
+.bit-refs,
+.bit-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.bit-chips {
+  padding: 0.5rem 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.bit-refs button,
+.bit-chips button {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.bit-chips button:active,
+.bit-refs button:active {
+  border-color: var(--cyan);
+}
+
+.bit-ask {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem 0.6rem;
+}
+
+.bit-ask input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.bit-ask button {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--cyan-dim);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--cyan);
+}

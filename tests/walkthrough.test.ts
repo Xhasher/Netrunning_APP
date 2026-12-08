@@ -194,6 +194,8 @@ const SOLUTIONS: Record<string, string[][]> = {
     ['tar -tzf ~/debug-20771112.tgz'],
     ['@sudonano /etc/crontab|# /etc/crontab\n17 *  * * *  root  cd / && run-parts --report /etc/cron.hourly\n15 1,13 * * *  root  /usr/local/bin/backup.sh\n*/5 * * * *  root  /opt/app/esporta.sh >> /var/log/app/debug.log\n'],
   ],
+  'ch01-m7': [['cd', 'cd deposito/scaffale/cassa'], ['cd ../..'], ['cd ~ ; ls deposito'], ['cd magazino && ls'], ['cd deposito/scaffale/cassa && cat biglietto.txt'], ['cd .. && ls'], ['cd ../.. && pwd'], ['cd ~/deposito/scaffale && cat etichetta.txt && cd ~']],
+  'chH1-m6': [['cd', 'cd ghostline/archivio/clinica/referti'], ['cd ../..'], ['cd ~ ; ls ghostline/archivio'], ['cd magazino && ls'], ['cd ghostline/archivio/clinica/referti && cat nota.txt'], ['cd .. && ls'], ['cd ../.. && pwd'], ['cd ~/ghostline/archivio/clinica && cat indice.txt && cd ~']],
   'ch01-m6': [
     ['cd laboratorio', 'mkdir appunti'],
     ['echo "ls elenca i file" > appunti/comandi.txt', 'echo "cd cambia cartella" >> appunti/comandi.txt'],
@@ -391,7 +393,7 @@ describe('ogni missione è completabile', () => {
               const res = sh.run(cmd === '@hash' ? `flag ${DOCM_HASH.slice(0, 8)}` : cmd);
               events = res.events;
               const errs = res.lines.filter((l) => l.cls === 'err').map((l) => l.text);
-              expect(errs, `"${cmd}" ha prodotto errori inattesi`).toEqual(errs.filter((e) => /Permission denied|command not found|not in the sudoers|need to be root|Connection refused/.test(e) || ['cat /etc/shadow', 'cd /root', 'Whoami', 'sha256sum -c SHA256SUMS', 'find / -name passwd 2>/dev/null', 'nmap helix.corp', 'python3 py/rotto.py', 'curl -I http://portale.lab/pannello/'].includes(cmd)));
+              expect(errs, `"${cmd}" ha prodotto errori inattesi`).toEqual(errs.filter((e) => /Permission denied|command not found|not in the sudoers|need to be root|Connection refused/.test(e) || ['cat /etc/shadow', 'cd /root', 'Whoami', 'sha256sum -c SHA256SUMS', 'find / -name passwd 2>/dev/null', 'nmap helix.corp', 'python3 py/rotto.py', 'curl -I http://portale.lab/pannello/', 'cd magazino && ls'].includes(cmd)));
             }
             const out = evaluate(step, events, sh);
             expect(out, `"${cmd}" non dovrebbe dare risposta errata (${step.title})`).not.toBe('wrong-answer');

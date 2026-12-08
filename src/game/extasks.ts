@@ -4,6 +4,10 @@
 // buildOnly: dentro c'è un programma (awk, sed, python...): solo a pezzi, mai da scrivere a memoria.
 
 export const EX_TASKS: Record<string, { task: string; buildOnly?: boolean }> = {
+  "cd ../..": { task: "Risali di due livelli con un solo comando" },
+  "cd missioni ; ls": { task: "In una riga: entra in `missioni`, poi elenca il contenuto, con il separatore che esegue il secondo comando in ogni caso" },
+  "cd missioni && cat benvenuto.txt": { task: "In una riga: entra in `missioni` e, solo se ci riesci, leggi `benvenuto.txt`" },
+  "cd .. && ls": { task: "In una riga: sali di un livello e, solo se ci riesci, elenca il contenuto" },
   "!!": { task: "Ripeti l'ultimo comando che hai dato, con la scorciatoia della cronologia" },
   "[ -f README.txt ] && echo \"esiste\"": { task: "Stampa `esiste` solo se il file `README.txt` c'è (un test tra parentesi quadre, poi &&)", buildOnly: true },
   "[ 5 -gt 3 ] && echo \"5 è maggiore di 3\"": { task: "Verifica con un test che 5 sia maggiore di 3 e, solo se è vero, stampa `5 è maggiore di 3`", buildOnly: true },

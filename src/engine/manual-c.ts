@@ -578,6 +578,25 @@ doc('jolly', {
   see: ['ls', 'find', 'rm'],
 });
 
+doc('concatena', {
+  cat: SH,
+  short: 'concetto: più comandi in una riga (; e &&)',
+  synopsis: 'COMANDO1 ; COMANDO2 · COMANDO1 && COMANDO2 · COMANDO1 || COMANDO2',
+  description: [
+    'Più comandi si possono scrivere sulla stessa riga. Il terminale li esegue da sinistra a destra, ognuno nella cartella in cui ti ha lasciato il precedente.',
+    '; (punto e virgola) esegue il secondo comando SEMPRE, anche se il primo è fallito. && esegue il secondo SOLO se il primo è riuscito. || esegue il secondo solo se il primo è fallito.',
+    'Quando il secondo comando dipende dal primo (entrare in una cartella e poi lavorarci) usa &&: se il cd sbaglia, il resto non parte nella cartella sbagliata.',
+  ],
+  examples: [
+    ['cd missioni ; ls', 'vai in missioni, poi elenca (anche se cd fallisce)'],
+    ['cd missioni && cat benvenuto.txt', 'entra e, solo se ci riesci, leggi'],
+    ['mkdir prove && cd prove && pwd', 'crea, entra, verifica: si ferma al primo errore'],
+    ['ls magazino 2>/dev/null || echo "cartella sbagliata"', 'con || un messaggio quando il primo comando fallisce'],
+  ],
+  notes: ['Non confondere && con la pipe |: la pipe passa l\'OUTPUT di un comando al successivo, && decide solo SE il successivo parte.'],
+  see: ['cd', 'pipe'],
+});
+
 // ---------------------------------------------------------------- gioco
 
 doc('flag', { cat: 'Gioco', description: ['Comando del gioco: nelle gare CTF ("Capture The Flag") si cercano codici segreti nel formato NC{...}. Con flag RISPOSTA invii la risposta a una domanda della missione.'], game: true });

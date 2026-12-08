@@ -377,3 +377,13 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
 - "Quale comando serve a questo?": un comando che fa lo stesso lavoro (`ss`/`netstat`, `nslookup`/`dig`...) non compare più tra le alternative sbagliate, e se lo scrivi viene accettato.
 - L'etichetta in alto (Riconosci / Ricomponi / Scrivi) segue l'esercizio vero; l'intestazione delle Riparazioni non mostra più "cap ·" vuoto.
 - Riletti a uno a uno anche le sfide generate di Palestra, Simulazioni e Riparazioni (214 consegne) e i giochi Architetto di rete, Phishing e Turno al SOC: dicono già cosa fare e con quali dati.
+
+## Aggiunto nella 1.39 (più comandi in una riga, assistente Bit)
+
+- **Nuova missione "Una riga, più comandi"** in tutte e due le campagne (cap 01, dopo il collega del magazzino; cap H1, prima di chH1-m2). Si parte piano: `cd` con un percorso di tre cartelle, poi `cd ../..` per risalire di due livelli, poi `;` (`cd ~ ; ls deposito`), poi il suo difetto (i comandi partono anche dopo un errore) e `&&` che lo ripara (`cd magazino && ls` fallisce senza fare danni). Seguono `cd … && cat file`, `cd .. && ls`, `cd ../.. && pwd`, un quiz su `cd cartella ; rm *` (perché è pericoloso) e uno sulla lettura di una riga lunga, e un finale con tre comandi uniti da `&&`.
+- Scheda **concatena** nel Manuale (`;`, `&&`, `||`, differenza con la pipe) e nuovi esempi in `cd`.
+- **Palestra**: nuova competenza "concatena" con tre esercizi (cd + cat, mkdir + cd + pwd, cd + rm prudente).
+- **Memoria**: carte "Scrivi il comando" per `cd ../..`, `cd missioni ; ls`, `cd missioni && cat benvenuto.txt`, `cd .. && ls`; le carte con `;` o `&&` compaiono solo dopo la missione che li spiega.
+- **Bit, l'assistente**: un piccolo drone in basso a destra nelle missioni. Toccandolo si apre un fumetto con quattro domande pronte (Cosa devo fare? · Comandi della lezione · Parole difficili · Cosa vuol dire l'errore?) e una casella per le domande libere ("a cosa serve &&?", "cos'è la tilde?", un messaggio d'errore incollato). Risponde solo con ciò che la missione ha già spiegato, il glossario e il Manuale, con i pulsanti per aprire la scheda giusta. Non dà mai la soluzione del passo e non ripete l'obiettivo (i comandi coperti resterebbero scoperti): per quella c'è Suggerimento.
+- Dopo **due errori di fila** Bit si affaccia con un fumetto e, se lo tocchi, traduce l'errore in parole semplici; se la riga usava `&&` spiega che il resto non è partito, se usava `;` avverte che è partito lo stesso.
+- Si spegne in Impostazioni → Assistente.

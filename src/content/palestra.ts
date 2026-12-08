@@ -1678,7 +1678,68 @@ const SECOND: PalEx[] = [
   },
 ];
 
-export const PALESTRA: PalEx[] = [...NAV, ...FILEOPS, ...TEXT, ...CRYPTO, ...ADMIN, ...NMAP, ...PWSH, ...SECOND];
+// ---------------------------------------------------------------- più comandi in una riga
+
+const CHAIN: PalEx[] = [
+  {
+    id: 'chain-cat',
+    skill: 'concatena',
+    lv: 1,
+    make: (c) => {
+      const [a, b] = uniqName(c.r, 2);
+      const f = `${c.r.pick(FILES)}.txt`;
+      const code = CODE(c.r);
+      write(c, `${a}/${b}/${f}`, `codice: ${code}\n`);
+      return {
+        title: 'Entra e leggi',
+        prompt: `In **una sola riga**, entra in \`${c.dir}/${a}/${b}\` e, solo se ci riesci, leggi \`${f}\`. L'esercizio vale solo se i due comandi sono sulla stessa riga.`,
+        hints: ['Due comandi, cd e cat, uniti da && (esegue il secondo solo se il primo è riuscito).', `cd ${c.dir}/${a}/${b} && cat ${f}`],
+        state: (sh) => sh.history.some((l) => /\bcd\b[^;&|]*&&\s*cat\b/.test(l) && l.includes(f) && l.includes(`${a}/${b}`)),
+        solve: [`cd ${c.dir}/${a}/${b} && cat ${f}`, 'cd'],
+      };
+    },
+  },
+  {
+    id: 'chain-mkdir',
+    skill: 'concatena',
+    lv: 2,
+    make: (c) => {
+      const d = `caso_${c.r.int(100, 999)}`;
+      mkdir(c);
+      const target = abs(c, d);
+      return {
+        title: 'Crea, entra, verifica',
+        prompt: `Con **una sola riga** e due \`&&\`: crea la cartella \`${c.dir}/${d}\`, entraci e stampa dove sei con \`pwd\`.`,
+        hints: ['Tre comandi: mkdir, cd e pwd, uniti da &&.', `mkdir ${c.dir}/${d} && cd ${c.dir}/${d} && pwd`],
+        state: (sh) => sh.cwd === target && sh.history.some((l) => (l.match(/&&/g) ?? []).length >= 2 && /\bmkdir\b/.test(l) && /\bpwd\b/.test(l)),
+        solve: [`mkdir ${c.dir}/${d} && cd ${c.dir}/${d} && pwd`],
+      };
+    },
+  },
+  {
+    id: 'chain-sicuro',
+    skill: 'concatena',
+    lv: 3,
+    make: (c) => {
+      const tmps = uniqName(c.r, c.r.int(3, 5)).map((w) => `${w}.tmp`);
+      const keep = uniqName(c.r, 2, FILES).map((w) => `${w}.txt`);
+      for (const f of tmps) write(c, `temporanei/${f}`, 'x\n');
+      for (const f of keep) write(c, f, 'da tenere\n');
+      return {
+        title: 'Pulizia senza rischi',
+        prompt: `In \`${c.dir}/temporanei\` ci sono file \`.tmp\` da cancellare. Fallo in **una sola riga**: entra nella cartella e cancella i \`*.tmp\`, in modo che, se il \`cd\` fallisse, \`rm\` **non parta**. I file in \`${c.dir}\` devono restare.`,
+        hints: ['Con ; rm partirebbe anche dopo un cd fallito, nella cartella sbagliata. Serve &&.', `cd ${c.dir}/temporanei && rm *.tmp`],
+        state: (sh) =>
+          tmps.every((f) => !sh.fs.get(abs(c, `temporanei/${f}`))) &&
+          keep.every((f) => isFile(sh, abs(c, f))) &&
+          sh.history.some((l) => /\bcd\b[^;&]*&&\s*rm\b/.test(l)),
+        solve: [`cd ${c.dir}/temporanei && rm *.tmp`, 'cd'],
+      };
+    },
+  },
+];
+
+export const PALESTRA: PalEx[] = [...NAV, ...CHAIN, ...FILEOPS, ...TEXT, ...CRYPTO, ...ADMIN, ...NMAP, ...PWSH, ...SECOND];
 
 /** Comandi con almeno un esercizio, in ordine di corso. */
 export const PALESTRA_SKILLS: string[] = [...new Set(PALESTRA.map((e) => e.skill))];

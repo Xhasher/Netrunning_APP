@@ -39,7 +39,7 @@ export type StateIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Moduli della nuova architettura e competenze che contengono. */
 export const MODULES: { id: string; name: string; core: boolean; skills: string[] }[] = [
-  { id: 'M0', name: 'Primo contatto', core: true, skills: ['whoami', 'hostname', 'pwd', 'ls', 'cd', 'cat', 'man', 'help', 'history', 'clear', 'echo'] },
+  { id: 'M0', name: 'Primo contatto', core: true, skills: ['whoami', 'hostname', 'pwd', 'ls', 'cd', 'cat', 'concatena', 'man', 'help', 'history', 'clear', 'echo'] },
   { id: 'M1', name: 'File e testo', core: true, skills: ['mkdir', 'touch', 'cp', 'mv', 'rm', 'rmdir', 'tree', 'redirezioni', 'find', 'grep', 'pipe', 'head', 'tail', 'wc', 'sort', 'uniq', 'cut', 'diff', 'tee', 'tar', 'file', 'stat', 'which', 'jolly'] },
   { id: 'M2', name: 'Amministrare Linux', core: true, skills: ['id', 'groups', 'chmod', 'chown', 'sudo', 'ps', 'systemctl', 'journalctl', 'nginx', 'apt', 'df', 'du', 'free', 'crontab', 'uptime', 'uname', 'who', 'last', 'lastb', 'env'] },
   { id: 'M3', name: 'Reti operative', core: true, skills: ['ip', 'ping', 'traceroute', 'dig', 'nslookup', 'ss', 'netstat', 'curl', 'ssh', 'ssh-keygen', 'ipcalc', 'arp', 'ifconfig'] },
@@ -67,6 +67,11 @@ export function skillsInLine(line: string): string[] {
     if (s) out.add(s);
   }
   if (/[^|]\|[^|]/.test(line)) out.add('pipe');
+  // più comandi in fila: && e ; (non quelli dei cicli e delle condizioni)
+  {
+    const bare = line.replace(/"[^"]*"|'[^']*'/g, '');
+    if (/&&/.test(bare) || (/;/.test(bare) && !/\b(for|if|while|do|then)\b/.test(bare))) out.add('concatena');
+  }
   if (/(^|\s)\d?>>?\s*\S/.test(line)) out.add('redirezioni');
   if (/^\s*for\s/.test(line) || /;\s*for\s/.test(line)) out.add('for');
   if (/^\s*if\s/.test(line) || /;\s*if\s/.test(line)) out.add('if');
@@ -124,7 +129,7 @@ function lessonSkills(md: string): string[] {
   const lines: string[] = [];
   for (const b of md.matchAll(/```\n?([\s\S]*?)```/g)) lines.push(...b[1].split('\n').map((l) => l.replace(/^[$#]\s*/, '')));
   for (const m of md.replace(/```[\s\S]*?```/g, '').matchAll(/`([^`]+)`/g)) lines.push(m[1]);
-  for (const l of lines) if (/[|>*$]|\bfor\b|\bif\b|=/.test(l)) for (const k of skillsInLine(l)) out.add(k);
+  for (const l of lines) if (/[|>*$;&]|\bfor\b|\bif\b|=/.test(l)) for (const k of skillsInLine(l)) out.add(k);
   return [...out];
 }
 

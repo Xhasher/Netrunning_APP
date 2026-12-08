@@ -8,6 +8,7 @@
 import type { ShellEvent } from '../engine/types';
 import type { Shell } from '../engine/shell';
 import type { Chapter } from '../game/types';
+import { CHAIN_EH, chainMission } from './chain';
 
 const V = 27;
 const isCmd = (name: string) => (ev: ShellEvent) => ev.type === 'command' && ev.name === name && ev.ok;
@@ -243,6 +244,8 @@ Nella sezione delle opzioni, quale lettera fa ordinare i file per **data di modi
         ['man COMANDO', 'il manuale dentro il computer'],
       ],
     },
+
+    chainMission(CHAIN_EH),
 
     // ------------------------------------------------------------------ H1.2
     {

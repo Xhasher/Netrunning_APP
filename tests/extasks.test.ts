@@ -7,7 +7,7 @@ import { MANPAGES } from '../src/engine/manpages';
 
 const ALL = allMissions().map((m) => m.id);
 /** pezzi che fanno parte del "sapere il comando": non vanno detti nella consegna */
-const KNOW = new Set(['|', '&&', '||', ';', '>', '>>', '2>/dev/null', 'aux', 'status', 'restart', 'neigh', 'route', 'list', 'is-active', 'deny', 'from', 'A', 'MX', 'TXT', '+x', 'go-rwx', '600', '-4000', '+2', '.', '[', ']']);
+const KNOW = new Set(['|', '&&', '||', ';', '>', '>>', '2>/dev/null', 'aux', 'status', 'restart', 'neigh', 'route', 'list', 'is-active', 'deny', 'from', 'A', 'MX', 'TXT', '+x', 'go-rwx', '600', '-4000', '+2', '.', '..', '../..', '[', ']']);
 const NUM: Record<string, string[]> = { '1': ['una', 'uno', 'un solo', 'ultima', 'prima'], '2': ['2', 'due'], '3': ['3', 'tre'], '5': ['5', 'cinque'] };
 const strip = (t: string) => t.replace(/^["']|["']$/g, '');
 

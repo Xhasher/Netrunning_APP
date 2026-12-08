@@ -38,6 +38,10 @@ export interface SaveData {
   exams: ExamRecord[];
   /** effetti visivi (transizioni, animazioni) */
   effects: boolean;
+  /** Bit, l'assistente delle missioni (assente = acceso) */
+  assistant?: boolean;
+  /** Bit si è già presentato */
+  bitGreeted?: boolean;
   /** ultimo salvataggio, in millisecondi: serve a unire i progressi tra dispositivi */
   updatedAt: number;
   /** prove delle competenze (vedi skills.ts) */
