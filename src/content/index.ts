@@ -12,6 +12,8 @@ import { CHH1 } from './chH1-terminale';
 import { CHH2 } from './chH2-porte';
 import { CHH3 } from './chH3-web';
 import { CHH4 } from './chH4-attrezzi';
+import { CHH5 } from './chH5-ia';
+import { CHIA } from './chIA-agenti';
 import { CH05 } from './ch05-script';
 import { CH06 } from './ch06-cripto';
 import { CH07 } from './ch07-web';
@@ -56,8 +58,8 @@ export const CAMPAIGNS: Record<CampaignId, { id: CampaignId; name: string; short
   },
 };
 
-const CYBER: Chapter[] = [CH01, CHF, CH02, CH03, CH04, CHAM, CH05, CH06, CHPY, CH07, CH08, CHSOC, CH09, CH10, CH11, CHEH, CHPT, CH12, CHDF, CHSJ, CH13];
-const ETHICAL: Chapter[] = [CHH0, CHH1, CHH2, CHH3, CHH4];
+const CYBER: Chapter[] = [CH01, CHF, CH02, CH03, CH04, CHAM, CH05, CH06, CHPY, CH07, CH08, CHSOC, CH09, CH10, CH11, CHEH, CHPT, CH12, CHDF, CHIA, CHSJ, CH13];
+const ETHICAL: Chapter[] = [CHH0, CHH1, CHH2, CHH3, CHH4, CHH5];
 for (const c of ETHICAL) c.campaign = 'eh';
 
 /** Tutti i capitoli, di entrambe le campagne (per cercare missioni e capitoli per id). */

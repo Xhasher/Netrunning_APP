@@ -260,4 +260,15 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'nmap', exact: true, def: 'Lo strumento più diffuso per scoprire dispositivi, porte aperte e versioni dei servizi in una rete.' },
   { term: 'eJPT', exact: true, aliases: ['OSCP', 'PNPT'], def: 'Certificazioni pratiche da pentester: eJPT è adatta come primo passo, PNPT e OSCP sono più impegnative.' },
   { term: 'Security+', def: 'Certificazione d\'ingresso di CompTIA, la più richiesta per i primi lavori in sicurezza, soprattutto nei SOC.' },
+  // --- intelligenza artificiale (1.40)
+  { term: 'LLM', exact: true, aliases: ['modello linguistico', 'modelli linguistici'], def: '"Large language model": un modello che ha letto moltissimi testi e prevede la parola più probabile. È il motore delle chat IA: scrive bene, ma a volte inventa.' },
+  { term: 'agente IA', aliases: ['agenti IA'], def: 'Un programma che usa un modello linguistico per agire da solo: ha un obiettivo, usa strumenti (browser, terminale), guarda il risultato e decide il passo successivo.' },
+  { term: 'honeypot', def: 'Una pagina, un servizio o un computer finto, che nessun utente legittimo ha motivo di usare: chi ci arriva è sospetto.' },
+  { term: 'honeytoken', aliases: ['canary token'], def: 'Un dato finto (una chiave, una password, un file) piazzato dove un ladro lo cercherebbe: non funziona, serve solo a far scattare un allarme.' },
+  { term: 'prompt injection', def: 'Testo che un\'IA scambia per istruzioni: scritto dall\'utente o nascosto in una pagina o in un documento che l\'IA legge.' },
+  { term: 'allucinazione', aliases: ['allucinazioni'], def: 'Un\'informazione inventata da un modello linguistico e presentata come vera: un\'opzione che non esiste, una vulnerabilità mai registrata, un numero sbagliato.' },
+  { term: 'rate limiting', def: 'Un limite al numero di richieste che un utente o un indirizzo può fare in un certo tempo: oltre la soglia il servizio rallenta o blocca.' },
+  { term: 'proxy residenziale', aliases: ['proxy residenziali'], def: 'La connessione di casa di qualcuno usata come intermediario, spesso a sua insaputa: le richieste sembrano arrivare da un utente qualunque.' },
+  { term: 'user agent', def: 'Il nome con cui un browser o un programma si presenta a un sito. Lo sceglie chi fa la richiesta, quindi si può falsificare.' },
+  { term: 'attribuzione', def: 'Risalire a chi c\'è dietro un attacco, collegando tracce che compaiono in più attacchi: server, domini, pagamenti, abitudini.' },
 ];

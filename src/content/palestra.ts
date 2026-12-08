@@ -1739,7 +1739,81 @@ const CHAIN: PalEx[] = [
   },
 ];
 
-export const PALESTRA: PalEx[] = [...NAV, ...CHAIN, ...FILEOPS, ...TEXT, ...CRYPTO, ...ADMIN, ...NMAP, ...PWSH, ...SECOND];
+// ---------------------------------------------------------------- agenti IA (capitolo IA e H5)
+
+const AGENTS: PalEx[] = [
+  {
+    id: 'agente-chi',
+    skill: 'uniq',
+    lv: 3,
+    make: (c) => {
+      const ips = [...new Set(Array.from({ length: 8 }, () => pubIp(c.r)))].slice(0, 4);
+      const bot = ips[0];
+      const lines: string[] = [];
+      let t = c.r.int(3000, 30000);
+      // persone: poche richieste, orari irregolari
+      for (const ip of ips.slice(1)) for (let k = c.r.int(2, 6); k > 0; k--) lines.push(`${time((t += c.r.int(20, 400)))} ${ip} GET /${c.r.pick(['', 'servizi', 'orari', 'contatti'])} 200`);
+      // l'agente: tante richieste, una al secondo
+      let b = c.r.int(3000, 30000);
+      const n = c.r.int(20, 40);
+      for (let k = 0; k < n; k++) lines.push(`${time(b++)} ${bot} GET /api/schede/${1000 + k} 200`);
+      write(c, 'portale.log', lines.sort().join('\n') + '\n');
+      return {
+        title: 'L\'automa',
+        prompt: `In \`${c.dir}/portale.log\` ogni riga è "ORARIO INDIRIZZO METODO PAGINA ESITO". Un agente automatico ha scaricato schede in fila: è l'indirizzo con **più richieste**. Invia l'indirizzo con \`flag\`.`,
+        hints: ['Tieni solo il secondo campo con cut, poi ordina, conta con uniq -c e riordina.', `cut -d " " -f 2 ${c.dir}/portale.log | sort | uniq -c | sort -rn | head -n 1`],
+        answer: [bot],
+        solve: [`cut -d " " -f 2 ${c.dir}/portale.log | sort | uniq -c | sort -rn | head -n 1`],
+      };
+    },
+  },
+  {
+    id: 'sort-k-uscita',
+    skill: 'sort',
+    lv: 3,
+    make: (c) => {
+      const dests = [...new Set(Array.from({ length: 8 }, () => pubIp(c.r)))].slice(0, 5);
+      const rows = dests.map((d) => [d, c.r.int(1000, 900000)] as [string, number]);
+      const thief = c.r.int(0, rows.length - 1);
+      rows[thief][1] = c.r.int(20_000_000, 90_000_000);
+      const lines = c.r.shuffle(rows).map(([d, n]) => `${time(c.r.int(3000, 40000))} 10.30.0.5 ${d} 443 ${n}`);
+      write(c, 'uscita.log', lines.join('\n') + '\n');
+      return {
+        title: 'Dove sono usciti i dati',
+        prompt: `In \`${c.dir}/uscita.log\` ogni riga è "ORARIO SORGENTE DESTINAZIONE PORTA BYTE". Verso quale destinazione sono usciti **più byte**? Ordina per il quinto campo, come numero. Invia l'indirizzo con \`flag\`.`,
+        hints: ['sort -k5 ordina per il quinto campo; -n come numeri.', `sort -k5 -n ${c.dir}/uscita.log | tail -n 1`],
+        answer: [rows.find((r) => r[1] >= 20_000_000)![0]],
+        solve: [`sort -k5 -n ${c.dir}/uscita.log | tail -n 1`],
+      };
+    },
+  },
+  {
+    id: 'grep-v-pulito',
+    skill: 'grep',
+    lv: 3,
+    make: (c) => {
+      const key = `API_KEY=sk-live-${c.r.int(100000, 999999)}`;
+      const pwd = `password: ${c.r.pick(WORDS)}${c.r.int(10, 99)}`;
+      const ip = pubIp(c.r);
+      const keep = [`Domanda: chi ha attaccato il portale?`, ...Array.from({ length: 3 }, () => `${time(c.r.int(3000, 40000))} ${ip} GET /login 401`)];
+      const lines = c.r.shuffle([...keep.slice(1), key, pwd]);
+      write(c, 'bozza.txt', [keep[0], ...lines].join('\n') + '\n');
+      const out = `${c.dir}/pulito.txt`;
+      return {
+        title: 'Prima di chiedere all\'IA',
+        prompt: `\`${c.dir}/bozza.txt\` sta per finire in una chat IA, ma contiene una chiave (riga con \`API_KEY\`) e una password (riga con \`password\`). Crea \`${out}\` con tutte le altre righe e **senza** quelle due.`,
+        hints: ['grep -v tiene le righe che NON contengono il testo; due in fila con una pipe, poi > verso il file.', `grep -v API_KEY ${c.dir}/bozza.txt | grep -v password > ${out}`],
+        state: (sh) => {
+          const t = content(sh, `${sh.home}/${out}`);
+          return !!t && !t.includes('API_KEY') && !t.includes('password') && t.includes(ip);
+        },
+        solve: [`grep -v API_KEY ${c.dir}/bozza.txt | grep -v password > ${out}`],
+      };
+    },
+  },
+];
+
+export const PALESTRA: PalEx[] = [...NAV, ...CHAIN, ...FILEOPS, ...TEXT, ...CRYPTO, ...ADMIN, ...NMAP, ...PWSH, ...SECOND, ...AGENTS];
 
 /** Comandi con almeno un esercizio, in ordine di corso. */
 export const PALESTRA_SKILLS: string[] = [...new Set(PALESTRA.map((e) => e.skill))];

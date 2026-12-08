@@ -357,6 +357,14 @@ const SOLUTIONS: Record<string, string[][]> = {
     ['grep ",4624," windows/security.csv', 'flag a.bassi'],
     ['Select-String a.bassi windows/security.csv', 'flag helpdesk2'],
   ],
+  'chIA-m1': [['cat agente/LEGGIMI.txt'], ['cut -d " " -f 2 agente/access_log | sort | uniq -c | sort -rn | head -3', 'flag 198.51.100.23'], ['grep 198.51.100.23 agente/access_log | head -5', 'flag agent-runner'], ['grep 198.51.100.23 agente/access_log | cut -d " " -f 1 | tail -5', 'flag 1'], ['grep 198.51.100.23 agente/access_log | grep -c /api/residenti/', 'flag 60']],
+  'chIA-m2': [['cat agente/robots.txt'], ['grep /archivio-riservato agente/access_log | cut -d " " -f 2 | sort -u', 'flag 2'], ['cat agente/canary.log', 'flag docs/credenziali_backup.txt']],
+  'chIA-m3': [['grep 198.51.100.23 agente/access_log | grep "POST /login"', 'flag op.ferri'], ['sudo ufw deny from 198.51.100.23'], ['grep agent-runner agente/access_log_dopo | cut -d " " -f 2 | sort -u', 'flag 3'], ['sort -k5 -n agente/uscita.log | tail -3', 'flag 203.0.113.50']],
+  'chIA-m4': [['mkdir -p prove_heywood && cp agente/access_log agente/canary.log prove_heywood/ && sha256sum prove_heywood/* > prove_heywood/impronte.txt'], ['grep 203.0.113.50 agente/intel.txt', 'flag SCAV-9'], ['cat agente/fornitore.txt', '@nano prove_heywood/segnalazione.txt|Indirizzo agente: 198.51.100.23\nAccount usato: op.ferri\nDati inviati a: 203.0.113.50\n']],
+  'chH5-m1': [['cat ghostline/ia/bozza_prompt.txt'], ['grep -c "Paziente:" ghostline/ia/bozza_prompt.txt', 'flag 3'], ['grep -v "Paziente:" ghostline/ia/bozza_prompt.txt | grep -v API_KEY | grep -v password > ghostline/ia/prompt_pulito.txt']],
+  'chH5-m2': [['cat ghostline/ia/risposta_ia.txt', 'nmap --scan-all-ports portale.lab'], ['man nmap', 'nmap -p- portale.lab', 'flag 4'], ['cve mednet 3.2', 'flag no']],
+  'chH5-m3': [['cat ghostline/ia/riassunto_ia.txt'], ['grep -i "ignora" ghostline/ia/mednet_pagina.html', 'cat ghostline/ia/mednet_pagina.html', 'flag supporto-mednet.nc'], ['grep MEDIBOT ghostline/ia/medibot_test.txt', 'flag 8443']],
+  'chH5-m4': [['cat ghostline/ia/bozza_report.md', 'grep -c 203.0.113.66 clinica/var/log/portale.log', 'flag 15'], ['nmap -p- portale.lab', 'flag 2323'], ['@nano ghostline/ia/report.md|# Report\nRichieste di 203.0.113.66: 15\nPorte aperte: 22, 80, 2323, 8443\nRaccomandazione: chiudere la 2323\nFatti controllati da: Ghostline\n']],
   'ch13-m1': [['cat cloud/bucket-policy.json', 'flag neonottica-scontrini-2045'], ['ls -a cloud/repo', 'grep AKIA cloud/repo/.env', 'flag .env']],
   'ch13-m2': [["alias falliti='grep \"Failed password\" caso/auth.log'", 'falliti | wc -l'], ['cheat soc']],
   'ch13-m3': [],
@@ -393,7 +401,7 @@ describe('ogni missione è completabile', () => {
               const res = sh.run(cmd === '@hash' ? `flag ${DOCM_HASH.slice(0, 8)}` : cmd);
               events = res.events;
               const errs = res.lines.filter((l) => l.cls === 'err').map((l) => l.text);
-              expect(errs, `"${cmd}" ha prodotto errori inattesi`).toEqual(errs.filter((e) => /Permission denied|command not found|not in the sudoers|need to be root|Connection refused/.test(e) || ['cat /etc/shadow', 'cd /root', 'Whoami', 'sha256sum -c SHA256SUMS', 'find / -name passwd 2>/dev/null', 'nmap helix.corp', 'python3 py/rotto.py', 'curl -I http://portale.lab/pannello/', 'cd magazino && ls'].includes(cmd)));
+              expect(errs, `"${cmd}" ha prodotto errori inattesi`).toEqual(errs.filter((e) => /Permission denied|command not found|not in the sudoers|need to be root|Connection refused/.test(e) || ['cat /etc/shadow', 'cd /root', 'Whoami', 'sha256sum -c SHA256SUMS', 'find / -name passwd 2>/dev/null', 'nmap helix.corp', 'python3 py/rotto.py', 'curl -I http://portale.lab/pannello/', 'cd magazino && ls', 'nmap --scan-all-ports portale.lab'].includes(cmd)));
             }
             const out = evaluate(step, events, sh);
             expect(out, `"${cmd}" non dovrebbe dare risposta errata (${step.title})`).not.toBe('wrong-answer');

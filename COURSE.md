@@ -387,3 +387,18 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
 - **Bit, l'assistente**: un piccolo drone in basso a destra nelle missioni. Toccandolo si apre un fumetto con quattro domande pronte (Cosa devo fare? · Comandi della lezione · Parole difficili · Cosa vuol dire l'errore?) e una casella per le domande libere ("a cosa serve &&?", "cos'è la tilde?", un messaggio d'errore incollato). Risponde solo con ciò che la missione ha già spiegato, il glossario e il Manuale, con i pulsanti per aprire la scheda giusta. Non dà mai la soluzione del passo e non ripete l'obiettivo (i comandi coperti resterebbero scoperti): per quella c'è Suggerimento.
 - Dopo **due errori di fila** Bit si affaccia con un fumetto e, se lo tocchi, traduce l'errore in parole semplici; se la riga usava `&&` spiega che il resto non è partito, se usava `;` avverte che è partito lo stesso.
 - Si spegne in Impostazioni → Assistente.
+
+## Aggiunto nella 1.40 (intelligenza artificiale: difendersi e lavorarci)
+
+- **Capitolo IA · Agenti fuori controllo** (campagna Cyber security, dopo l'Analisi forense). Un agente IA guidato dal gruppo SCAV-9 svuota il portale dei residenti di Heywood. Quattro missioni:
+  1. *Troppo veloce per essere umano*: cos'è un agente IA; riconoscerlo dai log per quantità (`cut | sort | uniq -c | sort -rn`), firma (user agent, falsificabile), ritmo (una richiesta al secondo) e sistematicità (schede in fila).
+  2. *Esche e trappole*: honeypot (una pagina trappola in `robots.txt`) e honeytoken (una chiave finta che fa scattare l'allarme); perché gli agenti ci cascano più delle persone.
+  3. *Chiudere la porta*: credential stuffing, blocco con `ufw` che non basta (l'agente torna da tre proxy, anche residenziali), disattivare l'account e MFA, rate limiting, privilegio minimo, dati in uscita con `sort -k5 -n`.
+  4. *Prove e colpevoli*: prove e impronte in una riga con `&&`, attribuzione collegando indicatori condivisi (il server di raccolta già visto in altri furti), il ruolo dei fornitori di IA e delle autorità, la segnalazione; nel mondo reale CSIRT Italia, Polizia Postale e notifica al Garante entro 72 ore (GDPR).
+- **Capitolo H5 · L'IA in squadra** (campagna Ethical hacking, dopo Attrezzi propri; i capitoli in arrivo scalano da H6). Le risposte dell'IA sono testi simulati, nessuna IA vera è collegata. Quattro missioni:
+  1. *Cosa si può dire a un'IA*: cos'è un LLM, dove aiuta e dove mette nei guai; ripulire un prompt con `grep -v` (niente dati di pazienti, chiavi, password); chiave esposta = chiave bruciata; modelli locali.
+  2. *Sbaglia con sicurezza*: allucinazioni. Un'opzione di nmap inventata (si prova, dà errore, si trova quella vera nel manuale) e una CVE inventata (verificata con `cve`).
+  3. *Istruzioni nascoste*: prompt injection indiretta in una pagina MedNet (testo nascosto per le IA); i rischi della OWASP Top 10 per gli LLM; il test autorizzato di MediBot in laboratorio, che rivela le istruzioni di sistema con un token e annulla 41 appuntamenti senza conferma.
+  4. *Firmato da te*: la bozza di report scritta dall'IA ha un numero sbagliato e omette proprio la porta da cui è entrato l'attacco; si verifica tutto e si scrive il report vero.
+- **Palestra**: tre esercizi nuovi (l'automa nei log, i byte in uscita con `sort -k5`, ripulire una bozza prima di mandarla a un'IA).
+- **Glossario**: LLM, agente IA, honeypot, honeytoken, prompt injection, allucinazione, rate limiting, proxy residenziale, user agent, attribuzione.

@@ -7,6 +7,8 @@ import { addReconLab } from './chPT-recon';
 import { addWeekFiles } from './chSJ-settimana';
 import { addHackingFiles } from './chEH-ethical';
 import { addGhostlineFiles } from './chH0-ghostline';
+import { addAgentFiles } from './chIA-agenti';
+import { addIaFiles } from './chH5-ia';
 import { CHAIN_CYBER, CHAIN_EH, addChainFiles } from './chain';
 import { addClinicaFiles } from './chH1-terminale';
 import { addLaboratorioGhostline } from './chH2-porte';
@@ -665,6 +667,8 @@ export function buildWorld(user: string, hint?: () => string | null): Shell {
   addGhostlineFiles(shell);
   addChainFiles(shell, CHAIN_CYBER);
   addChainFiles(shell, CHAIN_EH);
+  addAgentFiles(shell);
+  addIaFiles(shell);
   addClinicaFiles(shell);
   addLaboratorioGhostline(shell);
   addWebLabFiles(shell);
