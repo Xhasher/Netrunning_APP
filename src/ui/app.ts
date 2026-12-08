@@ -2704,7 +2704,7 @@ export class App {
     panel.innerHTML = html`
       <div class="step-head">
         <span class="step-kind k-task">${s.pal ? 'ESERCIZIO' : 'SFIDA'} ${s.idx + 1}/${total}</span>
-        <span class="step-num">${s.pal && d.skill ? `${d.skill} · livello ${d.lv}` : `cap ${chapter?.code ?? ''} · ${chapter?.title ?? ''}`}</span>
+        <span class="step-num">${s.pal && d.skill ? `${d.skill} · livello ${d.lv}` : chapter ? `cap ${chapter.code} · ${chapter.title}` : d.chapter === 'rip' ? 'riparazione' : ''}</span>
         <button class="iconbtn small" data-act="minimize" aria-label="Riduci pannello">${s.minimized ? '▾' : '▴'}</button>
       </div>
       <h2 class="step-title">${d.title}</h2>

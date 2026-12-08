@@ -368,3 +368,12 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
 - **Short Circuit**, il bar dei netrunner in Little Europe: è lì che Juno ha sentito il tuo nome, nel prologo della campagna EH.
 - **Forlorn Hope**, il bar dei solitari: è lì che Rook riceve il contratto del primo pentest in solitaria.
 - Short Circuit e Forlorn Hope hanno una voce nel glossario.
+
+## Corretto nella 1.38.3 (consegne degli esercizi)
+
+- **Esercizi "Ricomponi / Scrivi il comando" riscritti uno per uno** (182). Prima usavano come consegna la nota del Manuale accanto all'esempio ("parti dalla home con la tilde"), che senza il comando davanti non diceva né cosa fare né dove: al livello "Scrivi" era impossibile indovinare cartelle, file e host. Ora ogni consegna dice l'azione e tutti i dati da usare (file, cartelle, host, porte, valori, nella forma esatta), senza svelare comando e opzioni. Esempio: "Entra nella cartella `siem/allegati` della tua home scrivendo il percorso che parte dalla tilde: `~/siem/allegati`".
+- Gli esempi con un programma dentro (awk, sed, python, ROT13, test tra parentesi quadre) restano solo a pezzi: non si chiede di scriverli a memoria.
+- Un esempio del Manuale diventa esercizio solo se ha una consegna scritta così (`src/game/extasks.ts`); un test controlla che ogni consegna nomini tutti i dati del comando e non sveli le opzioni.
+- "Quale comando serve a questo?": un comando che fa lo stesso lavoro (`ss`/`netstat`, `nslookup`/`dig`...) non compare più tra le alternative sbagliate, e se lo scrivi viene accettato.
+- L'etichetta in alto (Riconosci / Ricomponi / Scrivi) segue l'esercizio vero; l'intestazione delle Riparazioni non mostra più "cap ·" vuoto.
+- Riletti a uno a uno anche le sfide generate di Palestra, Simulazioni e Riparazioni (214 consegne) e i giochi Architetto di rete, Phishing e Turno al SOC: dicono già cosa fare e con quali dati.

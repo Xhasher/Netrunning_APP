@@ -7,6 +7,7 @@
 // Ogni carta sale di "scatola" a ogni risposta giusta: più è alta la scatola, più
 // tardi torna e più difficile è l'esercizio (riconoscere -> ricomporre -> scrivere).
 
+import { EX_TASKS } from './extasks';
 import { CHAPTERS, allMissions, campaignOf } from '../content';
 import type { CampaignId, Mission } from './types';
 import { FACT_DECKS } from '../content/facts';
@@ -42,6 +43,8 @@ export interface Card {
   descPool?: string[];
   /** solo opzioni: il corso l'ha mostrata in una missione completata (le verifiche usano solo queste) */
   taught?: boolean;
+  /** esempio con un programma dentro (awk, sed...): solo a pezzi, mai da scrivere a memoria */
+  buildOnly?: boolean;
 }
 
 export type Exercise =
@@ -276,9 +279,11 @@ export function buildCards(completed: readonly string[], known: readonly string[
         order: base,
         prompt: `Quale comando serve a questo: **${page.short}**?`,
         answer: name,
+        // un comando che fa lo stesso lavoro (ss / netstat) è giusto anche lui: mai tra le alternative
+        accept: names.filter((n) => n !== name && sameJob(n, name)),
         code: true,
         typeable: true,
-        pool: names.filter((n) => n !== name && MANPAGES[n].short !== page.short),
+        pool: names.filter((n) => n !== name && MANPAGES[n].short !== page.short && !sameJob(n, name)),
       });
     const opts = (page.options ?? []).filter(([k]) => !k.includes(' / '));
     const flags = opts.map(([k]) => flagOf(k));
@@ -303,7 +308,9 @@ export function buildCards(completed: readonly string[], known: readonly string[
       });
     });
     (page.examples ?? []).forEach(([line, desc], n) => {
-      if (!exampleOk(line, desc) || CONTEXTUAL_DESC.test(desc)) return;
+      // solo gli esempi con una consegna completa (cosa fare e con quali file): vedi extasks.ts
+      const task = EX_TASKS[line];
+      if (!task || !exampleOk(line, desc)) return;
       const used = commandsInLine(line);
       if (!used.every((c) => cmds.has(c) || c === 'assign' || c === 'script')) return;
       // si chiede di ricomporre o scrivere solo ciò che il corso ha mostrato: niente opzioni mai viste
@@ -314,8 +321,9 @@ export function buildCards(completed: readonly string[], known: readonly string[
         kind: 'ex',
         deck,
         order: base + 100 + n,
-        prompt: `Scrivi il comando: **${desc}**`,
+        prompt: `Scrivi il comando: **${task.task}**`,
         answer: line,
+        buildOnly: task.buildOnly,
         code: true,
         typeable: true,
         pool: [...flags.filter((f) => !toks.includes(f)), ...names.filter((c) => !toks.includes(c))],
@@ -381,7 +389,7 @@ export function exerciseFor(card: Card, box: number, rnd: Rnd = Math.random): Ex
         }
       }
     }
-    if (box <= 2) return buildExercise(card, toks, rnd);
+    if (box <= 2 || card.buildOnly) return buildExercise(card, toks, rnd);
     return typed(true);
   }
 

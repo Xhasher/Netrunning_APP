@@ -317,7 +317,7 @@ Quindi per salire di un piano:
 cd ..
 \`\`\`
 
-Attento allo spazio tra \`cd\` e i due punti: \`..\` è l'argomento.`,
+Fai attenzione allo spazio tra \`cd\` e i due punti: \`..\` è l'argomento.`,
           objective: 'Torna nella cartella superiore con cd ..',
           hints: ['Scrivi: cd .. (cd, uno spazio, due punti)'],
           check: (ev) => ev.type === 'command' && ev.name === 'cd' && ev.args[0]?.replace(/\/$/, '') === '..' && ev.ok,
@@ -522,7 +522,7 @@ Lo schema generale di ogni comando è questo: **comando, opzioni, argomenti**.
           title: 'La prima flag',
           body: `@nyx: Trovato. Adesso leggilo.
 
-Usa \`cat\` come prima. Attento: il punto iniziale fa parte del nome.
+Usa \`cat\` come prima. Attenzione: il punto iniziale fa parte del nome.
 
 Dentro c'è una **flag** ("bandierina"): un codice scritto così, \`NC{...}\`. Nelle gare di hacking, che si chiamano **CTF** (*Capture The Flag*, "cattura la bandiera"), si cercano proprio codici come questo, nascosti dentro i sistemi: chi lo trova dimostra di essere arrivato fin lì.
 

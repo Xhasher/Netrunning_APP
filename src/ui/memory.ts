@@ -106,7 +106,6 @@ export interface RunHost {
   persist(): void;
 }
 
-const STAGE = ['Riconosci', 'Riconosci', 'Ricomponi', 'Scrivi', 'Scrivi', 'Scrivi', 'Scrivi'];
 
 export function dueCount(save: SaveData): number {
   return stats(buildCards(save.completed, save.known), save.srs, today()).due;
@@ -271,7 +270,7 @@ export function runItems(
     const left = queue.length - total;
     const head = `
       <div class="mem-prog"><i style="width:${(Math.min(pos, total) / total) * 100}%"></i></div>
-      <div class="train-head"><span>${esc(item.tag ?? item.card?.deck ?? '')}</span><span>${retry ? `DA RIVEDERE${left > 1 ? ` · ${queue.length - pos} rimaste` : ''}` : item.quiz ? `${pos + 1}/${total}` : item.isNew ? 'NUOVA' : STAGE[item.box].toUpperCase()}</span></div>
+      <div class="train-head"><span>${esc(item.tag ?? item.card?.deck ?? '')}</span><span>${retry ? `DA RIVEDERE${left > 1 ? ` · ${queue.length - pos} rimaste` : ''}` : item.quiz ? `${pos + 1}/${total}` : item.isNew ? 'NUOVA' : (ex.type === 'build' ? 'Ricomponi' : ex.type === 'type' ? 'Scrivi' : 'Riconosci').toUpperCase()}</span></div>
       <div class="question mem-q">${item.quiz ? renderMarkup(ex.prompt) : `<p>${inline(ex.prompt)}</p>`}</div>`;
     let body = '';
     if (ex.type === 'choice') {

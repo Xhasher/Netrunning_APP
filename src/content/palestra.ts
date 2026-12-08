@@ -883,7 +883,7 @@ const TEXT: PalEx[] = [
       const who = rows.find((r) => r.startsWith(`${max} `))!.split(' ')[1];
       return {
         title: 'Il numero più alto',
-        prompt: `Ogni riga di \`${c.dir}/tentativi.txt\` è "numero nome". Chi ha il numero **più alto**? Attento: in ordine alfabetico "9" viene dopo "100". Invia il nome con \`flag\`.`,
+        prompt: `Ogni riga di \`${c.dir}/tentativi.txt\` è "numero nome". Chi ha il numero **più alto**? Attenzione: in ordine alfabetico "9" viene dopo "100". Invia il nome con \`flag\`.`,
         hints: ['sort -n ordina come numeri; -r inverte (dal più grande).', `sort -rn ${c.dir}/tentativi.txt | head -n 1`],
         answer: [who],
         solve: [`sort -rn ${c.dir}/tentativi.txt | head -n 1`],
