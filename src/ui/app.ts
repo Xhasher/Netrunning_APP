@@ -51,6 +51,8 @@ import { SyncError, describe as describeSave, deviceName, loadCloud, saveCloud, 
 import { annotateGlossary, bindGlossarySearch, glossaryHtml, installGlossary } from './glossary';
 import { openManual } from './manual';
 import { THEORY } from '../content/theory';
+import { theoryForStep } from '../game/theorylinks';
+import { inlineTheoryHtml, linkCommands } from './theoryview';
 import { dueCount, renderMemoryHome } from './memory';
 import { inline, renderMarkup } from './markup';
 import { TerminalView, termLook, type PromptStyle } from './terminal';
@@ -1340,6 +1342,7 @@ export class App {
       body = renderMarkup(expandLive(step.body, this.save.handle ?? 'runner'));
       const refs = commandsInMarkup(step.body).filter((c) => MANPAGES[c]?.description?.length && c !== 'assign' && c !== 'script');
       if (refs.length) body += `<div class="refs">📖 Schede complete:${refs.map((c) => `<button class="chip" data-ref="${c}">${c}</button>`).join('')}</div>`;
+      body += theoryForStep(r.mission.id, r.step).map((x) => inlineTheoryHtml(x.chId, x.idx)).join('');
       actions = `<button class="next" data-act="next">Avanti ▸</button>`;
     } else if (step.kind === 'task') {
       const hints = step.hints.slice(0, r.hintLevel);
@@ -1405,13 +1408,15 @@ export class App {
       for (const [k, set] of r.glByStep) if (k < r.step) set.forEach((t) => before.add(t));
       const seen = new Set(before);
       annotateGlossary(panel.querySelector<HTMLElement>('.step-body')!, seen);
+      if (step.kind === 'lesson') linkCommands(panel.querySelector<HTMLElement>('.step-body')!);
       r.glByStep.set(r.step, new Set([...seen].filter((t) => !before.has(t))));
     }
 
     panel.onclick = (e) => {
-      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-opt],[data-ref]');
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-opt],[data-ref],[data-theory]');
       if (!t) return;
       if (t.dataset.ref) return openManual(t.dataset.ref);
+      if (t.dataset.theory) return openManual(undefined, t.dataset.theory);
       if (t.dataset.opt !== undefined) return this.pickOption(Number(t.dataset.opt));
       switch (t.dataset.act) {
         case 'next':

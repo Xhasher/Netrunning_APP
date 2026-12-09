@@ -3814,3 +3814,24 @@ button.small {
 .th-bad li::marker { content: '✕  '; color: var(--red, #ff3b3b); }
 .th-good li::marker { content: '✓  '; color: var(--green, #39ff14); }
 .th-colophon { margin-top: 24px; padding-top: 10px; border-top: 1px dashed var(--cyan-dim); color: var(--muted); font-size: 0.78rem; font-style: italic; }
+
+/* Manuale del Runner dentro le lezioni, voci collegate, comandi cliccabili */
+.th-inline { margin: 14px 0 6px; border: 1px solid var(--cyan-dim); border-left: 3px solid var(--yellow); background: rgba(252, 238, 10, 0.03); }
+.th-inline > summary { cursor: pointer; list-style: none; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.th-inline > summary::-webkit-details-marker { display: none; }
+.th-inline > summary::after { content: '▾ chiudi'; align-self: flex-end; font-size: 0.72rem; color: var(--muted); margin-top: -1.1rem; }
+.th-inline:not([open]) > summary::after { content: '▸ leggi'; }
+.th-inline-k { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yellow); }
+.th-inline-t { font-weight: 700; color: var(--cyan); padding-right: 4rem; }
+.th-inline-body { padding: 0 10px 10px; line-height: 1.55; }
+.th-open { display: block; width: 100%; margin-top: 10px; padding: 7px; background: transparent; border: 1px dashed var(--cyan-dim); color: var(--cyan); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.th-rel { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--cyan-dim); }
+.th-rel-h { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.th-rel-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 4px 0; }
+.th-rel-k { font-size: 0.75rem; color: var(--muted); min-width: 4.6rem; }
+.th-link b { color: var(--yellow); margin-right: 3px; }
+.gl-chip { border-style: dotted; }
+.th-toc { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.th-toc-i { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 8px; background: transparent; border: 1px solid var(--cyan-dim); color: var(--text); font: inherit; font-size: 0.88rem; cursor: pointer; }
+.th-where { margin: -4px 0 8px; font-size: 0.8rem; color: var(--muted); font-style: italic; }
+code.lnk { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }

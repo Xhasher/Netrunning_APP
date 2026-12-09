@@ -418,3 +418,11 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
   
   Si apre dalla scheda del capitolo, dalla schermata della verifica e dal Manuale (sezione in testa all'elenco).
 - **Rimosso l'assistente Bit**: non era utile.
+
+## Aggiunto nella 1.42 (Manuale del Runner dentro la campagna, collegamenti)
+
+- **Il Manuale del Runner entra nelle lezioni.** Ogni sezione di teoria (92 in tutto) compare, come riquadro "📖 Manuale del Runner", nella lezione della campagna che tratta lo stesso argomento. Il riquadro è aperto e si può chiudere. A scegliere la missione è una tabella fatta a mano; dentro la missione, il passo è quello con più parole in comune con la sezione. La dispensa completa resta consultabile e indica, per ogni sezione, in quale missione compare.
+- **Collegamenti ipertestuali.**
+  - **Voci collegate:** sotto ogni sezione, tre o quattro sezioni di altri capitoli che la completano (scelte a mano), più le schede dei comandi e i termini del glossario citati.
+  - **Comandi nel testo:** nelle lezioni, nelle dispense e nelle schede del Manuale, i comandi scritti nel testo si toccano e aprono la loro scheda.
+  - **Dispense:** ognuna ha un indice. I collegamenti portano direttamente alla sezione giusta, e il tasto ◂ torna indietro.

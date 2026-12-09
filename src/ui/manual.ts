@@ -2,7 +2,9 @@
 
 import '../engine/manual';
 import { MANPAGES, type ManPage } from '../engine/manpages';
-import { inline, renderMarkup } from './markup';
+import { inline } from './markup';
+import { linkCommands, theoryHtml as theoryDoc } from './theoryview';
+import { annotateGlossary } from './glossary';
 import { THEORY, THEORY_COLOPHON } from '../content/theory';
 import { CHAPTERS } from '../content';
 
@@ -20,23 +22,7 @@ function theoryListHtml(q: string): string {
 }
 
 /** La dispensa di teoria di un capitolo. */
-export function theoryHtml(chId: string): string {
-  const d = THEORY[chId];
-  const ch = CHAPTERS.find((c) => c.id === chId);
-  if (!d || !ch) return '<p class="empty">Questa dispensa non è ancora stata stampata.</p>';
-  const parts: string[] = [];
-  parts.push(`<div class="th-head"><div class="th-kicker">Manuale del Runner · capitolo ${esc(ch.code)}</div><h2 class="man-title">${esc(ch.title)}</h2><p class="man-short">${esc(ch.subtitle)}</p><blockquote class="th-epi">${inline(d.epigraph)}</blockquote></div>`);
-  d.sections.forEach((s, i) => {
-    parts.push(`<section class="th-sec"><h3><span class="th-n">${i + 1}</span> ${esc(s.title)}</h3>${renderMarkup(s.text)}`);
-    if (s.street) parts.push(`<aside class="th-box th-street"><b>Dalla strada</b><p>${inline(s.street)}</p></aside>`);
-    if (s.real) parts.push(`<aside class="th-box th-real"><b>Nel mondo reale</b><p>${inline(s.real)}</p></aside>`);
-    parts.push('</section>');
-  });
-  parts.push(`<section class="th-sec"><h3>Errori da principiante</h3><ul class="th-list th-bad">${d.mistakes.map((m) => `<li>${inline(m)}</li>`).join('')}</ul></section>`);
-  parts.push(`<section class="th-sec"><h3>Da ricordare per la verifica</h3><ul class="th-list th-good">${d.remember.map((m) => `<li>${inline(m)}</li>`).join('')}</ul></section>`);
-  parts.push(`<p class="th-colophon">${esc(THEORY_COLOPHON)}</p>`);
-  return parts.join('');
-}
+export const theoryHtml = (chId: string): string => theoryDoc(chId, THEORY_COLOPHON);
 
 function listHtml(query: string): string {
   const q = query.trim().toLowerCase();
@@ -74,6 +60,7 @@ function pageHtml(p: ManPage): string {
 
 /** Apre il Manuale a tutto schermo, sopra qualsiasi schermata (non perde lo stato della missione). */
 export function openManual(start?: string, theory?: string): void {
+  const [thCh, thIdx] = (theory ?? '').split('#');
   document.querySelector('.manual-sheet')?.remove();
   const ov = document.createElement('div');
   ov.className = 'manual-sheet';
@@ -99,14 +86,22 @@ export function openManual(start?: string, theory?: string): void {
     body.innerHTML = listHtml(input.value);
     body.scrollTop = 0;
   };
-  const showTheory = (chId: string, push = true) => {
+  const showTheory = (ref: string, push = true) => {
+    const [chId, idx] = ref.split('#');
     if (!THEORY[chId]) return;
-    if (push && current) history.push(current);
-    current = 'theory:' + chId;
-    head.textContent = 'Teoria · ' + (CHAPTERS.find((c) => c.id === chId)?.code ?? '');
-    search.style.display = 'none';
-    body.innerHTML = theoryHtml(chId);
-    body.scrollTop = 0;
+    const same = current === 'theory:' + chId;
+    if (push && current && !same) history.push(current);
+    if (!same) {
+      current = 'theory:' + chId;
+      head.textContent = 'Teoria · ' + (CHAPTERS.find((c) => c.id === chId)?.code ?? '');
+      search.style.display = 'none';
+      body.innerHTML = theoryHtml(chId);
+      linkCommands(body);
+      annotateGlossary(body, new Set());
+    }
+    const target = idx !== undefined ? body.querySelector<HTMLElement>(`#th-${chId}-${idx}`) : null;
+    if (!target) body.scrollTop = 0;
+    else body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
   };
   const showPage = (name: string, push = true) => {
     if (name.startsWith('theory:')) return showTheory(name.slice(7), push);
@@ -117,6 +112,7 @@ export function openManual(start?: string, theory?: string): void {
     head.textContent = name;
     search.style.display = 'none';
     body.innerHTML = pageHtml(p);
+    linkCommands(body);
     body.scrollTop = 0;
   };
 
@@ -139,8 +135,8 @@ export function openManual(start?: string, theory?: string): void {
     }
     const th = t.closest<HTMLElement>('[data-theory]');
     if (th) return showTheory(th.dataset.theory!);
-    const cmd = t.closest<HTMLElement>('[data-cmd]');
-    if (cmd) return showPage(cmd.dataset.cmd!);
+    const cmd = t.closest<HTMLElement>('[data-cmd],[data-ref]');
+    if (cmd) return showPage(cmd.dataset.cmd ?? cmd.dataset.ref!);
     const m = t.closest<HTMLElement>('[data-m]')?.dataset.m;
     if (m === 'close') ov.remove();
     else if (m === 'back') {
@@ -150,7 +146,7 @@ export function openManual(start?: string, theory?: string): void {
     }
   });
   document.body.appendChild(ov);
-  if (theory && THEORY[theory]) showTheory(theory);
+  if (thCh && THEORY[thCh]) showTheory(thIdx !== undefined ? `${thCh}#${thIdx}` : thCh);
   else if (start && MANPAGES[start]) showPage(start);
   else showList();
 }

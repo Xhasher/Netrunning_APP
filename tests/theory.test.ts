@@ -28,3 +28,32 @@ describe('Manuale del Runner', () => {
     }
   });
 });
+
+describe('Manuale del Runner nella campagna', () => {
+  it('ogni sezione del Manuale compare in una lezione del suo capitolo', async () => {
+    const { lessonForSection, theoryForStep } = await import('../src/game/theorylinks');
+    for (const [chId, d] of Object.entries(THEORY)) {
+      const ch = CHAPTERS.find((c) => c.id === chId)!;
+      d.sections.forEach((_, i) => {
+        const home = lessonForSection(chId, i);
+        expect(home, `${chId} ${i}`).toBeTruthy();
+        const m = ch.missions.find((x) => x.id === home!.missionId)!;
+        expect(m.steps[home!.step].kind).toBe('lesson');
+        expect(theoryForStep(home!.missionId, home!.step).some((r) => r.chId === chId && r.idx === i)).toBe(true);
+      });
+    }
+  });
+
+  it('ogni sezione ha almeno tre voci collegate, esistenti e non a sé stessa', async () => {
+    const { relatedSections } = await import('../src/game/theorylinks');
+    for (const [chId, d] of Object.entries(THEORY))
+      d.sections.forEach((_, i) => {
+        const rel = relatedSections(chId, i);
+        expect(rel.length, `${chId}#${i}`).toBeGreaterThanOrEqual(3);
+        for (const r of rel) {
+          expect(THEORY[r.chId]?.sections[r.idx], `${chId}#${i} -> ${r.chId}#${r.idx}`).toBeTruthy();
+          expect(r.chId === chId && r.idx === i).toBe(false);
+        }
+      });
+  });
+});
