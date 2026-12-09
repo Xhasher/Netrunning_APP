@@ -20,7 +20,7 @@ Ogni fase è un rilascio a sé, con test, collaudo nel browser e APK.
 | 6 | **Shell più fedele** | `grep` con `\|` e ancore `^ $`; altre forme di awk e sed; messaggi d'errore come su Linux. | ✅ 1.48 |
 | 7 | **Laboratori visivi** | Visualizzatore di traffico in stile Wireshark; console SIEM con query e grafici; costruttore di reti con verifica di cosa raggiunge cosa. | ✅ 1.49 |
 | 8 | **Nuovi giochi** | CTF a tempo; Red contro Blue sullo stesso laboratorio; incidente in diretta; sfida della settimana. | ✅ 1.50 |
-| 9 | **Grafica e suono** | Mappa di Night City per i capitoli; schemi animati nella teoria (TCP, ARP, HTTP, catena di custodia); ritratti dei personaggi; suoni discreti; temi del terminale. | ⏳ |
+| 9 | **Grafica e suono** | Mappa di Night City per i capitoli; schemi animati nella teoria (TCP, ARP, HTTP, catena di custodia); ritratti dei personaggi; suoni discreti; temi del terminale. | ✅ 1.51 |
 | 10 | **Accessibilità** | Testo più grande, alto contrasto, movimento ridotto, etichette per il lettore di schermo, niente informazioni affidate solo al colore. | ⏳ |
 | 11 | **Negozio e collezione** | Solo oggetti estetici (temi, cornici, colori del prompt); laboratori extra; collezione di oggetti di Night City con la loro storia. | ⏳ |
 | 12 | **Contenuti mancanti** | Governance e conformità (NIS2, continuità operativa, rischio dei fornitori, gestione delle modifiche); wireless; mobile e IoT; sicurezza nello sviluppo (SBOM, segreti in CI/CD); inglese tecnico in ogni capitolo. | ⏳ |

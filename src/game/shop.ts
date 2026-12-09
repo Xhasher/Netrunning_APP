@@ -56,6 +56,8 @@ export const ITEMS: ShopItem[] = [
   { id: 'term-ambra', dept: 'aspetto', slot: 'term', name: 'Ambra', price: 80, effect: 'Il giallo caldo dei vecchi terminali a fosfori ambra: stanca meno gli occhi di notte.', preview: '#0a0600,#ffb000,#ffd27a,#ffb000' },
   { id: 'term-ghiaccio', dept: 'aspetto', slot: 'term', name: 'Ghiaccio', price: 100, effect: 'Blu freddo e azzurri, per le sessioni lunghe.', preview: '#030812,#cfe6ff,#7fdcff,#8fb4ff' },
   { id: 'term-viola', dept: 'aspetto', slot: 'term', name: 'Notte viola', price: 120, effect: 'Viola e rosa, per chi lavora quando la città dorme.', preview: '#0b0414,#ecdcff,#ff7ad9,#b98cff' },
+  { id: 'term-contrasto', dept: 'aspetto', slot: 'term', name: 'Alto contrasto', price: 0, effect: 'Nero assoluto, bianco e giallo pieni: si legge bene anche con poca vista o al sole.', preview: '#000000,#ffffff,#ffe600,#ffffff' },
+  { id: 'term-carta', dept: 'aspetto', slot: 'term', name: 'Carta', price: 0, effect: 'Fondo chiaro e testo scuro, come un verbale stampato. Comodo di giorno.', preview: '#f6f3ea,#1a1a1a,#0a5a2a,#1f3f9a' },
   { id: 'prompt-classico', dept: 'aspetto', slot: 'prompt', name: 'Classico', price: 0, effect: 'utente@deck:~$', preview: 'tu@deck:~$' },
   { id: 'prompt-minimale', dept: 'aspetto', slot: 'prompt', name: 'Minimale', price: 60, effect: 'Solo la cartella e una freccia: più spazio per i comandi.', preview: '~ ❯' },
   { id: 'prompt-orario', dept: 'aspetto', slot: 'prompt', name: 'Con l\'orario', price: 80, effect: 'L\'ora davanti a ogni comando: utile per ricostruire una sessione, come nei verbali.', preview: '[23:41] tu@deck:~$' },

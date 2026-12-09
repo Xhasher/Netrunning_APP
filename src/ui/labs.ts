@@ -1,5 +1,6 @@
 // Interfaccia dei laboratori visivi: catture di rete, console SIEM, costruttore di reti.
 
+import { play } from './sound';
 import { compileFilter, conversations, checkAnswer, makeCapture, type Capture, type LabQuestion, type Packet } from '../game/labs/pcap';
 import { makeSiemCase, runSiem, fmtTime, SIEM_HELP, type SiemCase, type Table } from '../game/labs/siem';
 import {
@@ -82,8 +83,13 @@ function bindQuestions(box: HTMLElement, qs: LabQuestion[], onAll: (score: numbe
   const check = (i: number) => {
     const inp = holder.querySelector<HTMLInputElement>(`[data-qa="${i}"]`);
     if (!inp || !inp.value.trim()) return;
-    if (checkAnswer(qs[i], inp.value)) st[i].done = true;
-    else st[i].tries++;
+    if (checkAnswer(qs[i], inp.value)) {
+      st[i].done = true;
+      play('ok');
+    } else {
+      st[i].tries++;
+      play('err');
+    }
     render();
     if (!st[i].done) holder.querySelector<HTMLInputElement>(`[data-qa="${i}"]`)?.focus();
   };

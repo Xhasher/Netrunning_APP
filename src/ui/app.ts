@@ -1,3 +1,6 @@
+import { cityMapHtml, type Stop } from './citymap';
+import { bindDiagrams } from './diagrams';
+import { play, setSound } from './sound';
 import { mountIncident, mountRedBlue, mountWeekly } from './games8';
 import { INCIDENTS } from '../game/incident';
 import { weekKey, WEEKLY_MAX } from '../game/weekly';
@@ -202,6 +205,17 @@ export class App {
       this.toast(list.length === 1 ? `✔ Incarico completato: ${list[0].title} · +${tot} cr` : `✔ ${list.length} incarichi completati · +${tot} cr`);
     });
     installGlossary();
+    setSound(this.save.sound === true);
+    bindDiagrams(document.body);
+    // suono per le risposte: dopo ogni tocco, se il pulsante è stato segnato giusto o sbagliato
+    this.root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      window.setTimeout(() => {
+        if (b.classList.contains('wrong')) play('err');
+        else if (b.classList.contains('right')) play('ok');
+      }, 0);
+    });
     setReportSink((r) => {
       addReport((this.save.reports ??= []), r);
       this.persist();
@@ -673,14 +687,35 @@ export class App {
           <span class="tip-k">TRUCCO DEL MESTIERE · ${tip.area.toUpperCase()}</span>
           <span class="tip-t">${inline(tip.text)}</span>
         </div>
+        <div class="citymap-holder"></div>
         <div class="chapters"></div>
       </div>`);
+
+    const stops: Stop[] = chaptersOf(camp).map((ch) => {
+      const dn = ch.missions.filter((m) => s.completed.includes(m.id)).length;
+      const state: Stop['state'] = dn === ch.missions.length ? 'done' : nextInfo?.chapter.id === ch.id ? 'current' : isUnlocked(s, ch.missions[0].id) ? 'open' : 'locked';
+      return { id: ch.id, code: ch.code, title: ch.title, state, done: dn, total: ch.missions.length };
+    });
+    node.querySelector('.citymap-holder')!.innerHTML = cityMapHtml(stops, camp === 'eh' ? 'eh' : 'cyber');
+    const goto = (id: string) => node.querySelector(`#chap-${id}`)?.scrollIntoView({ behavior: this.fxOn() ? 'smooth' : 'auto', block: 'start' });
+    node.querySelector('.citymap-holder')!.addEventListener('click', (e) => {
+      const id = (e.target as Element).closest<SVGGElement>('[data-goto]')?.dataset.goto;
+      if (id) goto(id);
+    });
+    node.querySelector('.citymap-holder')!.addEventListener('keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      const id = (ke.target as Element).closest<SVGGElement>('[data-goto]')?.dataset.goto;
+      if (id && (ke.key === 'Enter' || ke.key === ' ')) {
+        ke.preventDefault();
+        goto(id);
+      }
+    });
 
     const list = node.querySelector('.chapters')!;
     for (const ch of chaptersOf(camp)) {
       const doneCount = ch.missions.filter((m) => s.completed.includes(m.id)).length;
       const art = el(html`
-        <article class="chapter">
+        <article class="chapter" id="chap-${ch.id}">
           <div class="ch-head">
             <span class="ch-code">${ch.code}</span>
             <div>
@@ -1494,6 +1529,7 @@ export class App {
   private advance(): void {
     const r = this.run!;
     if (!this.stepIsDone()) return;
+    play('step');
     if (r.step + 1 >= r.mission.steps.length) return this.finishMission();
     const next = r.step + 1;
     if (next > r.reached) r.reached = next;
@@ -1895,6 +1931,7 @@ export class App {
 
   private finishMission(): void {
     const r = this.run!;
+    play('done');
     const first = !this.save.completed.includes(r.mission.id);
     this.rankBefore = rankFor(this.save.xp).name;
     if (first) {
@@ -3092,7 +3129,9 @@ export class App {
     const kind: ActivityKind = s.exam ? 'esame' : s.pal ? 'palestra' : 'simulazione';
     if (entry?.e && entry.l) this.learnFrom(skillsInLine(entry.l), false, kind, { error: errorKind(entry.e) });
     else if (wrong) this.learnFrom(drillSkills(d), false, kind, { error: 'risposta' });
+    if (wrong) play('err');
     if (!solved) return;
+    play('ok');
     s.solvedNow = true;
     {
       const used = s.log.filter((e) => e.s === s.idx && e.l && !e.e).flatMap((e) => skillsInLine(e.l));
@@ -3692,6 +3731,13 @@ export class App {
           <span>Transizioni e animazioni (si spengono da sole se il telefono è impostato per ridurre il movimento)</span>
         </label>
       </section>
+      <section class="setting">
+        <h3>Suoni</h3>
+        <label class="toggle">
+          <input type="checkbox" data-act="sound" ${this.save.sound ? 'checked' : ''} />
+          <span>Suoni discreti per risposte giuste e sbagliate, passi completati e allarmi. Spenti di serie; nessun suono parte senza un tuo tocco.</span>
+        </label>
+      </section>
 
       <section class="setting cloud">
         <h3>Gioca su più dispositivi</h3>
@@ -3789,6 +3835,12 @@ export class App {
         saveCloud(null);
         this.showSettings();
         return;
+      }
+      if (act === 'sound') {
+        this.save.sound = (e.target as HTMLInputElement).checked;
+        setSound(this.save.sound);
+        this.persist();
+        play('ok');
       }
       if (act === 'effects') {
         this.save.effects = (e.target as HTMLInputElement).checked;

@@ -2,6 +2,7 @@
 
 import { act, makeIncident, newIncident, report, tick, visibleActions, type IncReport, type IncState } from '../game/incident';
 import { RB_STEPS, makeRbCase, redScore, type RbChoice } from '../game/redblue';
+import { play } from './sound';
 import { mountCapture, mountSiemCase, type LabResult } from './labs';
 import { makeCapture } from '../game/labs/pcap';
 import { makeSiemCase } from '../game/labs/siem';
@@ -51,7 +52,11 @@ export function mountIncident(box: HTMLElement, id: string, seed: number, opts: 
   const log = box.querySelector<HTMLElement>('.inc-log')!;
   const end = box.querySelector<HTMLElement>('.inc-end')!;
   const pauseBtn = box.querySelector<HTMLButtonElement>('[data-inc="pause"]')!;
+  let alerts = s.log.filter((l) => l.kind === 'alert').length;
   const render = () => {
+    const nAlerts = s.log.filter((l) => l.kind === 'alert').length;
+    if (nAlerts > alerts) play('alert');
+    alerts = nAlerts;
     clock.textContent = `Minuto ${s.t} di ${s.sc.minutes}`;
     dmg.style.width = `${s.damage}%`;
     dmg.classList.toggle('hi', s.damage >= 50);

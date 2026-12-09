@@ -39,6 +39,8 @@ export interface SaveData {
   exams: ExamRecord[];
   /** effetti visivi (transizioni, animazioni) */
   effects: boolean;
+  /** suoni discreti (spenti di serie) */
+  sound?: boolean;
   /** ultimo salvataggio, in millisecondi: serve a unire i progressi tra dispositivi */
   updatedAt: number;
   /** prove delle competenze (vedi skills.ts) */

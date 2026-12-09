@@ -1,3 +1,4 @@
+import { portraitSvg } from './portraits';
 // Trasforma il mini-markdown delle lezioni in HTML (vedi game/types.ts).
 
 const SPEAKERS: Record<string, { name: string; cls: string }> = {
@@ -67,7 +68,7 @@ export function renderMarkup(src: string): string {
       flush();
       const sp = SPEAKERS[speaker[1]];
       html.push(
-        `<div class="speech ${sp.cls}"><span class="who">${sp.name}</span><span class="said">${inline(speaker[2])}</span></div>`,
+        `<div class="speech ${sp.cls}">${portraitSvg(speaker[1])}<div class="speech-b"><span class="who">${sp.name}</span><span class="said">${inline(speaker[2])}</span></div></div>`,
       );
       continue;
     }

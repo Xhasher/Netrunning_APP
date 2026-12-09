@@ -541,3 +541,19 @@ Nuova sezione **Giochi → Laboratori visivi**, nove casi in tre strumenti:
   Il resoconto mostra la traccia di ogni tecnica e la ricerca che la scopre (count, dc, destinazioni usate da uno solo).
 - **Sfida della settimana** (`src/game/weekly.ts`): una cattura, un caso SIEM e un incidente con lo stesso seme
   per tutti nella settimana ISO; punteggio fino a 80 e record per settimana.
+
+## Aggiunto nella 1.51 (roadmap · fase 9: grafica e suono)
+
+- **Mappa di Night City**: sopra i capitoli, la campagna è una linea di metropolitana attraverso quartieri
+  inventati; ogni fermata è un capitolo (✓ completato, ▶ in corso, 🔒 chiuso: forma e testo, non solo colore).
+  Toccando una fermata si va al capitolo.
+- **Schemi animati nella teoria** (`src/ui/diagrams.ts`): diagrammi di sequenza che si costruiscono passo
+  per passo con una didascalia: stretta di mano TCP, ARP e uomo nel mezzo, richiesta/risposta/sessione HTTP,
+  risoluzione DNS, catena di custodia, impronta hash. Compaiono nelle sezioni del Manuale del Runner
+  (dentro le lezioni e nelle dispense). Con il movimento ridotto i passi compaiono senza animazione.
+- **Ritratti dei personaggi** (`src/ui/portraits.ts`) accanto a ogni battuta: Nyx, Rook, Mama, Luca, Vex, Juno,
+  l'avv. Sato. Illustrazioni vettoriali originali.
+- **Suoni discreti** (`src/ui/sound.ts`), sintetizzati senza file audio e spenti di serie (Opzioni → Suoni):
+  risposta giusta o sbagliata, passo e missione completati, allarmi dell'incidente in diretta.
+- **Temi del terminale**: due nuovi temi gratuiti nel negozio, Alto contrasto e Carta (fondo chiaro).
+- Corretto: il glossario non entra più nei disegni SVG (cancellava parole come "Client" negli schemi).

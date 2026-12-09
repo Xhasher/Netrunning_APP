@@ -24,7 +24,7 @@ function matches(text: string, entry: GlossaryEntry): boolean {
 export function annotateGlossary(root: HTMLElement, seen: Set<string>): void {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(n) {
-      for (let p = n.parentElement; p && p !== root; p = p.parentElement) if (SKIP.has(p.tagName) || p.classList.contains('gl') || p.classList.contains('ispoiler') || p.classList.contains('spoiler') || p.classList.contains('objective') || p.classList.contains('th-rel')) return NodeFilter.FILTER_REJECT;
+      for (let p = n.parentElement; p && p !== root; p = p.parentElement) if (SKIP.has(p.tagName) || p.classList.contains('gl') || p.classList.contains('ispoiler') || p.classList.contains('spoiler') || p.classList.contains('objective') || p.classList.contains('th-rel') || p.namespaceURI === 'http://www.w3.org/2000/svg') return NodeFilter.FILTER_REJECT;
       return n.nodeValue && n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     },
   });

@@ -6,6 +6,7 @@ import { THEORY } from '../content/theory';
 import { MANPAGES } from '../engine/manpages';
 import { glossaryTerms, lessonForSection, manualCommands, relatedSections, sectionOf } from '../game/theorylinks';
 import { inline, renderMarkup } from './markup';
+import { diagramForSection, diagramHtml } from './diagrams';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const code = (chId: string) => CHAPTERS.find((c) => c.id === chId)?.code ?? chId;
@@ -35,6 +36,8 @@ export function sectionBody(chId: string, idx: number): string {
   const s = sectionOf({ chId, idx });
   if (!s) return '';
   let h = renderMarkup(s.text);
+  const dg = diagramForSection(chId, idx);
+  if (dg) h += diagramHtml(dg);
   if (s.street) h += `<aside class="th-box th-street"><b>Dalla strada</b><p>${inline(s.street)}</p></aside>`;
   if (s.real) h += `<aside class="th-box th-real"><b>Nel mondo reale</b><p>${inline(s.real)}</p></aside>`;
   return h;
