@@ -45,6 +45,7 @@ export function parseOpts(args: string[], flags: string, vals: string): Parsed {
   return { f, v, rest };
 }
 
+import { compilePosix, posixToJs } from './posixre';
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const quote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 
@@ -265,27 +266,66 @@ function wc(c: Ctx): number {
 // ---------------------------------------------------------------- grep
 
 function grep(c: Ctx): number {
-  const args = c.args.map((a) => (/^-[ABC]\d+$/.test(a) ? `${a.slice(0, 2)}${a.slice(2)}` : a));
-  const p = parseOpts(args, 'ivncrRwlLEFohHqs', 'ABCme');
+  const raw = c.args.map((a) => (/^-[ABC]\d+$/.test(a) ? `${a.slice(0, 2)}${a.slice(2)}` : a));
+  // -e si può ripetere: ogni modello si aggiunge agli altri
+  const pats: string[] = [];
+  const args: string[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] === '-e' && i + 1 < raw.length) pats.push(raw[++i]);
+    else if (/^-e./.test(raw[i])) pats.push(raw[i].slice(2));
+    else if (raw[i] === '--regexp' && i + 1 < raw.length) pats.push(raw[++i]);
+    else args.push(raw[i]);
+  }
+  const p = parseOpts(args, 'ivncrRwxlLEFPohHqs', 'ABCmf');
   if (p.err) {
     c.err(`grep: ${p.err}`);
-    c.info('💡 Opzioni: -i -v -n -c -r -w -l -L -E -o -h -H -q -A -B -C -m. Vedi "man grep".');
+    c.err('Usage: grep [OPTION]... PATTERNS [FILE]...');
+    c.err("Try 'grep --help' for more information.");
+    c.info('💡 Opzioni: -i -v -n -c -r -w -x -l -L -E -F -o -h -H -q -e -f -A -B -C -m. Vedi "man grep".');
     return 2;
   }
   const rest = [...p.rest];
-  const pattern: string | undefined = p.v.e ?? rest.shift();
-  if (pattern === undefined) {
-    c.err('Usage: grep [OPTION]... PATTERNS [FILE]...');
-    return 2;
+  if (p.v.f !== undefined) {
+    const t = readText(c, [p.v.f], 'grep');
+    if (t === null) return 2;
+    pats.push(...splitLines(t).filter((l) => l !== ''));
+  }
+  if (!pats.length) {
+    const first = rest.shift();
+    if (first === undefined) {
+      c.err('Usage: grep [OPTION]... PATTERNS [FILE]...');
+      c.err("Try 'grep --help' for more information.");
+      return 2;
+    }
+    // un modello con a capo vale come più modelli, come in GNU grep
+    pats.push(...first.split('\n'));
   }
   let re: RegExp;
-  try {
-    let src = p.f.has('E') && !p.f.has('F') ? pattern : esc(pattern);
-    if (p.f.has('w')) src = `(?<![A-Za-z0-9_])(?:${src})(?![A-Za-z0-9_])`;
-    re = new RegExp(src, `${p.f.has('i') ? 'i' : ''}g`);
-  } catch {
-    c.err(`grep: espressione regolare non valida: ${pattern}`);
-    return 2;
+  {
+    const mode = p.f.has('F') ? 'F' : p.f.has('P') ? 'P' : p.f.has('E') ? 'E' : 'G';
+    const parts: string[] = [];
+    for (const one of pats) {
+      if (mode === 'F') parts.push(esc(one));
+      else if (mode === 'P') parts.push(one);
+      else {
+        try {
+          parts.push(posixToJs(one, mode === 'E'));
+        } catch {
+          c.err('grep: Unmatched [, [^, [:, [., or [=');
+          return 2;
+        }
+      }
+    }
+    let src = parts.map((x) => `(?:${x})`).join('|');
+    if (p.f.has('x')) src = `^(?:${src})$`;
+    else if (p.f.has('w')) src = `(?<![A-Za-z0-9_])(?:${src})(?![A-Za-z0-9_])`;
+    try {
+      re = new RegExp(src, `${p.f.has('i') ? 'i' : ''}g`);
+    } catch {
+      const r = compilePosix(pats[0], mode === 'E');
+      c.err(`grep: ${typeof r === 'string' ? r : 'Invalid regular expression'}`);
+      return 2;
+    }
   }
   const test = (l: string) => {
     re.lastIndex = 0;
@@ -372,6 +412,12 @@ function grep(c: Ctx): number {
     if (show.size) sep = true;
   }
   if (failed && total === 0) return 2;
+  // nessun risultato, ma il testo letterale c'è: probabilmente un carattere speciale da proteggere
+  if (total === 0 && !p.f.has('F') && !p.f.has('v') && !p.f.has('q') && sources.length) {
+    const lit = (x: string) => sources.some(([, t]) => (p.f.has('i') ? t.toLowerCase().includes(x.toLowerCase()) : t.includes(x)));
+    const special = pats.find((x) => /[[\]*.^$]/.test(x) && lit(x));
+    if (special) c.info(`💡 Il testo "${special}" c'è, ma per grep alcuni suoi caratteri sono speciali (per esempio [S] vuol dire "una S"). Proteggili con la barra (\\[S\\]) oppure cerca il testo così com'è con grep -F.`);
+  }
   return total > 0 ? 0 : 1;
 }
 

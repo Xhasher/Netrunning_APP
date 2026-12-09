@@ -327,7 +327,7 @@ const SOLUTIONS: Record<string, string[][]> = {
   'ch09-m3': [
     ['tcpdump -r rete/cattura.txt'],
     ['grep -i password rete/cattura.txt', 'flag http'],
-    ['grep "Flags [S]," rete/cattura.txt | cut -d " " -f 3 | sort | uniq -c', 'flag 192.168.1.66'],
+    ['grep "Flags \\[S\\]," rete/cattura.txt | cut -d " " -f 3 | sort | uniq -c', 'flag 192.168.1.66'],
   ],
   'ch09-m4': [['ssh-keygen', 'ls -l ~/.ssh', 'flag 600']],
   'ch10-m1': [['whois neonottica.nc', 'flag it@neonottica.nc']],

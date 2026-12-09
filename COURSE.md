@@ -489,3 +489,20 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
   Segnalazioni si copiano o si condividono. Nessun invio automatico.
 - **Registro delle correzioni** (`src/content/errata.ts`), consultabile da Opzioni.
 - Risposte sbagliate bilanciate: in nessuna domanda nuova la giusta si riconosce perché è la più lunga.
+
+## Aggiunto nella 1.48 (roadmap · fase 6: shell più fedele)
+
+- **Espressioni regolari POSIX** (`src/engine/posixre.ts`) condivise da grep, sed e awk:
+  - grep senza opzioni usa le BRE come su Linux: `.`, `*`, `^`, `$`, `[0-9]`, `[[:digit:]]`, e con la barra
+    `\|`, `\(\)`, `\{n\}`, `\+`, `\?`. Prima il testo era letterale: `grep -c .` dava 0.
+  - grep: nuove opzioni `-F` (letterale), `-P` (\d, \s), `-x` (riga intera), `-e` ripetibile, `-f FILE`.
+  - sed: gruppi `\(...\)` e ripetizioni `\{n\}` senza -E; con `-E`/`-r` la sintassi estesa.
+  - awk: le espressioni `/.../` sono estese (classi POSIX comprese).
+- **awk**: `FS` impostabile in `BEGIN`, `OFS`, intervalli `NR==2,NR==5` e `/inizio/,/fine/`, funzioni
+  `sub`, `gsub`, `match` (con `RSTART`/`RLENGTH`), `exp`, `log`, `rand`; `-v` ripetibile.
+- **Messaggi d'errore come su Linux**: `Unmatched [`, `Try 'grep --help'`, `sed: -e expression #1, char 5:
+  unterminated 's' command`, ciascuno con un suggerimento in italiano.
+- **Aiuto didattico**: se grep non trova niente ma il testo letterale c'è (per esempio `[S]`), spiega quali
+  caratteri sono speciali e come proteggerli.
+- Capitolo 09: corretto il comando della lezione sulla scansione SYN (`\[S\]`), con la spiegazione.
+- Manuale: schede di grep, awk e sed aggiornate con le nuove opzioni ed esempi.

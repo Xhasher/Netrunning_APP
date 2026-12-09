@@ -17,7 +17,7 @@ Ogni fase è un rilascio a sé, con test, collaudo nel browser e APK.
 | 3 | **Indice di prontezza** | Stima per dominio (pronto / quasi / non ancora) da simulazioni, verifiche senza aiuti e memoria a distanza; consigli su cosa ripassare. | ✅ 1.45 |
 | 4 | **Domande pratiche interattive** | Ordina (regole del firewall, fasi dell'incidente), abbina (attacco e contromisura), scegli la riga nel registro, completa il comando; anche nel simulatore. | ✅ 1.46 |
 | 5 | **Banca domande più grande** | Obiettivo: oltre 800 domande. Difficoltà stimata; segnalazione di una domanda sbagliata dall'app; registro delle correzioni. | ✅ 1.47 |
-| 6 | **Shell più fedele** | `grep` con `\|` e ancore `^ $`; altre forme di awk e sed; messaggi d'errore come su Linux. | ⏳ |
+| 6 | **Shell più fedele** | `grep` con `\|` e ancore `^ $`; altre forme di awk e sed; messaggi d'errore come su Linux. | ✅ 1.48 |
 | 7 | **Laboratori visivi** | Visualizzatore di traffico in stile Wireshark; console SIEM con query e grafici; costruttore di reti con verifica di cosa raggiunge cosa. | ⏳ |
 | 8 | **Nuovi giochi** | CTF a tempo; Red contro Blue sullo stesso laboratorio; incidente in diretta; sfida della settimana. | ⏳ |
 | 9 | **Grafica e suono** | Mappa di Night City per i capitoli; schemi animati nella teoria (TCP, ARP, HTTP, catena di custodia); ritratti dei personaggi; suoni discreti; temi del terminale. | ⏳ |

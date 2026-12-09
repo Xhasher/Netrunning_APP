@@ -8,6 +8,8 @@ export interface Erratum {
 }
 
 export const ERRATA: Erratum[] = [
+  { ver: '1.48', where: 'Capitolo 09 · Chi bussa a tutte le porte?', what: 'Il comando della lezione era `grep "Flags [S],"`: sul vero Linux non trova nulla, perché per grep `[S]` vuol dire "una S". Ora è `grep "Flags \\[S\\],"`, con la spiegazione.' },
+  { ver: '1.48', where: 'Shell del gioco', what: 'grep trattava il testo cercato come letterale anche senza -F: `grep -c .` dava 0 e `grep "a\\|b"` non trovava niente. Ora segue le regole POSIX come su Linux.' },
   { ver: '1.47', where: 'Banca domande', what: 'Riscritte le risposte sbagliate di 80 domande nuove: la giusta si riconosceva perché era la più lunga.' },
   { ver: '1.47', where: 'Banca domande', what: 'Rinominata "Cosa fa un SIEM?": esisteva già una domanda con lo stesso testo e una correzione collegata.' },
   { ver: '1.46', where: 'Domande pratiche', what: 'L\'ordine di partenza delle domande da ordinare non è mai già quello giusto.' },

@@ -3,6 +3,7 @@
 
 import { COMMANDS, readText, splitLines, type Ctx } from './shell';
 import { parseOpts } from './coreutils';
+import { posixToJs } from './posixre';
 
 // =============================================================== AWK
 
@@ -102,6 +103,8 @@ type Stmt =
 interface Rule {
   kind: 'begin' | 'end' | 'main';
   pattern: Node | null;
+  /** intervallo 'inizio, fine': dalla riga che soddisfa pattern a quella che soddisfa pattern2 */
+  pattern2?: Node;
   body: Stmt | null;
 }
 
@@ -136,7 +139,12 @@ class AwkParser {
       } else if (this.isOp('{')) rules.push({ kind: 'main', pattern: null, body: this.block() });
       else {
         const pattern = this.expr();
-        rules.push({ kind: 'main', pattern, body: this.isOp('{') ? this.block() : null });
+        let pattern2: Node | undefined;
+        if (this.isOp(',')) {
+          this.pos++;
+          pattern2 = this.expr();
+        }
+        rules.push({ kind: 'main', pattern, pattern2, body: this.isOp('{') ? this.block() : null });
       }
       this.skipSemis();
     }
@@ -398,8 +406,17 @@ function formatPrintf(fmt: string, args: Val[]): string {
   });
 }
 
-function runAwk(c: Ctx, rules: Rule[], fs: string, vars: Record<string, string>, texts: string[]): number {
+function runAwk(c: Ctx, rules: Rule[], fs0: string, vars: Record<string, string>, texts: string[]): number {
+  let fs = vars.FS ?? fs0;
   const globals = new Map<string, Val>(Object.entries(vars));
+  if (!globals.has('OFS')) globals.set('OFS', ' ');
+  const reCache = new Map<string, RegExp>();
+  const rx = (src: string): RegExp => {
+    let r = reCache.get(src);
+    if (!r) reCache.set(src, (r = new RegExp(posixToJs(src, true))));
+    return r;
+  };
+  const ofs = () => str(globals.get('OFS') ?? ' ');
   const arrays = new Map<string, Map<string, Val>>();
   let fields: string[] = [];
   let record = '';
@@ -414,14 +431,14 @@ function runAwk(c: Ctx, rules: Rule[], fs: string, vars: Record<string, string>,
   const split = (line: string, sep: string): string[] => {
     if (sep === ' ') return line.trim() === '' ? [] : line.trim().split(/\s+/);
     if (sep.length === 1) return line.split(sep);
-    return line.split(new RegExp(sep));
+    return line.split(rx(sep));
   };
   const setRecord = (line: string) => {
     record = line;
     fields = split(line, fs);
   };
   const getField = (n: number): string => (n === 0 ? record : fields[n - 1] ?? '');
-  const reOf = (n: Node, ev: (x: Node) => Val): RegExp => new RegExp(n.k === 're' ? n.v : str(ev(n)));
+  const reOf = (n: Node, ev: (x: Node) => Val): RegExp => rx(n.k === 're' ? n.v : str(ev(n)));
 
   const ev = (n: Node): Val => {
     switch (n.k) {
@@ -430,7 +447,7 @@ function runAwk(c: Ctx, rules: Rule[], fs: string, vars: Record<string, string>,
       case 'str':
         return n.v;
       case 're':
-        return new RegExp(n.v).test(record) ? 1 : 0;
+        return rx(n.v).test(record) ? 1 : 0;
       case 'var':
         if (n.n === 'NR') return NR;
         if (n.n === 'NF') return fields.length;
@@ -523,6 +540,34 @@ function runAwk(c: Ctx, rules: Rule[], fs: string, vars: Record<string, string>,
           }
           case 'sprintf':
             return formatPrintf(str(a[0]), a.slice(1));
+          case 'sub':
+          case 'gsub': {
+            // sub(regex, sostituto [, dove]): & è il testo trovato, \\& una & vera
+            const target: Node = n.args[2] ?? { k: 'field', e: { k: 'num', v: 0 } };
+            const re = new RegExp(reOf(n.args[0], ev).source, n.n === 'gsub' ? 'g' : '');
+            const repl = str(a[1]);
+            let count = 0;
+            const next = str(ev(target)).replace(re, (m: string) => {
+              count++;
+              return repl.replace(/\\&|&/g, (t) => (t === '&' ? m : '&'));
+            });
+            if (count) assign(target, next);
+            return count;
+          }
+          case 'match': {
+            const m = reOf(n.args[1], ev).exec(str(a[0]));
+            globals.set('RSTART', m ? m.index + 1 : 0);
+            globals.set('RLENGTH', m ? m[0].length : -1);
+            return m ? m.index + 1 : 0;
+          }
+          case 'rand':
+            return Math.random();
+          case 'srand':
+            return 0;
+          case 'exp':
+            return Math.exp(num(a[0]));
+          case 'log':
+            return Math.log(num(a[0]));
           default:
             throw new Error(`funzione non supportata: ${n.n}`);
         }
@@ -530,15 +575,18 @@ function runAwk(c: Ctx, rules: Rule[], fs: string, vars: Record<string, string>,
     }
   };
   const assign = (l: Node, v: Val) => {
-    if (l.k === 'var') globals.set(l.n, v);
-    else if (l.k === 'idx') getArr(l.n).set(str(ev(l.i)), v);
+    if (l.k === 'var') {
+      globals.set(l.n, v);
+      if (l.n === 'FS') fs = str(v);
+      if (l.n === '$0') setRecord(str(v));
+    } else if (l.k === 'idx') getArr(l.n).set(str(ev(l.i)), v);
     else if (l.k === 'field') {
       const idx = Math.trunc(num(ev(l.e)));
       if (idx === 0) setRecord(str(v));
       else {
         while (fields.length < idx) fields.push('');
         fields[idx - 1] = str(v);
-        record = fields.join(' ');
+        record = fields.join(ofs());
       }
     }
   };
@@ -552,7 +600,7 @@ function runAwk(c: Ctx, rules: Rule[], fs: string, vars: Record<string, string>,
         for (const x of s.body) run(x);
         return;
       case 'print':
-        buf += (s.args.length ? s.args.map((a) => str(ev(a))).join(' ') : record) + '\n';
+        buf += (s.args.length ? s.args.map((a) => str(ev(a))).join(ofs()) : record) + '\n';
         return;
       case 'printf':
         buf += formatPrintf(str(ev(s.args[0])), s.args.slice(1).map((a) => ev(a)));
@@ -590,6 +638,7 @@ function runAwk(c: Ctx, rules: Rule[], fs: string, vars: Record<string, string>,
         throw new Exit();
     }
   };
+  const inRange = new Map<Rule, boolean>();
   try {
     try {
       for (const r of rules.filter((x) => x.kind === 'begin')) if (r.body) run(r.body);
@@ -599,7 +648,18 @@ function runAwk(c: Ctx, rules: Rule[], fs: string, vars: Record<string, string>,
           setRecord(line);
           try {
             for (const r of rules.filter((x) => x.kind === 'main')) {
-              const ok = !r.pattern || (r.pattern.k === 're' ? new RegExp(r.pattern.v).test(record) : num(ev(r.pattern)) !== 0 || (() => { const v = ev(r.pattern!); return typeof v === 'string' && v !== '' && !isNumLike(v); })());
+              const truthy = (pn: Node) => (pn.k === 're' ? rx(pn.v).test(record) : num(ev(pn)) !== 0 || (() => { const v = ev(pn); return typeof v === 'string' && v !== '' && !isNumLike(v); })());
+              let ok: boolean;
+              if (r.pattern && r.pattern2) {
+                // intervallo: si accende sulla prima condizione e si spegne dopo la seconda
+                if (inRange.get(r)) {
+                  ok = true;
+                  if (truthy(r.pattern2)) inRange.set(r, false);
+                } else if (truthy(r.pattern)) {
+                  ok = true;
+                  inRange.set(r, !truthy(r.pattern2));
+                } else ok = false;
+              } else ok = !r.pattern || truthy(r.pattern);
               if (!ok) continue;
               if (r.body) run(r.body);
               else buf += record + '\n';
@@ -625,7 +685,16 @@ function runAwk(c: Ctx, rules: Rule[], fs: string, vars: Record<string, string>,
 }
 
 function awk(c: Ctx): number {
-  const p = parseOpts(c.args, '', 'Fv');
+  // -v si può ripetere
+  const vars: Record<string, string> = {};
+  const awkArgs: string[] = [];
+  for (let i = 0; i < c.args.length; i++) {
+    const a = c.args[i];
+    const vv = a === '-v' ? c.args[++i] : /^-v./.test(a) ? a.slice(2) : null;
+    if (vv === null) awkArgs.push(a);
+    else if (vv && vv.includes('=')) vars[vv.slice(0, vv.indexOf('='))] = vv.slice(vv.indexOf('=') + 1);
+  }
+  const p = parseOpts(awkArgs, '', 'F');
   if (p.err) {
     c.err(`awk: ${p.err}`);
     return 2;
@@ -644,9 +713,6 @@ function awk(c: Ctx): number {
     c.info("💡 Il programma va tra apici singoli: '{print $1}'. Struttura: 'condizione { azione }'.");
     return 2;
   }
-  const vars: Record<string, string> = {};
-  const vv = p.v.v;
-  if (vv && vv.includes('=')) vars[vv.slice(0, vv.indexOf('='))] = vv.slice(vv.indexOf('=') + 1);
   const fsep = p.v.F === undefined ? ' ' : p.v.F === '\\t' || p.v.F === 't' ? '\t' : p.v.F;
   const texts: string[] = [];
   if (p.rest.length === 0) {
@@ -681,7 +747,7 @@ interface SedCmd {
   map?: [string, string];
 }
 
-function parseSed(script: string): SedCmd[] | string {
+function parseSed(script: string, ere = false): SedCmd[] | string {
   const cmds: SedCmd[] = [];
   let i = 0;
   const addr = (): ((n: number, line: string, last: boolean) => boolean) | null => {
@@ -702,7 +768,7 @@ function parseSed(script: string): SedCmd[] | string {
       i = j + 1;
       let re: RegExp;
       try {
-        re = new RegExp(s);
+        re = new RegExp(posixToJs(s, ere));
       } catch {
         return () => false;
       }
@@ -731,6 +797,7 @@ function parseSed(script: string): SedCmd[] | string {
     if (op === 's') {
       const d = script[i++];
       if (!d) return 'comando s incompleto';
+      let closed = true;
       const readPart = () => {
         let s = '';
         while (i < script.length && script[i] !== d) {
@@ -739,16 +806,18 @@ function parseSed(script: string): SedCmd[] | string {
             i += 2;
           } else s += script[i++];
         }
+        if (i >= script.length) closed = false;
         i++;
         return s;
       };
       const pat = readPart();
       const repl = readPart();
+      if (!closed) return `char ${script.length}: unterminated \`s' command`;
       let flags = '';
       while (i < script.length && /[gpiI0-9]/.test(script[i])) flags += script[i++];
       let re: RegExp;
       try {
-        re = new RegExp(pat, flags.includes('i') || flags.includes('I') ? 'i' : '');
+        re = new RegExp(posixToJs(pat, ere), flags.includes('i') || flags.includes('I') ? 'i' : '');
       } catch {
         return `espressione regolare non valida: ${pat}`;
       }
@@ -773,15 +842,17 @@ function sed(c: Ctx): number {
   const args: string[] = [];
   let quiet = false;
   let inPlace = false;
+  let ere = false;
   for (let i = 0; i < c.args.length; i++) {
     const a = c.args[i];
     if (a === '-e') scripts.push(c.args[++i] ?? '');
     else if (a === '-n') quiet = true;
     else if (a === '-i') inPlace = true;
-    else if (a === '-E' || a === '-r') continue;
+    else if (a === '-E' || a === '-r') ere = true;
     else if (/^-[nEri]+$/.test(a)) {
       if (a.includes('n')) quiet = true;
       if (a.includes('i')) inPlace = true;
+      if (a.includes('E') || a.includes('r')) ere = true;
     } else args.push(a);
   }
   if (!scripts.length) {
@@ -793,9 +864,10 @@ function sed(c: Ctx): number {
     }
     scripts.push(s);
   }
-  const cmds = parseSed(scripts.join('\n'));
+  const cmds = parseSed(scripts.join('\n'), ere);
   if (typeof cmds === 'string') {
-    c.err(`sed: errore nello script: ${cmds}`);
+    c.err(cmds.startsWith('char ') ? `sed: -e expression #1, ${cmds}` : `sed: errore nello script: ${cmds}`);
+    if (cmds.includes('unterminated')) c.info("💡 Il comando s vuole tre barre: s/cerca/sostituisci/ (più eventuali opzioni come g).");
     return 1;
   }
   const process = (text: string): string[] => {

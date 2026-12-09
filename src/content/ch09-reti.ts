@@ -299,8 +299,10 @@ La correzione: attivare **HTTPS** sul pannello del jukebox e cambiare la passwor
 Conta i SYN per sorgente:
 
 \`\`\`
-grep "Flags [S]," rete/cattura.txt | cut -d " " -f 3 | sort | uniq -c
+grep "Flags \\[S\\]," rete/cattura.txt | cut -d " " -f 3 | sort | uniq -c
 \`\`\`
+
+Nota le barre prima delle parentesi quadre: per grep \`[S]\` vuol dire "una lettera S", non il testo "[S]". La barra le rende caratteri normali. In alternativa, \`grep -F\` cerca il testo così com'è, senza regole speciali.
 
 Quale **indirizzo IP** sta scansionando? Invialo con \`flag\` (senza la porta finale).`,
           objective: 'Trova l\'IP che fa la scansione SYN.',
