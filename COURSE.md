@@ -614,4 +614,15 @@ Cosa hanno trovato e corretto:
 - due frasi di oltre 40 parole nel capitolo 07, divise;
 - il Manuale aperto sopra la mappa non era annunciato come finestra (ora è un dialogo con il suo nome) e aveva due menu di navigazione senza etichetta.
 
+Prima partita automatica completa: 134 missioni giocate dall'interfaccia, nessun problema.
+
+## Aggiunto nella 1.56 (roadmap · fase 14: attestato e statistiche)
+
+| Funzione | Cosa fa |
+|---|---|
+| Attestato di completamento | Esami → Attestato. Arriva quando ogni capitolo di una campagna ha le missioni finite e la verifica superata. Riporta nome, percorso, capitoli, media delle verifiche, simulazione d'esame superata e data. Data e media restano quelle del primo rilascio, anche dopo la sincronizzazione. Si copia, si condivide o si stampa (la stampa mostra solo l'attestato, su fondo bianco). Finché manca qualcosa, la pagina mostra la barra di avanzamento e i capitoli da chiudere. |
+| Codice di verifica | `NC-XXXX-…`: contiene i dati dell'attestato più un controllo. "Verifica un codice" lo decodifica e mostra a chi appartiene; una lettera cambiata lo rende non valido. Accetta minuscole, spazi e la O al posto dello zero. La pagina spiega che non è una firma digitale (l'app non ha server). |
+| Statistiche di studio | Esami → Le tue statistiche, o Impostazioni. Spente di serie. Contano errori e suggerimenti per esercizio e le domande sbagliate in missioni, verifiche, ripassi ed esami. Mostrano i dieci punti dove ti blocchi (con link alla missione) e le dieci domande sbagliate più spesso. |
+| Privacy | Stanno in una chiave a parte del dispositivo: non entrano nel backup né nella sincronizzazione, non contengono il nome né i comandi scritti. Spegnerle le cancella. Un riepilogo anonimo (solo conteggi) si può copiare a mano per chi tiene un corso; l'app non invia nulla. |
+
 Le soluzioni delle missioni sono passate da `tests/walkthrough.test.ts` a `tests/solutions.ts`, condivise tra test e partita automatica.

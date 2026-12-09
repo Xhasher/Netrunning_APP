@@ -1,5 +1,6 @@
 // Esami simulati: elenco, esame teorico a tempo, risultati.
 
+import { track as statTrack } from '../game/stats';
 import { track } from '../game/contracts';
 import { CAMPAIGNS, missionsOf } from '../content';
 import { GENERATORS } from '../content/drills';
@@ -29,6 +30,10 @@ export interface ExamHost {
   startPractical(): void;
   /** apre la schermata degli obiettivi d'esame */
   objectives(): void;
+  /** attestato di completamento e verifica dei codici */
+  certificate(): void;
+  /** statistiche di studio sul dispositivo */
+  stats(): void;
   /** registra un timer da fermare quando si cambia schermata */
   timer(id: number): void;
   enter(): void;
@@ -102,6 +107,8 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
         .join('')}
     </div>
     <button class="ch-theory pbq-entry" data-pbq="1"><span>🧩</span><span><b>Domande pratiche · allenamento</b><small>${pbqPractice(save).length} domande da ordinare, abbinare, scegliere nel registro o completare. Le simulazioni di certificazione iniziano con alcune di queste.</small></span><span>▸</span></button>
+    <button class="ch-theory" data-cert="1"><span>🎓</span><span><b>Attestato di completamento</b><small>Quando chiudi tutti i capitoli di una campagna ricevi un attestato con un codice di verifica. Qui puoi anche controllare il codice di qualcun altro.</small></span><span>▸</span></button>
+    <button class="ch-theory" data-stats="1"><span>📊</span><span><b>Le tue statistiche</b><small>Dove ti blocchi e quali domande sbagli più spesso. Facoltative, restano solo su questo dispositivo.</small></span><span>▸</span></button>
     <details class="mem-how">
       <summary>Come funzionano</summary>
       <div class="prose">
@@ -113,6 +120,8 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
   box.onclick = (e) => {
     if ((e.target as HTMLElement).closest('[data-obj]')) return host.objectives();
     if ((e.target as HTMLElement).closest('[data-pbq]')) return runPbqPractice(box, host);
+    if ((e.target as HTMLElement).closest('[data-cert]')) return host.certificate();
+    if ((e.target as HTMLElement).closest('[data-stats]')) return host.stats();
     const k = (e.target as HTMLElement).closest<HTMLElement>('[data-exam]')?.dataset.exam as ExamKind | undefined;
     if (!k) return;
     const mini = !!(e.target as HTMLElement).closest<HTMLElement>('[data-mini]');
@@ -280,6 +289,7 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
     save.learn ??= {};
     qs.forEach((q, i) => {
       const skills = skillsInQuiz(q.question, q.options);
+      statTrack({ t: 'answer', question: q.question, where: spec.cert ? 'simulazione d\'esame' : 'esame', ok: answers[i] === q.correct });
       if (skills.length) recordAttempt(save.learn, { skills, ok: answers[i] === q.correct, kind: 'esame', day: today(), error: answers[i] === q.correct ? undefined : 'risposta' });
     });
     track(save, 'exam');

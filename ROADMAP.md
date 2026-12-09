@@ -25,7 +25,7 @@ Ogni fase è un rilascio a sé, con test, collaudo nel browser e APK.
 | 11 | **Negozio e collezione** | Solo oggetti estetici (temi, cornici, colori del prompt); laboratori extra; collezione di oggetti di Night City con la loro storia. | ✅ 1.53 |
 | 12 | **Contenuti mancanti** | Governance e conformità (NIS2, continuità operativa, rischio dei fornitori, gestione delle modifiche); wireless; mobile e IoT; sicurezza nello sviluppo (SBOM, segreti in CI/CD); inglese tecnico in ogni capitolo. | ✅ 1.54 |
 | 13 | **Qualità** | Test di gioco nel browser su tutte le missioni; controllo automatico dei contenuti (termini senza glossario, comandi senza scheda); controlli di accessibilità. | ✅ 1.55 |
-| 14 | **Attestato e statistiche** | Attestato di completamento con codice di verifica; statistiche facoltative solo sul dispositivo (dove ci si blocca, domande sbagliate da tutti). | ⏳ |
+| 14 | **Attestato e statistiche** | Attestato di completamento con codice di verifica; statistiche facoltative solo sul dispositivo (dove ci si blocca, domande sbagliate da tutti). | ✅ 1.56 |
 
 ## Note di metodo
 

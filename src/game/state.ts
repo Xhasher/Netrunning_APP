@@ -71,6 +71,8 @@ export interface SaveData {
   shop?: ShopSave;
   /** segnalazioni di errori nei contenuti (vedi reports.ts) */
   reports?: Report[];
+  /** attestati rilasciati: giorno e media fissati al primo rilascio, così il codice non cambia */
+  certs?: Partial<Record<CampaignId, { day: number; avg: number; sim: boolean }>>;
 }
 
 /** Versione attuale dei contenuti (vedi game/migrate.ts). */

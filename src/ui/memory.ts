@@ -1,5 +1,6 @@
 // Palestra della memoria: schermata riassuntiva e sessione di esercizi.
 
+import { track as statTrack } from '../game/stats';
 import {
   LEARNED_BOX,
   buildCards,
@@ -237,7 +238,7 @@ export function runItems(
   host: RunHost,
   plan: RunItem[],
   onFinish: (r: RunResult) => void,
-  opts: { maxRetry?: number; xpEach?: number; alternative?: (item: RunItem, used: ReadonlySet<string>) => RunItem | null } = {},
+  opts: { maxRetry?: number; xpEach?: number; where?: string; alternative?: (item: RunItem, used: ReadonlySet<string>) => RunItem | null } = {},
 ): void {
   const { save } = host;
   const day = today();
@@ -343,6 +344,7 @@ export function runItems(
         save.learn ??= {};
         recordAttempt(save.learn, { skills, ok, day, kind: card ? 'memoria' : quiz && isWhyQuestion(quiz.question) ? 'ragionamento' : 'quiz', error: ok ? undefined : 'risposta' });
       }
+      if (quiz) statTrack({ t: 'answer', question: quiz.question, where: opts.where ?? 'Memoria', ok });
       if (ok) {
         track(save, 'card');
         firstTry++;

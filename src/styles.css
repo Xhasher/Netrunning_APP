@@ -4298,3 +4298,51 @@ html.term-carta[class*='pcol-'] .p-user, html.term-carta[class*='pcol-'] .p-path
 .coll-it p { margin: 6px 0 0; font-size: 0.9rem; }
 .coll-ic { font-size: 1.6rem; line-height: 1; width: 2rem; text-align: center; flex: 0 0 auto; }
 .coll-it:not(.got) .coll-ic { opacity: 0.5; }
+
+/* ---------------------------------------------------------------- attestato e statistiche */
+.cert-block { margin: 0 0 22px; }
+.cert-sheet {
+  position: relative;
+  border: 1px solid var(--cyan-dim);
+  outline: 1px solid var(--line);
+  outline-offset: 4px;
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+  padding: 22px 18px 16px;
+  text-align: center;
+  margin: 6px 4px 12px;
+}
+.cert-sheet .cs-kicker { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.18em; color: var(--cyan); }
+.cert-sheet .cs-title { font-family: var(--display); font-size: 1.5rem; margin: 6px 0 14px; color: var(--yellow); text-transform: uppercase; letter-spacing: 0.04em; }
+.cert-sheet .cs-pre { margin: 2px 0; color: var(--muted); font-size: 0.9rem; }
+.cert-sheet .cs-name { font-family: var(--display); font-size: 1.7rem; margin: 4px 0 8px; color: var(--text); overflow-wrap: anywhere; }
+.cert-sheet .cs-course { font-weight: 700; margin: 4px 0 14px; }
+.cs-facts { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cs-facts li { border: 1px solid var(--line); padding: 8px 4px; display: flex; flex-direction: column; gap: 2px; }
+.cs-facts b { font-family: var(--mono); color: var(--green); font-size: 1.1rem; }
+.cs-facts span { font-size: 0.72rem; color: var(--muted); }
+.cert-sheet .cs-date { font-size: 0.85rem; margin: 6px 0; }
+.cert-sheet .cs-code { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.cert-sheet .cs-code span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.cert-sheet .cs-code code { font-family: var(--mono); color: var(--cyan); overflow-wrap: anywhere; font-size: 0.9rem; }
+.cert-sheet .cs-note { font-size: 0.72rem; color: var(--muted); margin: 10px 0 0; }
+.cert-actions { flex-wrap: wrap; }
+.cert-bar { height: 8px; background: var(--panel-2); border: 1px solid var(--line); margin: 6px 0; }
+.cert-bar span { display: block; height: 100%; background: var(--cyan); }
+.cert-miss { margin: 4px 0 0; padding-left: 18px; }
+.cert-miss li { margin: 4px 0; }
+.cert-in { width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: 1rem; padding: 10px; background: var(--bg-2); color: var(--text); border: 1px solid var(--line); margin: 6px 0; }
+.cert-in:focus { outline: 2px solid var(--cyan); }
+.stat-tot { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.stat-tot li { border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; }
+.stat-tot b { font-family: var(--mono); font-size: 1.3rem; color: var(--cyan); }
+.stat-tot span { font-size: 0.78rem; color: var(--muted); }
+.stat-list { padding-left: 22px; margin: 6px 0 14px; }
+.stat-list li { margin: 8px 0; }
+.stat-list small { display: block; color: var(--muted); }
+@media print {
+  body * { visibility: hidden; }
+  .cert-sheet, .cert-sheet * { visibility: visible; }
+  .cert-sheet { position: absolute; left: 0; top: 0; width: 100%; margin: 0; background: #fff; color: #000; border-color: #000; outline-color: #888; }
+  .cert-sheet .cs-title, .cert-sheet .cs-kicker, .cert-sheet .cs-code code, .cs-facts b { color: #000; }
+  .cert-sheet .cs-pre, .cert-sheet .cs-note, .cs-facts span, .cert-sheet .cs-code span { color: #333; }
+}

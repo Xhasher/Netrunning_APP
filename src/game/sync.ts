@@ -136,6 +136,13 @@ export function mergeSaves(localIn: SaveData, remoteIn: SaveData): SaveData {
     chTests,
     learn,
     history,
+    certs: (() => {
+      // l'attestato rilasciato per primo resta quello valido: il codice non deve cambiare
+      const out: NonNullable<SaveData['certs']> = { ...(newer.certs ?? {}) };
+      for (const [k, v] of Object.entries(older.certs ?? {}) as [keyof typeof out, NonNullable<SaveData['certs']>[keyof typeof out]][])
+        if (v && (!out[k] || v.day < out[k]!.day)) out[k] = v;
+      return Object.keys(out).length ? out : undefined;
+    })(),
     orient: {
       answers: { ...(older.orient?.answers ?? {}), ...(newer.orient?.answers ?? {}) },
       tastes: { ...(older.orient?.tastes ?? {}), ...(newer.orient?.tastes ?? {}) },

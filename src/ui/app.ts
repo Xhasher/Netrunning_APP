@@ -1,4 +1,7 @@
 import { newlyCollected } from '../game/collection';
+import { issuedCert, renderCertificate, renderStats } from './certificate';
+import { certProgress } from '../game/certificate';
+import { track as statTrack } from '../game/stats';
 import { cityMapHtml, type Stop } from './citymap';
 import { bindDiagrams } from './diagrams';
 import { play, setSound } from './sound';
@@ -1566,6 +1569,7 @@ export class App {
   private markDone(): void {
     const r = this.run!;
     r.done = true;
+    if (this.currentStep()?.kind === 'task') statTrack({ t: 'step-done', mission: r.mission.id, step: r.step });
     if (r.reached <= r.step) r.reached = r.step + 1;
     r.minimized = false;
     this.renderStep(true);
@@ -1578,6 +1582,7 @@ export class App {
     const firstTry = r.quizPicked === null;
     r.quizPicked = i;
     if (firstTry) {
+      statTrack({ t: 'answer', question: step.question, where: `missione ${r.mission.title}`, ok: i === step.correct });
       const list = skillsInQuiz(step.question, step.options, step.skills);
       if (i === step.correct && list.length) recordUnderstood(this.save.skills, list);
       this.learnFrom(list, i === step.correct, isWhyQuestion(step.question) ? 'ragionamento' : 'quiz', { error: i === step.correct ? undefined : 'risposta' });
@@ -1601,6 +1606,7 @@ export class App {
     const h = step.hints[Math.min(r.hintLevel, step.hints.length - 1)];
     if (r.hintLevel < step.hints.length) {
       r.hintLevel++;
+      statTrack({ t: 'step-hint', mission: r.mission.id, step: r.step });
       // aggiorna il pannello senza far perdere il focus al terminale
       queueMicrotask(() => this.renderStep(true));
     }
@@ -1866,6 +1872,7 @@ export class App {
     }
     if (r && e?.l && outcome !== 'pass' && this.currentStep()?.kind === 'task' && !this.stepIsDone()) {
       r.tries++;
+      if (!/^\s*(hint|aiuto|help|clear)\b/.test(e.l)) statTrack({ t: 'step-error', mission: r.mission.id, step: r.step });
       // il suggerimento era bloccato in attesa di un tentativo: aggiorna il pulsante
       if (r.tries === 1 || r.tries === NO_HINTS_UNLOCK) queueMicrotask(() => this.renderStep(true));
     }
@@ -2128,6 +2135,13 @@ export class App {
           const bonus = out.firstPass ? CHAPTER_TEST.xpPass : 0;
           this.save.xp += bonus;
           if (out.pct >= CHAPTER_TEST.pass) track(this.save, 'chtest', 1, chId);
+          {
+            const camp = campaignOf(chId);
+            if (!this.save.certs?.[camp] && certProgress(camp, this.save.completed, this.save.chTests).ready) {
+              issuedCert(this.save, camp);
+              setTimeout(() => this.toast('🎓 Percorso completato: il tuo attestato è in Esami → Attestato'), 400);
+            }
+          }
           // basi già fatte nell'altra campagna e verifica superata: il capitolo si considera fatto
           let skipped = 0;
           if (out.passed && canSkip)
@@ -2172,7 +2186,7 @@ export class App {
           };
           if (rankFor(this.save.xp).name !== before) this.toast(`▲ Nuovo rango: ${rankFor(this.save.xp).name}`);
         },
-        { maxRetry: 3, alternative: this.alternativeFor() },
+        { maxRetry: 3, where: `verifica ${CHAPTERS.find((c) => c.id === chId)?.code ?? chId}`, alternative: this.alternativeFor() },
       );
     });
   }
@@ -2747,12 +2761,46 @@ export class App {
         if (chapters.length) this.startSim(chapters, 3, true);
       },
       objectives: () => this.showObjectives(),
+      certificate: () => this.showCertificate(),
+      stats: () => this.showStats(),
       timer: (id) => this.timers.push(id),
       enter: () => {
         this.screen = 'exam-run';
         this.root.scrollTop = 0;
       },
     });
+  }
+
+  private certHost() {
+    return {
+      save: this.save,
+      persist: () => this.persist(),
+      chapter: (id: string) => {
+        const ch = CHAPTERS.find((c) => c.id === id);
+        if (ch && chapterComplete(ch, this.save.completed)) this.showChapterTest(id);
+        else this.showMap();
+      },
+      mission: (id: string) => this.showMission(id),
+    };
+  }
+
+  /** Pagina interna agli Esami: il tasto indietro torna agli Esami. */
+  private examsSubpage(screen: string, title: string, kicker: string, cls: string): HTMLElement {
+    const node = this.page(screen, title, kicker, `<div class="train ${cls}"></div>`);
+    const back = node.querySelector<HTMLElement>('.topbar .iconbtn')!;
+    const nb = back.cloneNode(true) as HTMLElement;
+    nb.setAttribute('aria-label', 'Torna agli esami');
+    nb.addEventListener('click', () => this.showExams());
+    back.replaceWith(nb);
+    return node.querySelector<HTMLElement>(`.${cls}`)!;
+  }
+
+  private showCertificate(): void {
+    renderCertificate(this.examsSubpage('certificate', 'Attestato', '// il percorso completato', 'cert-page'), this.certHost());
+  }
+
+  private showStats(): void {
+    renderStats(this.examsSubpage('stats', 'Statistiche', '// solo su questo dispositivo', 'stats-page'), this.certHost());
   }
 
   private showObjectives(certId?: string): void {
@@ -3770,6 +3818,11 @@ export class App {
         <p class="small">Comandi che conosci: ${this.save.known.filter((k) => MANPAGES[k]).length}</p>
       </section>
       <section class="setting">
+        <h3>Statistiche di studio</h3>
+        <p class="small">Facoltative e spente di serie. Restano solo su questo dispositivo: non entrano nel backup né nella sincronizzazione.</p>
+        <button class="ghost" data-act="stats-open">Apri le statistiche ▸</button>
+      </section>
+      <section class="setting">
         <h3>Effetti visivi</h3>
         <label class="toggle">
           <input type="checkbox" data-act="effects" ${this.save.effects !== false ? 'checked' : ''} />
@@ -3917,6 +3970,7 @@ export class App {
       }
       const box = node.querySelector<HTMLTextAreaElement>('.backup-box')!;
       const msg = node.querySelector<HTMLElement>('.backup-msg')!;
+      if (act === 'stats-open') return this.showStats();
       if (act === 'rep-copy' || act === 'rep-share') {
         const text = reportsText(this.save.reports ?? []);
         const msg = node.querySelector<HTMLElement>('.rep-msg');
