@@ -12,6 +12,8 @@ import { buildCards, shuffle, type Card, type Srs } from './cards';
 import { skillsInLine } from './skills';
 import { setChapterGate } from './state';
 import type { Chapter } from './types';
+import type { Pbq } from '../content/pbq';
+import { pbqOf } from './pbq';
 
 export const CHAPTER_TEST = {
   /** percentuale al primo tentativo per superarla */
@@ -51,6 +53,7 @@ export interface TestQuiz {
 export interface TestItem {
   card?: Card;
   quiz?: TestQuiz;
+  pbq?: Pbq;
   tag: string;
   box: number;
   early: boolean;
@@ -157,6 +160,12 @@ export function buildChapterTest(chId: string, completed: readonly string[], kno
       ...pc.map((c) => cardItem(c, srs, `Ripasso · ${chapterNameOf(chapterOfCard(c))}`, day)),
       ...pq.map(({ quiz, c }) => ({ quiz, tag: `Ripasso · ${tagOf(c)}`, box: 0, early: false, isNew: false })),
     );
+  }
+  // domande pratiche (ordina, abbina, scegli le righe, completa): fino a 2 del capitolo e 1 di ripasso, in più
+  items.push(...shuffle(pbqOf([chId]), rnd).slice(0, 2).map((pbq) => ({ pbq, tag: tagOf(ch), box: 0, early: false, isNew: false })));
+  if (past.length) {
+    const pp = shuffle(past.flatMap((c) => pbqOf([c.id]).map((pbq) => ({ pbq, c }))), rnd)[0];
+    if (pp) items.push({ pbq: pp.pbq, tag: `Ripasso · ${tagOf(pp.c)}`, box: 0, early: false, isNew: false });
   }
   return shuffle(items, rnd);
 }

@@ -2055,7 +2055,7 @@ export class App {
           this.persist();
           this.screen = 'chtest';
           const missed = res.missed
-            .map((m) => `<li>${m.quiz ? inline(m.quiz.question.split('\n')[0]) : inline(m.card!.prompt)}${m.card ? ` → <code>${m.card.answer.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)}</code>` : ''}</li>`)
+            .map((m) => `<li>${m.pbq ? `${inline(m.pbq.title)} <small>(domanda pratica)</small>` : m.quiz ? inline(m.quiz.question.split('\n')[0]) : inline(m.card!.prompt)}${m.card ? ` → <code>${m.card.answer.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)}</code>` : ''}</li>`)
             .join('');
           box.innerHTML = html`
             <div class="train-end">

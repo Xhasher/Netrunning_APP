@@ -460,3 +460,18 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
   - **"Puoi prenotare l'esame vero"** compare solo con tutti i domini pronti e le ultime due simulazioni complete superate. Quelle ridotte non bastano.
 - **Tre consigli concreti**, dal dominio più debole: l'obiettivo che va peggio, con il pulsante per la teoria del capitolo giusto, per la sua verifica o per le simulazioni.
 - Le simulazioni salvano anche il risultato per obiettivo, usato nei consigli.
+
+## Aggiunto nella 1.46 (roadmap · fase 4: domande pratiche interattive)
+
+- **31 domande pratiche** in stile "performance-based" (`src/content/pbq.ts`), di quattro tipi:
+  **ordina** (fasi dell'incidente, ordine di volatilità, regole del firewall, Kill Chain, stretta di mano TCP…),
+  **abbina** (attacco e contromisura, porte, Event ID, tipi di controlli, responsabilità condivisa nel cloud…),
+  **scegli le righe** (brute force riuscito, SQL injection, beaconing, UID 0 nascosto, phishing, servizi esposti…),
+  **completa il comando** (grep -c, nmap -sV, chmod 600, PowerShell Where-Object, sha256sum, &&, awk).
+- **Credito parziale** come agli esami veri (`src/game/pbq.ts`): coppie consecutive giuste nell'ordine,
+  abbinamenti giusti, righe giuste meno quelle in più (selezionare tutto non paga).
+- **Nel simulatore**: le simulazioni di certificazione iniziano con le domande pratiche (Security+ 4, eJPT 3;
+  nella ridotta 2 e 1), con dominio e obiettivo; il credito entra nel punteggio in scala e nel rapporto per dominio.
+  Si possono segnare e riprendere in revisione come le altre.
+- **Nelle verifiche di capitolo**: fino a 2 domande pratiche del capitolo e 1 di ripasso, in più dei 20 esercizi.
+- **Allenamento** dagli Esami: 6 domande pratiche sui capitoli già iniziati, con correzione subito.

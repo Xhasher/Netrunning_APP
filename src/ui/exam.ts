@@ -13,6 +13,11 @@ import type { SaveData } from '../game/state';
 import { recordAttempt } from '../game/engine';
 import { skillsInQuiz } from '../game/skills';
 import { inline, renderMarkup } from './markup';
+import { KIND_LABEL, credit, isAnswered, mountPbq, newPbqState, pbqFeedbackHtml, pbqHtml } from './pbq';
+import { pbqCount, pbqOf, pickCertPbq } from '../game/pbq';
+import { PBQ, type Pbq } from '../content/pbq';
+import { runItems, type RunItem } from './memory';
+import { shuffle } from '../game/cards';
 
 export interface ExamHost {
   save: SaveData;
@@ -94,6 +99,7 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
         })
         .join('')}
     </div>
+    <button class="ch-theory pbq-entry" data-pbq="1"><span>🧩</span><span><b>Domande pratiche · allenamento</b><small>${pbqPractice(save).length} domande da ordinare, abbinare, scegliere nel registro o completare. Le simulazioni di certificazione iniziano con alcune di queste.</small></span><span>▸</span></button>
     <details class="mem-how">
       <summary>Come funzionano</summary>
       <div class="prose">
@@ -104,6 +110,7 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
     </details>`;
   box.onclick = (e) => {
     if ((e.target as HTMLElement).closest('[data-obj]')) return host.objectives();
+    if ((e.target as HTMLElement).closest('[data-pbq]')) return runPbqPractice(box, host);
     const k = (e.target as HTMLElement).closest<HTMLElement>('[data-exam]')?.dataset.exam as ExamKind | undefined;
     if (!k) return;
     const mini = !!(e.target as HTMLElement).closest<HTMLElement>('[data-mini]');
@@ -112,14 +119,62 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
   };
 }
 
+/** Domande pratiche sui capitoli già iniziati (tutte, se non ne hai iniziato nessuno). */
+function pbqPractice(save: SaveData): Pbq[] {
+  const started = CHAPTERS.filter((c) => c.missions.some((m) => save.completed.includes(m.id))).map((c) => c.id);
+  const mine = pbqOf(started);
+  return mine.length >= 3 ? mine : PBQ;
+}
+
+function runPbqPractice(box: HTMLElement, host: ExamHost): void {
+  host.enter();
+  const list = shuffle(pbqPractice(host.save)).slice(0, 6);
+  const items: RunItem[] = list.map((pbq) => ({ pbq, tag: chapterName(pbq.chapter), box: 0, early: false, isNew: false }));
+  runItems(
+    box,
+    { save: host.save, persist: () => host.persist() },
+    items,
+    (res) => {
+      box.onclick = null;
+      box.innerHTML = `
+        <div class="train-end">
+          <div class="kicker">// domande pratiche</div>
+          <h2>${res.firstTry}/${res.total} tutte giuste al primo colpo</h2>
+          <div class="xp-gain">+${res.xp} XP</div>
+          <p>All'esame vero queste domande arrivano per prime e valgono anche in parte. Un consiglio delle certificazioni: se una ti blocca, segnala e torna dopo, così non ti mangia il tempo delle altre.</p>
+          ${res.missed.length ? `<h3>Da rivedere</h3><ul class="ct-missed">${res.missed.map((m) => `<li>${esc(m.pbq!.title)} <small>(${esc(chapterName(m.pbq!.chapter))})</small></li>`).join('')}</ul>` : ''}
+          <div class="step-actions"><button class="ghost" data-x="home">Esami</button><button class="next" data-x="again">Altre 6 ▸</button></div>
+        </div>`;
+      box.onclick = (e) => {
+        const x = (e.target as HTMLElement).closest<HTMLElement>('[data-x]')?.dataset.x;
+        if (x === 'home') host.home();
+        if (x === 'again') runPbqPractice(box, host);
+      };
+    },
+    { maxRetry: 1, xpEach: 5, alternative: () => null },
+  );
+}
+
 function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = false): void {
   const { save } = host;
   const base = EXAMS[kind];
   const spec = mini ? { ...base, count: Math.round(base.count / 3), minutes: Math.round(base.minutes / 3) } : base;
-  const qs = spec.cert ? buildCertExam(spec.cert, spec.count) : buildExam(examPool(save.completed, save.known, kind === 'parziale', save.campaign ?? 'cyber'), spec.count);
+  // le domande pratiche vengono per prime, come all'esame vero
+  const pq = spec.cert ? pickCertPbq(spec.cert, pbqCount(spec.cert, mini)) : [];
+  const pst = pq.map((x) => newPbqState(x.p));
+  const P = pq.length;
+  const qs = spec.cert ? buildCertExam(spec.cert, spec.count - P) : buildExam(examPool(save.completed, save.known, kind === 'parziale', save.campaign ?? 'cyber'), spec.count);
+  const N = P + qs.length;
   let reviewing = false;
   let filter: 'all' | 'flag' | 'empty' = 'all';
   const answers: (number | null)[] = qs.map(() => null);
+  const done = (i: number) => (i < P ? isAnswered(pst[i]) : answers[i - P] !== null);
+  const nDone = () => [...Array(N).keys()].filter(done).length;
+  const updCount = () => {
+    box.querySelector(`.ex-n[data-go="${cur}"]`)?.classList.toggle('done', done(cur));
+    const cnt = box.querySelector('.ex-bar span:nth-child(2)');
+    if (cnt) cnt.textContent = `${nDone()}/${N} risposte`;
+  };
   const flagged = new Set<number>();
   let cur = 0;
   const started = Date.now();
@@ -141,28 +196,28 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
   host.timer(timer);
 
   const renderReview = () => {
-    const answered = answers.filter((a) => a !== null).length;
-    const rows = qs
-      .map((q, i) => ({ q, i }))
-      .filter(({ i }) => filter === 'all' || (filter === 'flag' ? flagged.has(i) : answers[i] === null));
+    const answered = nDone();
+    const rows = [...Array(N).keys()].filter((i) => filter === 'all' || (filter === 'flag' ? flagged.has(i) : !done(i)));
+    const label = (i: number) => (i < P ? `[${KIND_LABEL[pq[i].p.kind]}] ${pq[i].p.title}` : qs[i - P].question.split('\n')[0].replace(/[`*]/g, '').slice(0, 90));
+    const status = (i: number) => (!done(i) ? 'vuota' : i < P ? 'svolta' : 'risposta ' + 'ABCDEFG'[answers[i - P]!]);
     box.innerHTML = `
       <div class="ex-bar">
         <span class="ex-timer">⏱ ${mmss(left())}</span>
-        <span>${answered}/${qs.length} risposte</span>
+        <span>${answered}/${N} risposte</span>
       </div>
       <div class="ex-review-head">
         <h3 class="coach-h">Revisione prima della consegna</h3>
         <p class="small">Come all'esame vero: controlla le domande senza risposta e quelle segnate. Tocca un numero per tornarci.</p>
         <div class="ex-filters">
-          <button class="chip ${filter === 'all' ? 'on' : ''}" data-f="all">Tutte (${qs.length})</button>
+          <button class="chip ${filter === 'all' ? 'on' : ''}" data-f="all">Tutte (${N})</button>
           <button class="chip ${filter === 'flag' ? 'on' : ''}" data-f="flag">★ Segnate (${flagged.size})</button>
-          <button class="chip ${filter === 'empty' ? 'on' : ''}" data-f="empty">Senza risposta (${qs.length - answered})</button>
+          <button class="chip ${filter === 'empty' ? 'on' : ''}" data-f="empty">Senza risposta (${N - answered})</button>
         </div>
       </div>
       <ul class="ex-rev-list">${rows
         .map(
-          ({ q, i }) =>
-            `<li><button class="ex-rev-item ${answers[i] === null ? 'empty' : ''}" data-go="${i}"><span class="ex-rev-n">${i + 1}</span><span class="ex-rev-q">${esc(q.question.split('\n')[0].replace(/[`*]/g, '').slice(0, 90))}</span><span class="ex-rev-s">${flagged.has(i) ? '★ ' : ''}${answers[i] === null ? 'vuota' : 'risposta ' + 'ABCDEFG'[answers[i]!]}</span></button></li>`,
+          (i) =>
+            `<li><button class="ex-rev-item ${done(i) ? '' : 'empty'}" data-go="${i}"><span class="ex-rev-n">${i + 1}</span><span class="ex-rev-q">${esc(label(i))}</span><span class="ex-rev-s">${flagged.has(i) ? '★ ' : ''}${status(i)}</span></button></li>`,
         )
         .join('') || '<li class="empty">Niente in questo filtro.</li>'}</ul>
       <div class="step-actions">
@@ -174,25 +229,32 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
 
   const render = () => {
     if (reviewing) return renderReview();
-    const q = qs[cur];
-    const answered = answers.filter((a) => a !== null).length;
+    const isP = cur < P;
+    const q = isP ? null : qs[cur - P];
+    const a = isP ? null : answers[cur - P];
+    const answered = nDone();
     box.innerHTML = `
       <div class="ex-bar">
         <span class="ex-timer">⏱ ${mmss(left())}</span>
-        <span>${answered}/${qs.length} risposte</span>
+        <span>${answered}/${N} risposte</span>
         <button class="ghost ex-submit" data-x="submit">Consegna</button>
       </div>
-      <div class="ex-grid">${qs.map((_, i) => `<button class="ex-n ${i === cur ? 'cur' : ''} ${answers[i] !== null ? 'done' : ''} ${flagged.has(i) ? 'flag' : ''}" data-go="${i}">${i + 1}</button>`).join('')}</div>
-      <div class="train-head"><span>Domanda ${cur + 1}/${qs.length}</span><span>${spec.cert ? esc(spec.title) + (mini ? ' · ridotta' : '') : esc(chapterName(q.chapter))}</span></div>
-      <div class="question">${renderMarkup(q.question)}</div>
+      <div class="ex-grid">${[...Array(N).keys()].map((i) => `<button class="ex-n ${i === cur ? 'cur' : ''} ${done(i) ? 'done' : ''} ${flagged.has(i) ? 'flag' : ''} ${i < P ? 'pbq-n' : ''}" data-go="${i}">${i + 1}</button>`).join('')}</div>
+      <div class="train-head"><span>Domanda ${cur + 1}/${N}${isP ? ' · pratica' : ''}</span><span>${spec.cert ? esc(spec.title) + (mini ? ' · ridotta' : '') : esc(chapterName(q!.chapter))}</span></div>
+      ${
+        isP
+          ? '<div class="pbq-holder"></div><p class="small">Domanda pratica: vale anche il credito parziale. Puoi tornarci dopo, come alle altre.</p>'
+          : `<div class="question">${renderMarkup(q!.question)}</div>
       <div class="options">
-        ${q.options.map((o, i) => `<button class="opt ${answers[cur] === i ? 'picked' : ''}" data-o="${i}"><span class="opt-key">${'ABCDEFG'[i]}</span><span>${q.code ? `<code>${esc(o)}</code>` : inline(o)}</span></button>`).join('')}
-      </div>
+        ${q!.options.map((o, i) => `<button class="opt ${a === i ? 'picked' : ''}" data-o="${i}"><span class="opt-key">${'ABCDEFG'[i]}</span><span>${q!.code ? `<code>${esc(o)}</code>` : inline(o)}</span></button>`).join('')}
+      </div>`
+      }
       <div class="step-actions ex-nav">
         <button class="ghost" data-x="prev" ${cur === 0 ? 'disabled' : ''}>◂</button>
         <button class="ghost ${flagged.has(cur) ? 'on' : ''}" data-x="flag">${flagged.has(cur) ? '★ Segnata' : '☆ Rivedi dopo'}</button>
-        ${cur < qs.length - 1 ? '<button class="next" data-x="next">Avanti ▸</button>' : '<button class="next" data-x="submit">Consegna ▸</button>'}
+        ${cur < N - 1 ? '<button class="next" data-x="next">Avanti ▸</button>' : '<button class="next" data-x="submit">Consegna ▸</button>'}
       </div>`;
+    if (isP) mountPbq(box, pst[cur], updCount);
     box.scrollIntoView({ block: 'start' });
   };
 
@@ -200,7 +262,16 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
     over = true;
     window.clearInterval(timer);
     const r = grade(qs, answers, spec.pass);
-    const cr = spec.cert ? gradeCert(spec, qs, answers) : null;
+    const credits = pst.map(credit);
+    if (P) {
+      // le domande pratiche entrano nel punteggio con il loro credito parziale
+      const got = credits.reduce((x, y) => x + y, 0);
+      r.score = Math.round((r.score + got) * 10) / 10;
+      r.total += P;
+      r.pct = Math.round((r.score / r.total) * 100);
+      r.passed = r.pct >= spec.pass;
+    }
+    const cr = spec.cert ? gradeCert(spec, qs, answers, pq.map((x, i) => ({ domain: x.domain, obj: x.obj, credit: credits[i] }))) : null;
     if (cr?.scaled !== undefined && spec.scale) r.passed = cr.scaled >= spec.scale[2];
     const secs = Math.min(spec.minutes * 60, Math.round((Date.now() - started) / 1000));
     recordExam(save, { kind, campaign: save.campaign ?? 'cyber', day: today(), score: r.score, total: r.total, pct: r.pct, passed: r.passed, secs, ...(cr ? { byDomain: cr.byDomain, byObj: cr.byObj, scaled: cr.scaled, mini: mini || undefined } : {}) });
@@ -215,6 +286,12 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
     host.persist();
     const weak = r.byChapter.filter(([, ok, tot]) => tot >= 2 && ok / tot < 0.7);
     const wrong = qs.map((q, i) => ({ q, i })).filter(({ q, i }) => answers[i] !== q.correct);
+    const pbqBlock = P
+      ? `<h3 class="coach-h">Domande pratiche (${Math.round(credits.reduce((x, y) => x + y, 0) * 10) / 10}/${P})</h3>
+      <div class="ex-review">${pst
+        .map((st, i) => `<details class="ex-wrong ${credits[i] === 1 ? 'ok' : ''}"><summary>${i + 1}. ${esc(KIND_LABEL[st.p.kind])} · ${esc(st.p.title)} · ${Math.round(credits[i] * 100)}%</summary>${pbqHtml(st, true)}${pbqFeedbackHtml(st)}</details>`)
+        .join('')}</div>`
+      : '';
     box.onclick = null;
     box.innerHTML = `
       <div class="train-end exam-end">
@@ -232,13 +309,14 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
           .join('')}
       </ul>
       ${weak.length ? `<div class="coach-tip"><div class="ct-title">Da ripassare</div><p>${weak.map(([ch]) => esc(chapterName(ch))).join(', ')}. Rileggi le lezioni di questi capitoli e fai qualche sessione di Memoria: le carte su questi argomenti torneranno più spesso se sbagli.</p></div>` : ''}
+      ${pbqBlock}
       ${wrong.length ? `<h3 class="coach-h">Le risposte sbagliate (${wrong.length})</h3>` : ''}
       <div class="ex-review">
         ${wrong
           .map(({ q, i }) => {
             const a = answers[i];
             const fmt = (o: string) => (q.code ? `<code>${esc(o)}</code>` : inline(o));
-            return `<details class="ex-wrong"><summary>${i + 1}. ${inline(q.question.split('\n')[0]).slice(0, 400)}</summary>
+            return `<details class="ex-wrong"><summary>${i + 1 + P}. ${inline(q.question.split('\n')[0]).slice(0, 400)}</summary>
               <div class="prose">${renderMarkup(q.question)}</div>
               <p class="ex-a ko">La tua: ${a === null ? '<em>nessuna risposta</em>' : fmt(q.options[a])}</p>
               <p class="ex-a ok">Corretta: ${fmt(q.options[q.correct])}</p>
@@ -264,12 +342,10 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
     if (over) return;
     const t = e.target as HTMLElement;
     const o = t.closest<HTMLElement>('[data-o]');
-    if (o) {
-      answers[cur] = Number(o.dataset.o);
+    if (o && cur >= P) {
+      answers[cur - P] = Number(o.dataset.o);
       box.querySelectorAll('.opt').forEach((b) => b.classList.toggle('picked', b === o));
-      box.querySelector(`.ex-n[data-go="${cur}"]`)?.classList.add('done');
-      const cnt = box.querySelector('.ex-bar span:nth-child(2)');
-      if (cnt) cnt.textContent = `${answers.filter((a) => a !== null).length}/${qs.length} risposte`;
+      updCount();
       return;
     }
     const go = t.closest<HTMLElement>('[data-go]');
@@ -282,7 +358,7 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
     if (x === 'prev' && cur > 0) {
       cur--;
       render();
-    } else if (x === 'next' && cur < qs.length - 1) {
+    } else if (x === 'next' && cur < N - 1) {
       cur++;
       render();
     } else if (x === 'flag') {
@@ -291,7 +367,7 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
       render();
     } else if (x === 'submit') {
       reviewing = true;
-      filter = answers.some((a) => a === null) ? 'empty' : flagged.size ? 'flag' : 'all';
+      filter = nDone() < N ? 'empty' : flagged.size ? 'flag' : 'all';
       render();
     } else if (x === 'back') {
       reviewing = false;
@@ -327,7 +403,7 @@ function certReport(certId: 'secplus' | 'ejpt', cr: { byDomain: Record<string, [
         .map((d) => {
           const [ok, tot] = cr.byDomain[d.id] ?? [0, 0];
           const pc = tot ? ok / tot : 0;
-          return `<li class="${tot && pc < 0.7 ? 'weak' : ''}"><span class="md-name">${esc(d.id)} · ${esc(d.name)} <small>(peso ${d.weight}%)</small></span><span class="md-n">${ok}/${tot}</span><span class="md-bar"><i style="width:${pc * 100}%"></i></span></li>`;
+          return `<li class="${tot && pc < 0.7 ? 'weak' : ''}"><span class="md-name">${esc(d.id)} · ${esc(d.name)} <small>(peso ${d.weight}%)</small></span><span class="md-n">${Math.round(ok * 10) / 10}/${tot}</span><span class="md-bar"><i style="width:${pc * 100}%"></i></span></li>`;
         })
         .join('')}
     </ul>

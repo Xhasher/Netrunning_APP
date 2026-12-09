@@ -23,6 +23,8 @@ import { useRestIfNeeded } from '../game/shop';
 import { isWhyQuestion, skillsInLine, skillsInQuiz } from '../game/skills';
 import { openManual } from './manual';
 import { inline, renderMarkup } from './markup';
+import { credit, mountPbq, newPbqState, pbqFeedbackHtml, pbqHtml, type PbqState } from './pbq';
+import type { Pbq } from '../content/pbq';
 
 export interface MemoryHost {
   save: SaveData;
@@ -48,6 +50,8 @@ export interface QuizItem {
 export interface RunItem {
   card?: Card;
   quiz?: QuizItem;
+  /** domanda pratica interattiva */
+  pbq?: Pbq;
   /** etichetta mostrata in alto (argomento o capitolo) */
   tag?: string;
   box: number;
@@ -55,7 +59,7 @@ export interface RunItem {
   isNew: boolean;
 }
 
-const itemKey = (it: RunItem): string => (it.card ? `c|${it.card.id}` : `q|${it.quiz?.question ?? ''}`);
+const itemKey = (it: RunItem): string => (it.card ? `c|${it.card.id}` : it.pbq ? `p|${it.pbq.id}` : `q|${it.quiz?.question ?? ''}`);
 
 /** Argomento di una carta: il comando che allena, o il mazzo per le carte di fatti. */
 function cardTopic(c: Card): string {
@@ -263,6 +267,7 @@ export function runItems(
   const render = () => {
     if (pos >= queue.length) return finish();
     const { item, retry } = queue[pos];
+    if (item.pbq) return renderPbq(item, retry);
     // al secondo tentativo si torna a un esercizio più facile (per i comandi: completarne uno scegliendo il pezzo mancante)
     ex = item.quiz ? quizExercise(item.quiz) : exerciseFor(item.card!, retry ? (item.card!.kind === 'ex' ? 0 : Math.min(item.box, 1)) : item.box);
     answered = false;
@@ -296,6 +301,21 @@ export function runItems(
       });
       if (window.matchMedia?.('(pointer: fine)').matches) input.focus();
     }
+    box.scrollIntoView({ block: 'start' });
+  };
+
+  let ps: PbqState | null = null;
+  const renderPbq = (item: RunItem, retry: number) => {
+    ex = null;
+    answered = false;
+    ps = newPbqState(item.pbq!);
+    box.innerHTML = `
+      <div class="mem-prog"><i style="width:${(Math.min(pos, total) / total) * 100}%"></i></div>
+      <div class="train-head"><span>${esc(item.tag ?? '')}</span><span>${retry ? 'DA RIVEDERE' : `${pos + 1}/${total} · PRATICA`}</span></div>
+      <div class="pbq-holder"></div>
+      <div class="step-actions"><button class="next" data-m="pcheck">Verifica</button></div>
+      <div class="train-explain"></div>`;
+    mountPbq(box, ps);
     box.scrollIntoView({ block: 'start' });
   };
 
@@ -340,7 +360,7 @@ export function runItems(
       }
       queue.push({ item: alt ?? cur.item, retry: cur.retry + 1 });
     }
-    box.querySelectorAll<HTMLButtonElement>('.opt, .chip, [data-m="check"], [data-m="dunno"]').forEach((b) => (b.disabled = true));
+    box.querySelectorAll<HTMLButtonElement>('.opt, .chip, [data-m="check"], [data-m="dunno"], [data-m="pcheck"]').forEach((b) => (b.disabled = true));
     const input = box.querySelector<HTMLInputElement>('.mem-input');
     if (input) input.disabled = true;
     const sol = !card ? '' : card.code ? `<pre class="mem-code">${esc(card.answer)}</pre>` : `<p class="mem-sol">${esc(card.answer)}</p>`;
@@ -354,8 +374,9 @@ export function runItems(
         : '';
     box.querySelector('.train-explain')!.innerHTML = `
       <div class="${ok ? 'success' : 'feedback wrong'}">
-        <p>${ok ? 'Giusto.' : 'Non ancora.'}${!ok && given ? ` Hai scritto: <code>${esc(given)}</code>` : ''}</p>
+        ${cur.item.pbq ? '' : `<p>${ok ? 'Giusto.' : 'Non ancora.'}`}${!ok && given ? ` Hai scritto: <code>${esc(given)}</code>` : ''}${cur.item.pbq ? '' : '</p>'}
         ${quiz ? renderMarkup(quiz.explain) : ''}
+        ${cur.item.pbq && ps ? pbqFeedbackHtml(ps) : ''}
         ${!card ? '' : ok && ex?.type === 'choice' && !card.note ? '' : `${ok ? '' : '<p>Risposta corretta:</p>'}${ok && ex?.type !== 'type' ? '' : sol}${note}`}
         ${card && card.kind === 'opt' && card.desc ? `<p><code>${esc(card.cmd!)} ${esc(card.answer)}</code>: ${inline(card.desc)}</p>` : ''}
         ${again}
@@ -405,6 +426,11 @@ export function runItems(
     }
     if (m === 'self-ok') return settle(true);
     if (m === 'self-no') return settle(false);
+    if (m === 'pcheck' && !answered && ps) {
+      const holder = box.querySelector<HTMLElement>('.pbq-holder')!;
+      holder.innerHTML = pbqHtml(ps, true);
+      return settle(credit(ps) === 1);
+    }
     if (answered || !ex) return;
     if (ex.type === 'choice') {
       const o = t.closest<HTMLElement>('[data-o]');

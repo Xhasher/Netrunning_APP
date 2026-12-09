@@ -275,7 +275,8 @@ export interface CertResult {
   scaled?: number;
 }
 
-export function gradeCert(spec: ExamSpec, qs: readonly ExamQ[], answers: readonly (number | null)[]): CertResult {
+/** `extra`: domande pratiche, con il loro credito parziale (da 0 a 1). */
+export function gradeCert(spec: ExamSpec, qs: readonly ExamQ[], answers: readonly (number | null)[], extra: readonly { domain: string; obj: string; credit: number }[] = []): CertResult {
   const byDomain: Record<string, [number, number]> = {};
   const byObj: Record<string, [number, number]> = {};
   qs.forEach((q, i) => {
@@ -283,7 +284,12 @@ export function gradeCert(spec: ExamSpec, qs: readonly ExamQ[], answers: readonl
     if (q.domain) byDomain[q.domain] = [(byDomain[q.domain]?.[0] ?? 0) + ok, (byDomain[q.domain]?.[1] ?? 0) + 1];
     if (q.obj) byObj[q.obj] = [(byObj[q.obj]?.[0] ?? 0) + ok, (byObj[q.obj]?.[1] ?? 0) + 1];
   });
-  const right = qs.filter((q, i) => answers[i] === q.correct).length;
-  const scaled = spec.scale && qs.length ? Math.round(spec.scale[0] + (spec.scale[1] - spec.scale[0]) * (right / qs.length)) : undefined;
+  for (const x of extra) {
+    byDomain[x.domain] = [(byDomain[x.domain]?.[0] ?? 0) + x.credit, (byDomain[x.domain]?.[1] ?? 0) + 1];
+    byObj[x.obj] = [(byObj[x.obj]?.[0] ?? 0) + x.credit, (byObj[x.obj]?.[1] ?? 0) + 1];
+  }
+  const right = qs.filter((q, i) => answers[i] === q.correct).length + extra.reduce((s, x) => s + x.credit, 0);
+  const n = qs.length + extra.length;
+  const scaled = spec.scale && n ? Math.round(spec.scale[0] + (spec.scale[1] - spec.scale[0]) * (right / n)) : undefined;
   return { byDomain, byObj, scaled };
 }

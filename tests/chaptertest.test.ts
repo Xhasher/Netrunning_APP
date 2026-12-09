@@ -22,20 +22,20 @@ describe('verifica di fine capitolo', () => {
       if (!first) expect(past.length, `${ch.id}: ripasso`).toBeGreaterThanOrEqual(CHAPTER_TEST.past);
       else expect(past.length).toBe(0);
       for (const it of items) {
-        expect(!!it.card !== !!it.quiz).toBe(true);
+        expect([it.card, it.quiz, it.pbq].filter(Boolean).length).toBe(1);
         if (it.quiz) expect(it.quiz.options[it.quiz.correct]).toBeTruthy();
         // gli esercizi con le carte sono in forma attiva: ricomporre o scrivere
         if (it.card) expect(it.box).toBeGreaterThanOrEqual(2);
       }
       // nessun doppione
-      const keys = items.map((i) => i.card?.id ?? i.quiz!.question);
+      const keys = items.map((i) => i.card?.id ?? i.pbq?.id ?? i.quiz!.question);
       expect(new Set(keys).size).toBe(keys.length);
     });
   });
 
   it('le domande cambiano da un tentativo all\'altro', () => {
-    const a = buildChapterTest('ch04', upTo(4), [], {}, 100, makeRng(1).next).map((i) => i.card?.id ?? i.quiz!.question);
-    const b = buildChapterTest('ch04', upTo(4), [], {}, 100, makeRng(2).next).map((i) => i.card?.id ?? i.quiz!.question);
+    const a = buildChapterTest('ch04', upTo(4), [], {}, 100, makeRng(1).next).map((i) => i.card?.id ?? i.pbq?.id ?? i.quiz!.question);
+    const b = buildChapterTest('ch04', upTo(4), [], {}, 100, makeRng(2).next).map((i) => i.card?.id ?? i.pbq?.id ?? i.quiz!.question);
     expect(a).not.toEqual(b);
   });
 
