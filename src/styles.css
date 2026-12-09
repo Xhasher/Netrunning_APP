@@ -3872,3 +3872,21 @@ code.lnk { cursor: pointer; text-decoration: underline dotted; text-underline-of
 .ob-ch.seen { border-color: var(--cyan); color: var(--cyan); }
 .ob-gap { margin: 4px 0 0 2.9em; font-size: 0.78rem; color: var(--red, #ff3b3b); font-style: italic; }
 .ob-disclaimer { margin-top: 14px; font-size: 0.82rem; }
+
+/* ---------------------------------------------------------------- simulazioni di certificazione */
+.cert-card { cursor: default; }
+.cert-btns { display: flex; gap: 6px; margin-top: 8px; }
+.cert-btns button { flex: 1; }
+.ex-review-head { margin: 8px 0; }
+.ex-filters { display: flex; flex-wrap: wrap; gap: 5px; }
+.ex-filters .chip.on { border-color: var(--yellow); color: var(--yellow); }
+.ex-rev-list { list-style: none; padding: 0; margin: 8px 0; }
+.ex-rev-item { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 8px; align-items: center; width: 100%; padding: 7px 8px; margin-bottom: 4px; background: transparent; border: 1px solid var(--cyan-dim); color: var(--text); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
+.ex-rev-item.empty { border-color: var(--yellow); }
+.ex-rev-n { font-weight: 700; color: var(--cyan); }
+.ex-rev-q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-rev-s { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+.ex-weak { padding-left: 1.1em; margin: 4px 0 0; }
+.ex-weak li { margin: 4px 0; }
+.ex-weak .chip { margin-left: 4px; font-size: 0.75rem; }
+.xp-gain small { font-size: 0.5em; color: var(--muted); }

@@ -439,3 +439,15 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
 - **Lacune dichiarate.** Per Security+: gestione delle modifiche e rischio dei fornitori. Per eJPT: sfruttamento con Metasploit e pivoting. Resteranno visibili finché non arriva il contenuto (fase 12).
 - Ogni domanda della banca viene assegnata a un obiettivo, in base al capitolo e alle parole chiave: servirà al simulatore d'esame (fase 2).
 - Avviso sui marchi: il corso è "allineato agli obiettivi pubblici", non affiliato agli enti certificatori.
+
+## Aggiunto nella 1.44 (roadmap · fase 2: simulatore d'esame)
+
+- **Simulazione Security+**: 90 domande in 90 minuti, distribuite secondo i pesi dei cinque domini (11/20/16/25/18). Dentro ogni dominio le domande ruotano tra gli obiettivi. Punteggio in scala da 100 a 900, soglia 750: è una stima lineare, dichiarata come tale.
+- **Simulazione eJPT (teoria)**: 35 domande in 60 minuti, divise tra le quattro aree, soglia 70%.
+- **Versione ridotta** per entrambe: un terzo delle domande e del tempo.
+- Le domande vengono dai quiz delle missioni e dalla banca di scenari di entrambe le campagne, senza doppioni. Durante la prova non si vede l'argomento della domanda, come all'esame vero.
+- **Revisione prima della consegna**, in tutti gli esami: elenco delle domande con filtri (tutte, segnate, senza risposta) e ritorno alla domanda con un tocco. La consegna definitiva chiede conferma.
+- **Rapporto finale**:
+  - risultato per dominio, con il peso di ciascuno;
+  - obiettivi da ripassare (meno del 70% su almeno due domande), con i collegamenti alla teoria dei capitoli che li trattano.
+- **Storico per dominio** salvato per ogni simulazione: servirà all'indice di prontezza (fase 3).

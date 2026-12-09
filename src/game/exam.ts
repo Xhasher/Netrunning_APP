@@ -5,6 +5,8 @@ import { CHAPTERS, chaptersOf } from '../content';
 import type { CampaignId } from './types';
 import { EXAM_BANK } from '../content/exam-bank';
 import { buildCards, exerciseFor, shuffle } from './cards';
+import { CERTS } from '../content/objectives';
+import { objectiveOf } from './objectives';
 
 export interface ExamQ {
   chapter: string;
@@ -14,9 +16,12 @@ export interface ExamQ {
   explain: string;
   /** le opzioni sono codice (da mostrare in monospazio) */
   code?: boolean;
+  /** simulazioni di certificazione: dominio e obiettivo della domanda */
+  domain?: string;
+  obj?: string;
 }
 
-export type ExamKind = 'parziale' | 'finale' | 'pratico';
+export type ExamKind = 'parziale' | 'finale' | 'pratico' | 'secplus' | 'ejpt';
 
 export interface ExamSpec {
   kind: ExamKind;
@@ -27,6 +32,10 @@ export interface ExamSpec {
   /** percentuale minima per superarlo */
   pass: number;
   blurb: string;
+  /** simulazione di una certificazione: domande pesate per dominio */
+  cert?: 'secplus' | 'ejpt';
+  /** punteggio in scala, come all'esame vero: [minimo, massimo, soglia] */
+  scale?: [number, number, number];
 }
 
 export const EXAMS: Record<ExamKind, ExamSpec> = {
@@ -53,6 +62,25 @@ export const EXAMS: Record<ExamKind, ExamSpec> = {
     minutes: 40,
     pass: 75,
     blurb: '8 sfide nel terminale, livello Difficile, senza suggerimenti, 40 minuti. Lo stile delle certificazioni pratiche come eJPT e BTL1.',
+  },
+  secplus: {
+    kind: 'secplus',
+    cert: 'secplus',
+    title: 'Simulazione Security+',
+    count: 90,
+    minutes: 90,
+    pass: 82,
+    scale: [100, 900, 750],
+    blurb: '90 domande in 90 minuti, distribuite secondo i pesi dei cinque domini. Punteggio in scala da 100 a 900, soglia 750, come all\'esame vero. Nessun aiuto, nessuna spiegazione fino alla consegna.',
+  },
+  ejpt: {
+    kind: 'ejpt',
+    cert: 'ejpt',
+    title: 'Simulazione eJPT (teoria)',
+    count: 35,
+    minutes: 60,
+    pass: 70,
+    blurb: '35 domande come quelle che l\'esame pone sul laboratorio, distribuite tra le quattro aree. Soglia 70%. Il laboratorio vero va allenato a parte: qui si verifica il ragionamento.',
   },
 };
 
@@ -177,4 +205,83 @@ export interface ExamRecord {
   passed: boolean;
   /** secondi impiegati */
   secs: number;
+  /** simulazione ridotta (un terzo delle domande e del tempo) */
+  mini?: boolean;
+  /** simulazioni di certificazione: per dominio [giuste, totali] */
+  byDomain?: Record<string, [number, number]>;
+  /** punteggio in scala */
+  scaled?: number;
+}
+
+/** Tutte le domande di una certificazione, con dominio e obiettivo (dai capitoli di entrambe le campagne). */
+export function certPool(certId: 'secplus' | 'ejpt', rnd: Rnd = Math.random): ExamQ[] {
+  const cert = CERTS.find((c) => c.id === certId)!;
+  const pool = [...examPool([], [], false, 'cyber', rnd), ...examPool([], [], false, 'eh', rnd)].filter((q) => q.chapter !== 'memoria');
+  const seen = new Set<string>();
+  const out: ExamQ[] = [];
+  for (const q of pool) {
+    if (seen.has(q.question)) continue;
+    const m = objectiveOf(cert, q.chapter, `${q.question} ${q.options.join(' ')} ${q.explain}`);
+    if (!m) continue;
+    seen.add(q.question);
+    out.push({ ...q, domain: m.domain, obj: m.obj.id });
+  }
+  return out;
+}
+
+/** Quante domande per dominio, secondo i pesi (metodo dei resti più grandi). */
+export function quotas(weights: [string, number][], n: number): Record<string, number> {
+  const tot = weights.reduce((s, [, w]) => s + w, 0);
+  const raw = weights.map(([id, w]) => [id, (w / tot) * n] as const);
+  const q: Record<string, number> = Object.fromEntries(raw.map(([id, x]) => [id, Math.floor(x)]));
+  let left = n - Object.values(q).reduce((s, x) => s + x, 0);
+  for (const [id] of [...raw].sort((a, b) => (b[1] % 1) - (a[1] % 1))) {
+    if (left-- <= 0) break;
+    q[id]++;
+  }
+  return q;
+}
+
+/** Una simulazione: n domande pesate per dominio, obiettivi il più possibile vari. */
+export function buildCertExam(certId: 'secplus' | 'ejpt', n: number, rnd: Rnd = Math.random): ExamQ[] {
+  const cert = CERTS.find((c) => c.id === certId)!;
+  const pool = shuffle(certPool(certId, rnd), rnd);
+  const q = quotas(cert.domains.map((d) => [d.id, d.weight]), n);
+  const out: ExamQ[] = [];
+  for (const d of cert.domains) {
+    // a turno un obiettivo alla volta, così il dominio non si riempie di domande sullo stesso tema
+    const byObj = new Map<string, ExamQ[]>();
+    for (const x of pool.filter((x) => x.domain === d.id)) byObj.set(x.obj!, [...(byObj.get(x.obj!) ?? []), x]);
+    const lists = shuffle([...byObj.values()], rnd);
+    let took = 0;
+    while (took < q[d.id] && lists.some((l) => l.length))
+      for (const l of lists) {
+        if (took >= q[d.id]) break;
+        const x = l.shift();
+        if (x) {
+          out.push(x);
+          took++;
+        }
+      }
+  }
+  return shuffle(out, rnd);
+}
+
+export interface CertResult {
+  byDomain: Record<string, [number, number]>;
+  byObj: Record<string, [number, number]>;
+  scaled?: number;
+}
+
+export function gradeCert(spec: ExamSpec, qs: readonly ExamQ[], answers: readonly (number | null)[]): CertResult {
+  const byDomain: Record<string, [number, number]> = {};
+  const byObj: Record<string, [number, number]> = {};
+  qs.forEach((q, i) => {
+    const ok = answers[i] === q.correct ? 1 : 0;
+    if (q.domain) byDomain[q.domain] = [(byDomain[q.domain]?.[0] ?? 0) + ok, (byDomain[q.domain]?.[1] ?? 0) + 1];
+    if (q.obj) byObj[q.obj] = [(byObj[q.obj]?.[0] ?? 0) + ok, (byObj[q.obj]?.[1] ?? 0) + 1];
+  });
+  const right = qs.filter((q, i) => answers[i] === q.correct).length;
+  const scaled = spec.scale && qs.length ? Math.round(spec.scale[0] + (spec.scale[1] - spec.scale[0]) * (right / qs.length)) : undefined;
+  return { byDomain, byObj, scaled };
 }

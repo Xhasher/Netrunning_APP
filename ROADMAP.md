@@ -13,7 +13,7 @@ Ogni fase è un rilascio a sé, con test, collaudo nel browser e APK.
 | # | Fase | Cosa contiene | Stato |
 |---|------|---------------|-------|
 | 1 | **Obiettivi d'esame e copertura** | Elenco di domini e obiettivi; collegamento di capitoli e domande agli obiettivi; schermata con copertura e padronanza per dominio; lacune dichiarate. | ✅ 1.43 |
-| 2 | **Simulatore d'esame** | Tempo e numero di domande come all'esame, pesi per dominio, domande da segnare, revisione prima della consegna, nessuna spiegazione fino alla fine, rapporto per dominio, storico. | ⏳ |
+| 2 | **Simulatore d'esame** | Tempo e numero di domande come all'esame, pesi per dominio, domande da segnare, revisione prima della consegna, nessuna spiegazione fino alla fine, rapporto per dominio, storico. | ✅ 1.44 |
 | 3 | **Indice di prontezza** | Stima per dominio (pronto / quasi / non ancora) da simulazioni, verifiche senza aiuti e memoria a distanza; consigli su cosa ripassare. | ⏳ |
 | 4 | **Domande pratiche interattive** | Ordina (regole del firewall, fasi dell'incidente), abbina (attacco e contromisura), scegli la riga nel registro, completa il comando; anche nel simulatore. | ⏳ |
 | 5 | **Banca domande più grande** | Obiettivo: oltre 800 domande. Difficoltà stimata; segnalazione di una domanda sbagliata dall'app; registro delle correzioni. | ⏳ |
