@@ -600,3 +600,18 @@ Nuova sezione **Giochi → Laboratori visivi**, nove casi in tre strumenti:
 
 I tre capitoli stanno nella campagna Cyber dopo "Agenti fuori controllo" e prima di "Una settimana da junior".
 Chi è già più avanti nel corso li trova aperti; gli altri li incontrano in ordine, con la loro verifica.
+
+## Aggiunto nella 1.55 (roadmap · fase 13: qualità)
+
+| Controllo | Cosa fa | Come si lancia |
+|---|---|---|
+| Partita automatica nel browser | Gioca tutte le missioni dall'interfaccia su uno schermo da telefono (lezioni, quiz, comandi, editor), con le verifiche di fine capitolo superate. Segnala errori della pagina, passi che non si completano, missioni non registrate, elementi che escono dallo schermo. | `npm run playtest` (o `npm run playtest -- chWL,ch01-m3`) |
+| Controllo dei contenuti | Ogni sigla tecnica nelle lezioni, nelle domande e nel Manuale ha una voce nel glossario; ogni comando che il corso fa scrivere ha la sua scheda; nessuna frase supera le 40 parole. | parte dei test (`npm test`, `tests/contenuti.test.ts`) |
+| Accessibilità automatica | axe-core (regole WCAG) su 13 schermate, con le impostazioni normali e con alto contrasto, testo leggibile e niente animazioni. | `npm run a11y` |
+
+Cosa hanno trovato e corretto:
+- 52 sigle senza voce nel glossario (CSRF, SSO, TLP, SOAR, XDR, ZTNA, RADIUS, WPS, RTO...): ora ce l'hanno tutte;
+- due frasi di oltre 40 parole nel capitolo 07, divise;
+- il Manuale aperto sopra la mappa non era annunciato come finestra (ora è un dialogo con il suo nome) e aveva due menu di navigazione senza etichetta.
+
+Le soluzioni delle missioni sono passate da `tests/walkthrough.test.ts` a `tests/solutions.ts`, condivise tra test e partita automatica.

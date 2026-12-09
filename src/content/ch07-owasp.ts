@@ -26,7 +26,7 @@ Serve a dare a tutti la stessa lingua. Quando in un report scrivi "A01 · Broken
 
 Le categorie si scrivono con una sigla: **A** più il numero in classifica. Qui usiamo l'edizione **2021**, la più citata negli annunci di lavoro e nei corsi.
 
-!! A fine 2025 OWASP ha pubblicato una nuova edizione, la **Top 10:2025**. A01 resta Broken Access Control (e ora include anche l'SSRF); salgono la configurazione sbagliata (A02) e i problemi della **catena di fornitura del software** (A03, *Software Supply Chain Failures*); entra una categoria nuova sulla **gestione degli errori e delle condizioni anomale** (A10). Le famiglie sono quasi le stesse, ma i numeri cambiano: in un report scrivi **sempre l'edizione**, per esempio "A01:2021", così nessuno si confonde.
+!! A fine 2025 OWASP ha pubblicato una nuova edizione, la **Top 10:2025**. A01 resta Broken Access Control, e ora include anche l'SSRF. Salgono la configurazione sbagliata (A02) e i problemi della **catena di fornitura del software** (A03, *Software Supply Chain Failures*). Entra una categoria nuova sulla **gestione degli errori e delle condizioni anomale** (A10). Le famiglie sono quasi le stesse, ma i numeri cambiano: in un report scrivi **sempre l'edizione**, per esempio "A01:2021", così nessuno si confonde.
 
 ?? Non è un elenco di attacchi ma di **debolezze**. Ogni voce raccoglie decine di problemi specifici (catalogati come *CWE*), con la loro causa e la loro cura.`,
       },
@@ -195,7 +195,11 @@ curl "http://negozio.lan/ordine.php?id=1041"
         objective: 'Classifica il problema degli ordini.',
         hints: ['È un IDOR: il server non controlla chi può accedere a cosa.', 'flag A01'],
         answer: ['A01', 'A01:2021', 'broken access control'],
-        success: `**A01 · Broken Access Control**. Nel report scriverai: cosa hai fatto (una richiesta all'ordine 1042 con l'utente di prova), cosa hai ottenuto (dati di un'altra cliente), perché succede (nessun controllo di proprietà sul server) e come si corregge (ogni richiesta verifica che l'ordine appartenga all'utente collegato; in più, identificativi non prevedibili).`,
+        success: `**A01 · Broken Access Control**. Nel report scriverai quattro cose:
+- cosa hai fatto: una richiesta all'ordine 1042 con l'utente di prova
+- cosa hai ottenuto: i dati di un'altra cliente
+- perché succede: nessun controllo di proprietà sul server
+- come si corregge: ogni richiesta verifica che l'ordine appartenga all'utente collegato; in più, identificativi non prevedibili.`,
       },
       {
         kind: 'task',

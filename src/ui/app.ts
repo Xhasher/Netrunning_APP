@@ -672,7 +672,7 @@ export class App {
           <span class="cb-switch">Cambia: ${CAMPAIGNS[other].name} ▸</span>
         </button>
         ${s.completed.length || s.contracts ? contractsStrip(s) : ''}
-        <nav class="mapnav">
+        <nav class="mapnav" aria-label="Sezioni dell'app">
           <button data-act="contracts">Incarichi</button>
           <button data-act="shop">Negozio</button>
           <button data-act="memory" class="${due ? 'has-due' : ''}">Memoria${due ? `<b class="badge">${due}</b>` : ''}</button>

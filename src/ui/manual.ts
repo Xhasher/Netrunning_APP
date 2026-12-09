@@ -64,6 +64,9 @@ export function openManual(start?: string, theory?: string): void {
   document.querySelector('.manual-sheet')?.remove();
   const ov = document.createElement('div');
   ov.className = 'manual-sheet';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', 'Manuale');
   ov.innerHTML = `
     <header class="topbar">
       <button class="iconbtn" data-m="back" aria-label="Indietro">◂</button>

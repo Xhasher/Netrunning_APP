@@ -65,7 +65,7 @@ export function theoryHtml(chId: string, colophon: string): string {
   parts.push(
     `<div class="th-head"><div class="th-kicker">Manuale del Runner · capitolo ${esc(ch.code)}</div><h2 class="man-title">${esc(ch.title)}</h2><p class="man-short">${esc(ch.subtitle)}</p><blockquote class="th-epi">${inline(d.epigraph)}</blockquote></div>`,
   );
-  parts.push(`<nav class="th-toc">${d.sections.map((s, i) => `<button class="th-toc-i" data-theory="${chId}#${i}"><span class="th-n">${i + 1}</span>${esc(s.title)}</button>`).join('')}</nav>`);
+  parts.push(`<nav class="th-toc" aria-label="Indice della dispensa">${d.sections.map((s, i) => `<button class="th-toc-i" data-theory="${chId}#${i}"><span class="th-n">${i + 1}</span>${esc(s.title)}</button>`).join('')}</nav>`);
   d.sections.forEach((s, i) => {
     const home = lessonForSection(chId, i);
     const m = home && ch.missions.find((x) => x.id === home.missionId);
