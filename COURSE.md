@@ -557,3 +557,16 @@ Nuova sezione **Giochi → Laboratori visivi**, nove casi in tre strumenti:
   risposta giusta o sbagliata, passo e missione completati, allarmi dell'incidente in diretta.
 - **Temi del terminale**: due nuovi temi gratuiti nel negozio, Alto contrasto e Carta (fondo chiaro).
 - Corretto: il glossario non entra più nei disegni SVG (cancellava parole come "Client" negli schemi).
+
+## Aggiunto nella 1.52 (roadmap · fase 10: accessibilità)
+
+- **Opzioni → Accessibilità**:
+  - *Alto contrasto*: testo bianco pieno, bordi marcati, nessun bagliore, collegamenti sottolineati.
+  - *Riduci il movimento*: spegne animazioni, scorrimenti morbidi e pulsazioni anche se il sistema non lo chiede
+    (gli schemi animati mostrano subito tutti i passi).
+  - *Testo più leggibile*: più spazio tra lettere, parole e righe; niente titoletti tutti in maiuscolo.
+  - La dimensione del testo resta regolabile dall'80% al 160%; il terminale ha i temi gratuiti Alto contrasto e Carta.
+- **Lettori di schermo**: ogni schermata ha un titolo di primo livello e titoli di sezione in ordine; focus
+  visibile su tutti i controlli; etichette su grafici, mappa della città e schemi; messaggi e registri annunciati.
+- **Controllo automatico** con axe-core su 13 schermate (titolo, mappa, missione, giochi, laboratori, esami,
+  memoria, opzioni, incidente, Red contro Blue), anche con alto contrasto attivo: nessuna violazione.

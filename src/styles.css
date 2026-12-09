@@ -4215,3 +4215,52 @@ html.fx .dg-m.bad.now .dg-arrow { animation: none; stroke-dasharray: 5 3; }
 .cm-pulse { fill: none; stroke: var(--yellow); stroke-width: 1.5; opacity: 0.5; }
 html.fx .cm-pulse { animation: cm-pulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes cm-pulse { from { transform: scale(0.8); opacity: 0.8; } to { transform: scale(1.4); opacity: 0; } }
+
+/* ---------- accessibilità ---------- */
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+h1.tb-name { margin: 0; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.cm-stop:focus-visible { outline: none; }
+.cm-stop:focus-visible .cm-dot { stroke-width: 4; }
+
+/* movimento ridotto scelto nell'app (oltre all'impostazione del sistema) */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* alto contrasto */
+html.hc {
+  --bg: #000;
+  --bg-2: #000;
+  --panel: #000;
+  --panel-2: #0d0d0d;
+  --line: #9aa0bb;
+  --text: #fff;
+  --muted: #e2e5f0;
+  --cyan: #5ff6ff;
+  --cyan-dim: #5ff6ff;
+  --yellow: #ffef3a;
+  --pink: #ff7aa6;
+  --green: #6dffbe;
+  --red: #ff8a96;
+}
+html.hc body { background: #000; }
+html.hc * { text-shadow: none !important; box-shadow: none !important; }
+html.hc button, html.hc .opcard, html.hc .mbtn, html.hc .chip, html.hc input, html.hc select, html.hc textarea { border-color: #c9cde0 !important; }
+html.hc a, html.hc .linkbtn, html.hc code.lnk { text-decoration: underline; }
+html.hc .muted, html.hc .small { color: #e2e5f0; }
+html.hc .scanlines, html.hc .crt, html.hc .grain { display: none !important; }
+
+/* testo più leggibile */
+html.readable body { letter-spacing: 0.02em; word-spacing: 0.08em; }
+html.readable p, html.readable li, html.readable .said, html.readable .o-text, html.readable .th-inline-body, html.readable .prose { line-height: 1.75; }
+html.readable .kicker, html.readable .tb-kicker, html.readable .op-code, html.readable .c-kicker, html.readable .lab-h, html.readable .speech .who, html.readable .pbq-kind, html.readable .dg-title {
+  text-transform: none !important;
+  letter-spacing: 0.02em !important;
+}
+html.readable .term-scroll { letter-spacing: 0.01em; line-height: 1.65; }

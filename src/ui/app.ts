@@ -72,6 +72,12 @@ import { TerminalView, termLook, type PromptStyle } from './terminal';
 import { onAwards, setExtraDaily, setSwapsPerDay, track } from '../game/contracts';
 import { badges, itemById, lookOf, owns, type Dept } from '../game/shop';
 import { contractsStrip, renderContracts, renderShop, type ShopHost } from './shop';
+/** Titoli in ordine per i lettori di schermo: sotto l'h1 della barra, i titoli di sezione valgono come livello 2. */
+function fixHeadings(root: HTMLElement): void {
+  if (root.querySelector('.page-body h2, .page-body > h2')) return;
+  root.querySelectorAll('h3').forEach((h) => h.setAttribute('aria-level', '2'));
+  root.querySelectorAll('h4').forEach((h) => h.setAttribute('aria-level', '3'));
+}
 /** velocità dell'incidente in diretta (secondi per minuto di gioco), preferenza locale */
 function incSpeed(): number {
   try {
@@ -207,6 +213,11 @@ export class App {
     installGlossary();
     setSound(this.save.sound === true);
     bindDiagrams(document.body);
+    // i titoli aggiunti dopo (laboratori, esami, memoria) seguono la stessa regola
+    new MutationObserver(() => {
+      const scr = this.root.querySelector<HTMLElement>('.screen.page');
+      if (scr && scr.querySelector('h3:not([aria-level]), h4:not([aria-level])')) fixHeadings(scr);
+    }).observe(this.root, { childList: true, subtree: true });
     // suono per le risposte: dopo ogni tocco, se il pulsante è stato segnato giusto o sbagliato
     this.root.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('button');
@@ -443,8 +454,13 @@ export class App {
 
   /** Effetti visivi: attivi se l'opzione è accesa e il sistema non chiede animazioni ridotte. */
   private applyFx(): void {
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    document.documentElement.classList.toggle('fx', this.save.effects !== false && !reduced);
+    const a = this.save.a11y ?? {};
+    const reduced = (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) || a.motion === true;
+    const root = document.documentElement;
+    root.classList.toggle('fx', this.save.effects !== false && !reduced);
+    root.classList.toggle('reduce-motion', reduced);
+    root.classList.toggle('hc', a.contrast === true);
+    root.classList.toggle('readable', a.readable === true);
   }
 
   private fxOn(): boolean {
@@ -633,6 +649,7 @@ export class App {
 
     const node = el(html`
       <div class="screen map">
+        <h1 class="sr-only">Mappa delle missioni</h1>
         <header class="maphead">
           <button class="iconbtn" data-act="title" aria-label="Schermata iniziale">◂</button>
           <div class="who">
@@ -862,7 +879,7 @@ export class App {
           <button class="iconbtn" data-act="back" aria-label="Torna alle operazioni">◂</button>
           <div class="tb-title">
             <div class="tb-kicker">${op.code} · ${op.kind === 'audit' ? 'AUDIT' : op.kind === 'scena' ? 'SCENA DEL CRIMINE' : 'INCIDENT RESPONSE'}</div>
-            <div class="tb-name">${op.title}</div>
+            <h1 class="tb-name">${op.title}</h1>
           </div>
           <div class="tb-xp">${op.kind === 'scena' ? `${this.sceneOpen(op).length} indizi aperti` : this.save.ops.includes(op.id) ? 'REPLAY' : `+${op.xp} XP`}</div>
         </header>
@@ -1234,7 +1251,7 @@ export class App {
           <button class="iconbtn" data-act="map" aria-label="Torna alla mappa">◂</button>
           <div class="tb-title">
             <div class="tb-kicker">DECK · ${shell.user}@${shell.host}</div>
-            <div class="tb-name">Terminale libero</div>
+            <h1 class="tb-name">Terminale libero</h1>
           </div>
         </header>
         <section class="term-area"></section>
@@ -1361,7 +1378,7 @@ export class App {
           <button class="iconbtn" data-act="map" aria-label="Torna alla mappa">◂</button>
           <div class="tb-title">
             <div class="tb-kicker">CAP ${found.chapter.code} · MISSIONE ${found.index + 1}</div>
-            <div class="tb-name">${found.mission.title}</div>
+            <h1 class="tb-name">${found.mission.title}</h1>
           </div>
           <div class="tb-xp">${replay ? 'REPLAY' : `+${found.mission.xp} XP`}</div>
         </header>
@@ -1991,11 +2008,12 @@ export class App {
       <div class="screen page">
         <header class="topbar">
           <button class="iconbtn" data-act="map" aria-label="Torna alla mappa">◂</button>
-          <div class="tb-title"><div class="tb-kicker">${kicker}</div><div class="tb-name">${title}</div></div>
+          <div class="tb-title"><div class="tb-kicker">${kicker}</div><h1 class="tb-name">${title}</h1></div>
         </header>
         <div class="page-body">${content}</div>
       </div>`);
     node.querySelector('[data-act="map"]')!.addEventListener('click', () => this.showMap());
+    fixHeadings(node);
     this.mount(screen, node);
     return node;
   }
@@ -2955,7 +2973,7 @@ export class App {
           <button class="iconbtn" data-act="back" aria-label="Esci dalla simulazione">◂</button>
           <div class="tb-title">
             <div class="tb-kicker">${special?.kind === 'boss' ? 'SFIDA FINALE · NESSUN SUGGERIMENTO' : special?.kind === 'ctf' ? `CTF · ${CTF_MIN} MINUTI` : special ? 'RIPARAZIONI' : pal ? palName : exam ? 'ESAME · PROVA PRATICA' : `SIMULAZIONE · ${LEVELS[level].name.toUpperCase()}`}</div>
-            <div class="tb-name">${special?.kind === 'boss' ? (CHAPTERS.find((c) => c.id === special.chapter)?.title ?? '') : special?.kind === 'ctf' ? 'Caccia alle flag a tempo' : special ? 'Leggi l\'errore, trova la causa, ripara' : pal ? 'Esercizi brevi, dati sempre nuovi' : exam ? `${EXAMS.pratico.count} sfide, ${EXAMS.pratico.minutes} minuti` : 'Sfide sempre diverse'}</div>
+            <h1 class="tb-name">${special?.kind === 'boss' ? (CHAPTERS.find((c) => c.id === special.chapter)?.title ?? '') : special?.kind === 'ctf' ? 'Caccia alle flag a tempo' : special ? 'Leggi l\'errore, trova la causa, ripara' : pal ? 'Esercizi brevi, dati sempre nuovi' : exam ? `${EXAMS.pratico.count} sfide, ${EXAMS.pratico.minutes} minuti` : 'Sfide sempre diverse'}</h1>
           </div>
           <div class="tb-xp sim-score"></div>
         </header>
@@ -3732,6 +3750,22 @@ export class App {
         </label>
       </section>
       <section class="setting">
+        <h3>Accessibilità</h3>
+        <label class="toggle">
+          <input type="checkbox" data-a11y="contrast" ${this.save.a11y?.contrast ? 'checked' : ''} />
+          <span><b>Alto contrasto</b>: testo bianco pieno, bordi marcati, niente bagliori. Per il terminale c'è anche il tema gratuito "Alto contrasto" nel negozio.</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" data-a11y="motion" ${this.save.a11y?.motion ? 'checked' : ''} />
+          <span><b>Riduci il movimento</b>: niente animazioni, scorrimenti morbidi o lampeggi, anche se il telefono non lo chiede.</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" data-a11y="readable" ${this.save.a11y?.readable ? 'checked' : ''} />
+          <span><b>Testo più leggibile</b>: più spazio tra lettere e righe, niente titoletti tutti in maiuscolo.</span>
+        </label>
+        <p class="small">La dimensione del testo si regola in cima a questa pagina, fino al 160%. Ogni informazione data con un colore è anche scritta (✓, ✗, stato a parole), e i lettori di schermo leggono etichette per pulsanti, grafici e mappe.</p>
+      </section>
+      <section class="setting">
         <h3>Suoni</h3>
         <label class="toggle">
           <input type="checkbox" data-act="sound" ${this.save.sound ? 'checked' : ''} />
@@ -3835,6 +3869,12 @@ export class App {
         saveCloud(null);
         this.showSettings();
         return;
+      }
+      const a11y = (e.target as HTMLElement).dataset?.a11y as 'contrast' | 'motion' | 'readable' | undefined;
+      if (a11y) {
+        this.save.a11y = { ...(this.save.a11y ?? {}), [a11y]: (e.target as HTMLInputElement).checked };
+        this.applyFx();
+        this.persist();
       }
       if (act === 'sound') {
         this.save.sound = (e.target as HTMLInputElement).checked;

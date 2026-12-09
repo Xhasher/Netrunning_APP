@@ -41,6 +41,8 @@ export interface SaveData {
   effects: boolean;
   /** suoni discreti (spenti di serie) */
   sound?: boolean;
+  /** accessibilità: alto contrasto, movimento ridotto, testo più leggibile */
+  a11y?: { contrast?: boolean; motion?: boolean; readable?: boolean };
   /** ultimo salvataggio, in millisecondi: serve a unire i progressi tra dispositivi */
   updatedAt: number;
   /** prove delle competenze (vedi skills.ts) */
