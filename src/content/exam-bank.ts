@@ -2,6 +2,7 @@
 // (Security+, CySA+, eJPT, BTL1): una situazione concreta e la scelta migliore.
 
 import { EXAM_MORE } from './exam-more';
+import { EXAM_RIPASSO } from './exam-ripasso';
 
 export interface BankQ {
   chapter: string;
@@ -376,3 +377,4 @@ export const EXAM_BANK: BankQ[] = [
 
 // Domande aggiunte nella 1.28 (vedi exam-more.ts).
 EXAM_BANK.push(...EXAM_MORE);
+EXAM_BANK.push(...EXAM_RIPASSO);

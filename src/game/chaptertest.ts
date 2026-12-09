@@ -10,17 +10,24 @@ import { GENERATORS } from '../content/drills';
 import { PALESTRA_SKILLS } from '../content/palestra';
 import { buildCards, shuffle, type Card, type Srs } from './cards';
 import { skillsInLine } from './skills';
+import { setChapterGate } from './state';
 import type { Chapter } from './types';
 
 export const CHAPTER_TEST = {
   /** percentuale al primo tentativo per superarla */
   pass: 80,
   /** domande sul capitolo */
-  own: 12,
+  own: 14,
   /** domande di ripasso dai capitoli precedenti */
-  past: 6,
-  /** esercizi della parte pratica */
-  practical: 4,
+  past: 8,
+  /** esercizi in tutto: mai meno di così (si completa con l'altra parte se una è scarsa) */
+  min: 20,
+  /** esercizi della parte pratica (al primo capitolo; poi crescono, vedi practicalCount) */
+  practical: 3,
+  /** massimo di esercizi nella parte pratica */
+  practicalMax: 10,
+  /** quota di esercizi pratici da risolvere senza suggerimenti */
+  pratPass: 0.7,
   xpPass: 100,
 };
 
@@ -120,23 +127,32 @@ export function buildChapterTest(chId: string, completed: readonly string[], kno
 
   const ownCards = cards.filter((c) => chapterOfCard(c) === chId);
   const ownQuiz = shuffle(quizzesOf(ch), rnd);
+  const pastIds = new Set(past.map((c) => c.id));
+  const pastCards = cards.filter((c) => pastIds.has(chapterOfCard(c) ?? ''));
+  const pastQuiz = shuffle(
+    past.flatMap((c) => quizzesOf(c).map((quiz) => ({ quiz, c }))),
+    rnd,
+  );
+  const ownAvail = ownQuiz.length + ownCards.length;
+  const pastAvail = pastQuiz.length + pastCards.length;
+  // quanti esercizi per parte: si parte da 14 + 8; se una parte è scarsa, l'altra compensa fino ad almeno 20
+  let nOwn = Math.min(ownAvail, CHAPTER_TEST.own);
+  let nPast = past.length ? Math.min(pastAvail, CHAPTER_TEST.past) : 0;
+  const total = Math.max(CHAPTER_TEST.min, CHAPTER_TEST.own + (past.length ? CHAPTER_TEST.past : 0));
+  if (nOwn + nPast < total) nOwn = Math.min(ownAvail, total - nPast);
+  if (nOwn + nPast < total && past.length) nPast = Math.min(pastAvail, total - nOwn);
+
   // metà domande e metà esercizi attivi, se il capitolo ne ha abbastanza
-  const nCards = Math.min(ownCards.length, Math.max(CHAPTER_TEST.own - ownQuiz.length, Math.floor(CHAPTER_TEST.own / 3)));
-  const nQuiz = Math.min(ownQuiz.length, CHAPTER_TEST.own - nCards);
+  const nCards = Math.min(ownCards.length, Math.max(nOwn - ownQuiz.length, Math.floor(nOwn / 3)));
+  const nQuiz = Math.min(ownQuiz.length, nOwn - nCards);
   const items: TestItem[] = [
     ...ownQuiz.slice(0, nQuiz).map((quiz) => ({ quiz, tag: tagOf(ch), box: 0, early: false, isNew: false })),
-    ...pickCards(ownCards, srs, nCards, rnd).map((c) => cardItem(c, srs, tagOf(ch), day)),
+    ...pickCards(ownCards, srs, nOwn - nQuiz, rnd).map((c) => cardItem(c, srs, tagOf(ch), day)),
   ];
 
-  if (past.length) {
-    const pastIds = new Set(past.map((c) => c.id));
-    const pastCards = cards.filter((c) => pastIds.has(chapterOfCard(c) ?? ''));
-    const half = Math.ceil(CHAPTER_TEST.past / 2);
-    const pc = pickCards(pastCards, srs, half, rnd);
-    const pq = shuffle(
-      past.flatMap((c) => quizzesOf(c).map((quiz) => ({ quiz, c }))),
-      rnd,
-    ).slice(0, CHAPTER_TEST.past - pc.length);
+  if (nPast) {
+    const pc = pickCards(pastCards, srs, Math.min(pastCards.length, Math.max(Math.ceil(nPast / 2), nPast - pastQuiz.length)), rnd);
+    const pq = pastQuiz.slice(0, nPast - pc.length);
     items.push(
       ...pc.map((c) => cardItem(c, srs, `Ripasso · ${chapterNameOf(chapterOfCard(c))}`, day)),
       ...pq.map(({ quiz, c }) => ({ quiz, tag: `Ripasso · ${tagOf(c)}`, box: 0, early: false, isNew: false })),
@@ -189,8 +205,41 @@ export function recordPractical(tests: Record<string, ChapterTestRecord>, chId: 
   tests[chId] = prev;
 }
 
-/** Stelle del capitolo: una per la teoria superata, una per la pratica (almeno tre quarti). */
+/** La parte pratica è superata: abbastanza esercizi risolti senza suggerimenti. */
+export function pratPassed(r: ChapterTestRecord | undefined): boolean {
+  return !!r?.prat && r.prat[1] > 0 && r.prat[0] / r.prat[1] >= CHAPTER_TEST.pratPass;
+}
+
+/** Stelle del capitolo: una per la teoria superata, una per la pratica. */
 export function stars(r: ChapterTestRecord | undefined): number {
   if (!r) return 0;
-  return (r.passed ? 1 : 0) + (r.prat && r.prat[0] / r.prat[1] >= 0.75 ? 1 : 0);
+  return (r.passed ? 1 : 0) + (pratPassed(r) ? 1 : 0);
 }
+
+const pratCache = new Map<string, boolean>();
+/** Il capitolo ha una parte pratica nella verifica. */
+export function hasPractical(chId: string): boolean {
+  if (!pratCache.has(chId)) {
+    const p = practicalPlan(chId);
+    pratCache.set(chId, p.pool.length > 0 || p.drills || p.repair);
+  }
+  return pratCache.get(chId)!;
+}
+
+/**
+ * Quanti esercizi nel terminale chiede la parte pratica: pochi al primo capitolo,
+ * uno in più a ogni capitolo della campagna, fino al massimo.
+ */
+export function practicalCount(chId: string): number {
+  if (!hasPractical(chId)) return 0;
+  const ci = Math.max(0, chaptersOf(campaignOf(chId)).findIndex((c) => c.id === chId));
+  return Math.min(CHAPTER_TEST.practicalMax, CHAPTER_TEST.practical + ci);
+}
+
+/** Capitolo chiuso: verifica superata e, se c'è, anche la parte pratica. Serve per aprire il successivo. */
+export function chapterCleared(chId: string, tests: Record<string, ChapterTestRecord>): boolean {
+  const r = tests[chId];
+  return !!r?.passed && (!hasPractical(chId) || pratPassed(r));
+}
+
+setChapterGate((s, chId) => chapterCleared(chId, s.chTests ?? {}));

@@ -1813,7 +1813,132 @@ const AGENTS: PalEx[] = [
   },
 ];
 
-export const PALESTRA: PalEx[] = [...NAV, ...CHAIN, ...FILEOPS, ...TEXT, ...CRYPTO, ...ADMIN, ...NMAP, ...PWSH, ...SECOND, ...AGENTS];
+
+// ---------------------------------------------------------------- 1.41: più esercizi sui log
+
+const MORE: PalEx[] = [
+  {
+    id: 'awk-filtra-404',
+    skill: 'awk',
+    lv: 3,
+    make: (c) => {
+      const ips = [...new Set(Array.from({ length: 8 }, () => pubIp(c.r)))].slice(0, 4);
+      const lines: string[] = [];
+      let n404 = 0;
+      for (let k = c.r.int(12, 20); k > 0; k--) {
+        const code = c.r.pick([200, 200, 200, 404, 301, 404]);
+        if (code === 404) n404++;
+        lines.push(`${time(c.r.int(3000, 40000))} ${c.r.pick(ips)} GET /${c.r.pick(WORDS)} ${code}`);
+      }
+      if (!n404) {
+        lines.push(`${time(c.r.int(3000, 40000))} ${ips[0]} GET /admin 404`);
+        n404 = 1;
+      }
+      write(c, 'web.log', lines.join('\n') + '\n');
+      return {
+        title: 'Le pagine che non esistono',
+        prompt: `In \`${c.dir}/web.log\` ogni riga è "ORARIO INDIRIZZO METODO PAGINA ESITO". Quante richieste hanno avuto esito **404**? Filtra con awk sul quinto campo e conta. Invia il numero con \`flag\`.`,
+        hints: ['awk \'$5 == 404\' stampa solo le righe il cui quinto campo vale 404; wc -l le conta.', `awk '$5 == 404' ${c.dir}/web.log | wc -l`],
+        answer: [String(n404)],
+        solve: [`awk '$5 == 404' ${c.dir}/web.log | wc -l`],
+      };
+    },
+  },
+  {
+    id: 'sed-anonimizza',
+    skill: 'sed',
+    lv: 3,
+    make: (c) => {
+      const names = uniqName(c.r, 3, NAMES);
+      const lines = names.map((n) => `${time(c.r.int(3000, 40000))} paziente=${n} visita=${c.r.pick(['cardiologia', 'ortopedia', 'pediatria'])}`);
+      write(c, 'agenda.log', lines.join('\n') + '\n');
+      const out = `${c.dir}/agenda_anonima.log`;
+      return {
+        title: 'Nomi fuori dal registro',
+        prompt: `\`${c.dir}/agenda.log\` deve andare a un fornitore, ma contiene i nomi dei pazienti dopo \`paziente=\`. Crea \`${out}\` dove ogni \`paziente=NOME\` diventa \`paziente=X\`. Il resto delle righe deve restare uguale.`,
+        hints: ['In sed, [a-z]* vuol dire "una serie di lettere minuscole". Sostituisci paziente= seguito dalle lettere.', `sed "s/paziente=[a-z]*/paziente=X/g" ${c.dir}/agenda.log > ${out}`],
+        state: (sh) => {
+          const t = content(sh, `${sh.home}/${out}`) ?? '';
+          return names.every((n) => !t.includes(n)) && (t.match(/paziente=X/g) ?? []).length === names.length && t.includes('visita=');
+        },
+        solve: [`sed "s/paziente=[a-z]*/paziente=X/g" ${c.dir}/agenda.log > ${out}`],
+      };
+    },
+  },
+  {
+    id: 'grep-c-falliti',
+    skill: 'grep',
+    lv: 2,
+    make: (c) => {
+      const ip = pubIp(c.r);
+      const fails = c.r.int(4, 12);
+      write(c, 'auth.log', authLog(c.r, { fails, ip, others: c.r.int(3, 6) }).join('\n') + '\n');
+      return {
+        title: 'Quanti tentativi da lì',
+        prompt: `Quante righe di \`${c.dir}/auth.log\` contengono **sia** "Failed password" **sia** l'indirizzo \`${ip}\`? Invia il numero con \`flag\`.`,
+        hints: ['Due grep in fila con una pipe: il primo tiene i fallimenti, il secondo l\'indirizzo; -c conta.', `grep "Failed password" ${c.dir}/auth.log | grep -c ${ip}`],
+        answer: [String(fails)],
+        solve: [`grep "Failed password" ${c.dir}/auth.log | grep -c ${ip}`],
+      };
+    },
+  },
+  {
+    id: 'cut-uid0',
+    skill: 'cut',
+    lv: 3,
+    make: (c) => {
+      const users = uniqName(c.r, 5, NAMES);
+      const evil = c.r.pick(users.slice(1));
+      const rows = ['root:x:0:0:root:/root:/bin/bash', ...users.map((u, i) => `${u}:x:${u === evil ? 0 : 1001 + i}:${1001 + i}::/home/${u}:/bin/bash`)];
+      write(c, 'passwd', c.r.shuffle(rows).join('\n') + '\n');
+      return {
+        title: 'Un secondo root',
+        prompt: `\`${c.dir}/passwd\` è una copia di /etc/passwd. Oltre a root, un altro utente ha **UID 0** (terzo campo). Chi è? Invia il nome con \`flag\`.`,
+        hints: ['cut con -d ":" e -f 1,3 mostra nome e UID; poi tieni le righe che contengono :0 (root compreso).', `cut -d ":" -f 1,3 ${c.dir}/passwd | grep ":0"`],
+        answer: [evil],
+        solve: [`cut -d ":" -f 1,3 ${c.dir}/passwd | grep ":0"`],
+      };
+    },
+  },
+  {
+    id: 'sort-u-distinti',
+    skill: 'sort',
+    lv: 2,
+    make: (c) => {
+      const ips = [...new Set(Array.from({ length: 9 }, () => pubIp(c.r)))].slice(0, c.r.int(3, 6));
+      const lines = Array.from({ length: c.r.int(12, 20) }, (_, k) => (k < ips.length ? ips[k] : c.r.pick(ips)));
+      write(c, 'visitatori.txt', c.r.shuffle(lines).join('\n') + '\n');
+      return {
+        title: 'Quanti indirizzi diversi',
+        prompt: `\`${c.dir}/visitatori.txt\` ha un indirizzo per riga, con molte ripetizioni. Quanti indirizzi **diversi** ci sono? Invia il numero con \`flag\`.`,
+        hints: ['sort -u ordina e tiene una sola copia di ogni riga; wc -l conta.', `sort -u ${c.dir}/visitatori.txt | wc -l`],
+        answer: [String(ips.length)],
+        solve: [`sort -u ${c.dir}/visitatori.txt | wc -l`],
+      };
+    },
+  },
+  {
+    id: 'tail-ultimi',
+    skill: 'tail',
+    lv: 2,
+    make: (c) => {
+      const ip = pubIp(c.r);
+      const n = c.r.int(3, 6);
+      const lines = Array.from({ length: c.r.int(10, 16) }, () => `${time(c.r.int(3000, 30000))} ${pubIp(c.r)} login ok`).sort();
+      for (let k = 0; k < n; k++) lines.push(`${time(40000 + k * 7)} ${ip} login fallito`);
+      write(c, 'turno.log', lines.join('\n') + '\n');
+      return {
+        title: 'Le ultime righe',
+        prompt: `Le ultime ${n} righe di \`${c.dir}/turno.log\` vengono tutte dallo stesso indirizzo. Mostra solo quelle righe e invia l'indirizzo con \`flag\`.`,
+        hints: ['tail -n N mostra le ultime N righe.', `tail -n ${n} ${c.dir}/turno.log`],
+        answer: [ip],
+        solve: [`tail -n ${n} ${c.dir}/turno.log`],
+      };
+    },
+  },
+];
+
+export const PALESTRA: PalEx[] = [...NAV, ...CHAIN, ...FILEOPS, ...TEXT, ...CRYPTO, ...ADMIN, ...NMAP, ...PWSH, ...SECOND, ...AGENTS, ...MORE];
 
 /** Comandi con almeno un esercizio, in ordine di corso. */
 export const PALESTRA_SKILLS: string[] = [...new Set(PALESTRA.map((e) => e.skill))];

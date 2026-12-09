@@ -2,18 +2,49 @@
 
 import '../engine/manual';
 import { MANPAGES, type ManPage } from '../engine/manpages';
-import { inline } from './markup';
+import { inline, renderMarkup } from './markup';
+import { THEORY, THEORY_COLOPHON } from '../content/theory';
+import { CHAPTERS } from '../content';
 
 const ORDER = ['Navigazione e file', 'Testo e log', 'Permessi e utenti', 'Processi e sistema', 'Rete', 'Sicurezza e analisi', 'Script e shell', 'Gioco'];
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
+/** Elenco delle dispense del Manuale del Runner, in testa al Manuale. */
+function theoryListHtml(q: string): string {
+  const chs = CHAPTERS.filter((c) => THEORY[c.id] && (!q || c.title.toLowerCase().includes(q) || c.code.toLowerCase() === q || (q.length > 2 && 'teoria manuale runner'.includes(q))));
+  if (!chs.length) return '';
+  return `<section class="man-cat man-theory"><h3>Manuale del Runner · teoria per capitolo</h3>${chs
+    .map((c) => `<button class="man-item" data-theory="${c.id}"><b>${esc(c.code)}</b><span>${esc(c.title)}</span></button>`)
+    .join('')}</section>`;
+}
+
+/** La dispensa di teoria di un capitolo. */
+export function theoryHtml(chId: string): string {
+  const d = THEORY[chId];
+  const ch = CHAPTERS.find((c) => c.id === chId);
+  if (!d || !ch) return '<p class="empty">Questa dispensa non è ancora stata stampata.</p>';
+  const parts: string[] = [];
+  parts.push(`<div class="th-head"><div class="th-kicker">Manuale del Runner · capitolo ${esc(ch.code)}</div><h2 class="man-title">${esc(ch.title)}</h2><p class="man-short">${esc(ch.subtitle)}</p><blockquote class="th-epi">${inline(d.epigraph)}</blockquote></div>`);
+  d.sections.forEach((s, i) => {
+    parts.push(`<section class="th-sec"><h3><span class="th-n">${i + 1}</span> ${esc(s.title)}</h3>${renderMarkup(s.text)}`);
+    if (s.street) parts.push(`<aside class="th-box th-street"><b>Dalla strada</b><p>${inline(s.street)}</p></aside>`);
+    if (s.real) parts.push(`<aside class="th-box th-real"><b>Nel mondo reale</b><p>${inline(s.real)}</p></aside>`);
+    parts.push('</section>');
+  });
+  parts.push(`<section class="th-sec"><h3>Errori da principiante</h3><ul class="th-list th-bad">${d.mistakes.map((m) => `<li>${inline(m)}</li>`).join('')}</ul></section>`);
+  parts.push(`<section class="th-sec"><h3>Da ricordare per la verifica</h3><ul class="th-list th-good">${d.remember.map((m) => `<li>${inline(m)}</li>`).join('')}</ul></section>`);
+  parts.push(`<p class="th-colophon">${esc(THEORY_COLOPHON)}</p>`);
+  return parts.join('');
+}
+
 function listHtml(query: string): string {
   const q = query.trim().toLowerCase();
+  const theory = theoryListHtml(q);
   const pages = Object.values(MANPAGES).filter((p) => p.description?.length && (!q || p.name.includes(q) || p.short.toLowerCase().includes(q) || (p.cat ?? '').toLowerCase().includes(q)));
-  if (!pages.length) return '<p class="empty">Nessun comando corrisponde. Prova con un\'altra parola.</p>';
+  if (!pages.length) return theory || '<p class="empty">Nessun comando corrisponde. Prova con un\'altra parola.</p>';
   const cats = [...new Set([...ORDER, ...pages.map((p) => p.cat ?? 'Altro')])];
-  return cats
+  return theory + cats
     .map((cat) => {
       const items = pages.filter((p) => (p.cat ?? 'Altro') === cat).sort((a, b) => a.name.localeCompare(b.name));
       if (!items.length) return '';
@@ -42,7 +73,7 @@ function pageHtml(p: ManPage): string {
 }
 
 /** Apre il Manuale a tutto schermo, sopra qualsiasi schermata (non perde lo stato della missione). */
-export function openManual(start?: string): void {
+export function openManual(start?: string, theory?: string): void {
   document.querySelector('.manual-sheet')?.remove();
   const ov = document.createElement('div');
   ov.className = 'manual-sheet';
@@ -68,7 +99,17 @@ export function openManual(start?: string): void {
     body.innerHTML = listHtml(input.value);
     body.scrollTop = 0;
   };
+  const showTheory = (chId: string, push = true) => {
+    if (!THEORY[chId]) return;
+    if (push && current) history.push(current);
+    current = 'theory:' + chId;
+    head.textContent = 'Teoria · ' + (CHAPTERS.find((c) => c.id === chId)?.code ?? '');
+    search.style.display = 'none';
+    body.innerHTML = theoryHtml(chId);
+    body.scrollTop = 0;
+  };
   const showPage = (name: string, push = true) => {
+    if (name.startsWith('theory:')) return showTheory(name.slice(7), push);
     const p = MANPAGES[name];
     if (!p) return;
     if (push && current) history.push(current);
@@ -96,6 +137,8 @@ export function openManual(start?: string): void {
       setTimeout(() => copy.classList.remove('copied'), 900);
       return;
     }
+    const th = t.closest<HTMLElement>('[data-theory]');
+    if (th) return showTheory(th.dataset.theory!);
     const cmd = t.closest<HTMLElement>('[data-cmd]');
     if (cmd) return showPage(cmd.dataset.cmd!);
     const m = t.closest<HTMLElement>('[data-m]')?.dataset.m;
@@ -107,6 +150,7 @@ export function openManual(start?: string): void {
     }
   });
   document.body.appendChild(ov);
-  if (start && MANPAGES[start]) showPage(start);
+  if (theory && THEORY[theory]) showTheory(theory);
+  else if (start && MANPAGES[start]) showPage(start);
   else showList();
 }

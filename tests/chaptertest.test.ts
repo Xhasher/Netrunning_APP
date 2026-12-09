@@ -15,10 +15,11 @@ describe('verifica di fine capitolo', () => {
       const own = items.filter((i) => !i.tag.startsWith('Ripasso'));
       const past = items.filter((i) => i.tag.startsWith('Ripasso'));
       expect(own.length, `${ch.id}: domande del capitolo`).toBeGreaterThanOrEqual(6);
-      expect(own.length).toBeLessThanOrEqual(CHAPTER_TEST.own);
+      // almeno 20 esercizi di ripasso in tutto, per ogni capitolo
+      expect(items.length, `${ch.id}: esercizi in tutto`).toBeGreaterThanOrEqual(CHAPTER_TEST.min);
       // il primo capitolo di ogni campagna non ha precedenti da ripassare
       const first = chaptersOf(campaignOf(ch.id))[0].id === ch.id;
-      if (!first) expect(past.length, `${ch.id}: ripasso`).toBe(CHAPTER_TEST.past);
+      if (!first) expect(past.length, `${ch.id}: ripasso`).toBeGreaterThanOrEqual(CHAPTER_TEST.past);
       else expect(past.length).toBe(0);
       for (const it of items) {
         expect(!!it.card !== !!it.quiz).toBe(true);
@@ -91,5 +92,31 @@ describe('verifica di fine capitolo', () => {
     for (const c of CHAPTERS) for (const m of c.missions) for (const s of m.steps) if (s.kind === 'quiz' && s.options.length === 4) pos[s.correct]++;
     const tot = pos.reduce((a, b) => a + b, 0);
     for (const n of pos) expect(n / tot).toBeGreaterThan(0.15);
+  });
+});
+
+import { chapterCleared, practicalCount } from '../src/game/chaptertest';
+import { isUnlocked, blockedByTest } from '../src/game/state';
+describe('si passa al capitolo successivo solo dopo la verifica', () => {
+  it('la prima missione del capitolo dopo resta chiusa finché ripasso e simulazioni non sono superati', () => {
+    const [c1, c2] = chaptersOf('cyber');
+    const s = { ...defaultSave(), completed: c1.missions.map((m) => m.id) };
+    const first2 = c2.missions[0].id;
+    expect(isUnlocked(s, first2)).toBe(false);
+    expect(blockedByTest(s, first2)).toBe(c1.id);
+    recordChapterTest(s.chTests, c1.id, 18, 20, 5);
+    expect(chapterCleared(c1.id, s.chTests)).toBe(practicalCount(c1.id) === 0);
+    recordPractical(s.chTests, c1.id, 3, 3, 5);
+    expect(chapterCleared(c1.id, s.chTests)).toBe(true);
+    expect(isUnlocked(s, first2)).toBe(true);
+    // chi è già più avanti nel corso non resta bloccato
+    const t = { ...defaultSave(), completed: [...c1.missions.map((m) => m.id), c2.missions[1].id] };
+    expect(isUnlocked(t, first2)).toBe(true);
+  });
+  it('le simulazioni crescono capitolo dopo capitolo', () => {
+    const counts = chaptersOf('cyber').map((c) => practicalCount(c.id)).filter((n) => n > 0);
+    expect(counts[0]).toBe(CHAPTER_TEST.practical);
+    expect(Math.max(...counts)).toBe(CHAPTER_TEST.practicalMax);
+    for (let i = 1; i < counts.length; i++) expect(counts[i]).toBeGreaterThanOrEqual(counts[i - 1]);
   });
 });

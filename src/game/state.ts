@@ -1,6 +1,6 @@
 import type { Learn, Snapshot } from './engine';
 import type { OrientationSave } from './orientation';
-import { allMissions, campaignOf, findMission, missionsOf } from '../content';
+import { allMissions, campaignOf, chaptersOf, findMission, missionsOf } from '../content';
 import type { CampaignId } from './types';
 import type { LogEntry } from './coach';
 import type { ExamRecord } from './exam';
@@ -38,10 +38,6 @@ export interface SaveData {
   exams: ExamRecord[];
   /** effetti visivi (transizioni, animazioni) */
   effects: boolean;
-  /** Bit, l'assistente delle missioni (assente = acceso) */
-  assistant?: boolean;
-  /** Bit si è già presentato */
-  bitGreeted?: boolean;
   /** ultimo salvataggio, in millisecondi: serve a unire i progressi tra dispositivi */
   updatedAt: number;
   /** prove delle competenze (vedi skills.ts) */
@@ -122,15 +118,44 @@ export function rankFor(xp: number): { name: string; next: number | null; floor:
 }
 
 /** Le missioni si sbloccano in ordine: una è aperta se la precedente è completata (o se è già stata completata). */
+let chapterGate: ((s: SaveData, chapterId: string) => boolean) | null = null;
+/** Registra il controllo "capitolo chiuso" (verifica di fine capitolo superata). */
+export function setChapterGate(fn: (s: SaveData, chapterId: string) => boolean): void {
+  chapterGate = fn;
+}
+
+/** Il capitolo precedente a quello della missione, se la missione è la prima del suo capitolo. */
+export function gateBefore(missionId: string): string | null {
+  const found = findMission(missionId);
+  if (!found || found.index !== 0) return null;
+  const list = chaptersOf(campaignOf(found.chapter.id));
+  const ci = list.findIndex((c) => c.id === found.chapter.id);
+  return ci > 0 ? list[ci - 1].id : null;
+}
+
 export function isUnlocked(s: SaveData, missionId: string): boolean {
   const found = findMission(missionId);
   const list = found ? missionsOf(campaignOf(found.chapter.id)) : allMissions();
   const i = list.findIndex((m) => m.id === missionId);
   if (i <= 0) return i === 0;
   // una missione già completata resta sempre rigiocabile, anche se nel corso ne sono state aggiunte di nuove prima
-  if (s.completed.includes(missionId) || s.completed.includes(list[i - 1].id)) return true;
+  if (s.completed.includes(missionId)) return true;
   // missioni aggiunte al corso "dietro" a chi è già più avanti: restano aperte
-  return list.slice(i + 1).some((m) => s.completed.includes(m.id));
+  if (list.slice(i + 1).some((m) => s.completed.includes(m.id))) return true;
+  if (!s.completed.includes(list[i - 1].id)) return false;
+  // la prima missione di un capitolo si apre solo dopo la verifica di fine capitolo precedente
+  const prev = gateBefore(missionId);
+  return !prev || !chapterGate || chapterGate(s, prev);
+}
+
+/** La missione è chiusa solo perché manca la verifica del capitolo prima: restituisce quel capitolo. */
+export function blockedByTest(s: SaveData, missionId: string): string | null {
+  const prev = gateBefore(missionId);
+  if (!prev || isUnlocked(s, missionId)) return null;
+  const found = findMission(missionId)!;
+  const list = missionsOf(campaignOf(found.chapter.id));
+  const i = list.findIndex((m) => m.id === missionId);
+  return i > 0 && s.completed.includes(list[i - 1].id) ? prev : null;
 }
 
 /** La prossima missione da fare nella campagna indicata (di default quella in corso). */

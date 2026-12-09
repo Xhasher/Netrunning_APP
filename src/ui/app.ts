@@ -3,7 +3,7 @@ import { GAMES, generatePhishingCard, generateTriageCard } from '../content/game
 import { GENERATORS, LEVELS, generateSession, makeRng, type Drill, type Level } from '../content/drills';
 import { SYS_ROOTS } from '../content/world-admin';
 import { expandLive } from '../content/live';
-import { CHAPTER_TEST, buildChapterTest, chapterComplete, practicalPlan, recordChapterTest, recordPractical, stars } from '../game/chaptertest';
+import { CHAPTER_TEST, buildChapterTest, chapterCleared, chapterComplete, hasPractical, practicalCount, practicalPlan, pratPassed, recordChapterTest, recordPractical, stars } from '../game/chaptertest';
 import { makeAlternative, runItems, type RunItem } from './memory';
 import { buildCards, review } from '../game/cards';
 import { PALESTRA_SKILLS, exercisesFor, generatePalestra } from '../content/palestra';
@@ -22,6 +22,7 @@ import {
   loadDeck,
   saveDeck,
   isUnlocked,
+  blockedByTest,
   loadSave,
   nextMissionId,
   rankFor,
@@ -49,7 +50,7 @@ import { JOBS, JOBS_CHECKED, MARKET } from '../content/jobs';
 import { SyncError, describe as describeSave, deviceName, loadCloud, saveCloud, syncOnce, type CloudConfig } from '../game/sync';
 import { annotateGlossary, bindGlossarySearch, glossaryHtml, installGlossary } from './glossary';
 import { openManual } from './manual';
-import { Assistant } from './assistant';
+import { THEORY } from '../content/theory';
 import { dueCount, renderMemoryHome } from './memory';
 import { inline, renderMarkup } from './markup';
 import { TerminalView, termLook, type PromptStyle } from './terminal';
@@ -123,8 +124,6 @@ export class App {
   private pristineFor: string | null = null;
   private term: TerminalView | null = null;
   private run: MissionRun | null = null;
-  private bit: Assistant | null = null;
-  private bitErr: { err: string; line: string } | null = null;
   private sim: {
     drills: Drill[];
     idx: number;
@@ -619,7 +618,16 @@ export class App {
           <button data-act="career">Carriera</button>
           <button data-act="settings">Opzioni</button>
         </nav>
-        ${nextInfo
+        ${nextInfo && blockedByTest(s, nextInfo.mission.id)
+          ? (() => {
+              const g = CHAPTERS.find((c) => c.id === blockedByTest(s, nextInfo.mission.id))!;
+              return `<button class="continue chtest-go" data-chtest="${g.id}">
+              <span class="c-kicker">PRIMA DI PASSARE AL CAPITOLO ${nextInfo.chapter.code}</span>
+              <span class="c-title">Verifica del capitolo ${g.code} ▸</span>
+              <span class="c-tag">${this.gateText(g.id)}</span>
+            </button>`;
+            })()
+          : nextInfo
           ? `<button class="continue" data-mission="${nextInfo.mission.id}">
               <span class="c-kicker">${s.completed.length ? 'CONTINUA' : 'INIZIA'} · CAP ${nextInfo.chapter.code}</span>
               <span class="c-title">${nextInfo.mission.title}</span>
@@ -650,6 +658,11 @@ export class App {
             <span class="ch-count">${doneCount}/${ch.missions.length}</span>
           </div>
           ${s.orient?.choice && FOCUS[s.orient.choice].includes(ch.id) ? `<p class="ch-focus">★ Centrale per il percorso ${TRACKS.find((t) => t.id === s.orient.choice)!.name}</p>` : ''}
+          ${(() => {
+            const g = blockedByTest(s, ch.missions[0].id);
+            return g ? `<p class="ch-gate">🔒 Si apre quando chiudi il capitolo ${CHAPTERS.find((c) => c.id === g)!.code}: ${this.gateText(g)}</p>` : '';
+          })()}
+          ${THEORY[ch.id] ? `<button class="ch-theory" data-theory="${ch.id}"><span>📖</span><span><b>Teoria del capitolo</b><small>dal Manuale del Runner · da leggere prima della verifica</small></span><span>▸</span></button>` : ''}
           <ol class="missions"></ol>
           ${this.canSkip(ch) ? `<button class="ch-test skip" data-chtest="${ch.id}"><span class="ct-stars">⇥</span><span class="ct-name">Hai già queste basi</span><span class="ct-state">supera il capitolo con la verifica</span></button>` : ''}
           ${doneCount === ch.missions.length ? this.chapterTestButton(ch.id) + (GENERATORS[ch.id]?.length ? this.bossButton(ch.id) : '') + `<button class="ch-debrief" data-debrief="${ch.id}">Debriefing del capitolo ▸</button>` : ''}
@@ -696,10 +709,11 @@ export class App {
     }
 
     node.addEventListener('click', (e) => {
-      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-mission],[data-debrief],[data-chtest],[data-boss]');
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-mission],[data-debrief],[data-chtest],[data-boss],[data-theory]');
       if (!t) return;
       if (t.dataset.chtest) return this.showChapterTest(t.dataset.chtest);
       if (t.dataset.boss) return this.startBoss(t.dataset.boss);
+      if (t.dataset.theory) return openManual(undefined, t.dataset.theory);
       if (t.dataset.debrief) this.showDebrief(t.dataset.debrief);
       else if (t.dataset.mission) this.showMission(t.dataset.mission);
       else if (t.dataset.act === 'codex') this.showCodex();
@@ -1291,20 +1305,6 @@ export class App {
     node.querySelector('.term-area')!.appendChild(term.el);
     node.querySelector('[data-act="map"]')!.addEventListener('click', () => this.showMap());
     this.addManualButton(node);
-    this.bit = null;
-    this.bitErr = null;
-    if (this.save.assistant !== false) {
-      this.bit = new Assistant({
-        ctx: () => (this.run ? { steps: this.run.mission.steps, at: this.run.step } : null),
-        lastError: () => this.bitErr,
-      });
-      node.appendChild(this.bit.el);
-      if (!this.save.bitGreeted) {
-        this.save.bitGreeted = true;
-        this.persist();
-        setTimeout(() => this.bit?.greet(), 900);
-      }
-    }
     this.mount('mission', node);
     this.renderStep();
   }
@@ -1453,7 +1453,6 @@ export class App {
     r.hintNote = false;
     r.quizPicked = null;
     r.minimized = false;
-    this.bit?.onStep();
     this.renderStep();
   }
 
@@ -1700,9 +1699,7 @@ export class App {
     const done = this.stepIsDone();
     const outcome = evaluate(done ? undefined : step, events, this.shell!);
     this.logCommand(outcome, events);
-    const lr = this.shell!.lastRun;
-    if (lr?.err) this.bitErr = { err: lr.err, line: lr.line };
-    this.bit?.onCommand(outcome === 'pass' ? null : lr?.err ?? null);
+
     if (outcome === 'pass') {
       term.system('✔ OBIETTIVO COMPLETATO', 'ok');
       this.creditMission(step);
@@ -1895,11 +1892,11 @@ export class App {
             ${m.recap.map(([k, v]) => `<div><dt>${inline(k)}</dt><dd>${inline(v)}</dd></div>`).join('')}
           </dl>
           ${coach ? `<h3>Il parere di Nyx sul tuo lavoro</h3><div class="coach">${this.coachHtml(coach, 3)}</div>` : ''}
-          ${lastOfChapter ? `<button class="continue chtest-go" data-act="chtest"><span class="c-kicker">FISSA IL CAPITOLO ${ch.code}</span><span class="c-title">Verifica di capitolo ▸</span><span class="c-tag">Un test su tutto il capitolo, più un ripasso dei precedenti. Quello che sbagli torna finché non lo sai.</span></button>` : ''}
+          ${lastOfChapter ? `<button class="continue chtest-go" data-act="chtest"><span class="c-kicker">FISSA IL CAPITOLO ${ch.code}</span><span class="c-title">Verifica di capitolo ▸</span><span class="c-tag">${this.gateText(ch.id)}</span></button>` : ''}
           ${lastOfChapter ? `<button class="continue debrief-go" data-act="debrief"><span class="c-kicker">FINE CAPITOLO ${ch.code}</span><span class="c-title">Debriefing del capitolo ▸</span><span class="c-tag">L'analisi completa di come hai lavorato: statistiche, abitudini da tenere e da correggere.</span></button>` : ''}
           <div class="step-actions">
             <button class="ghost" data-act="map">Mappa</button>
-            ${nextInfo ? `<button class="next" data-act="next">Prossima: ${nextInfo.mission.title} ▸</button>` : ''}
+            ${nextInfo && blockedByTest(this.save, nextInfo.mission.id) ? `<button class="next" data-act="chtest">Verifica del capitolo ${ch.code} ▸</button>` : nextInfo ? `<button class="next" data-act="next">Prossima: ${nextInfo.mission.title} ▸</button>` : ''}
           </div>
         </div>
       </div>`);
@@ -1961,13 +1958,24 @@ export class App {
   private chapterTestButton(chId: string): string {
     const r = this.save.chTests[chId];
     const st = stars(r);
-    const hasPrat = (() => {
-      const p = practicalPlan(chId);
-      return p.pool.length > 0 || p.drills || p.repair;
-    })();
+    const hasPrat = hasPractical(chId);
     const max = hasPrat ? 2 : 1;
-    const label = !r ? 'da fare' : r.passed ? `superata · ${r.best}%` : `record ${r.best}% · soglia ${CHAPTER_TEST.pass}%`;
-    return `<button class="ch-test ${r?.passed ? 'ok' : r ? 'tried' : 'todo'}" data-chtest="${chId}"><span class="ct-stars">${'★'.repeat(st)}${'☆'.repeat(max - st)}</span><span class="ct-name">Verifica di capitolo</span><span class="ct-state">${label}</span></button>`;
+    const cleared = chapterCleared(chId, this.save.chTests);
+    const label = cleared
+      ? `capitolo chiuso · ${r!.best}%`
+      : !r
+        ? 'obbligatoria per andare avanti'
+        : r.passed
+          ? `teoria ok · manca la pratica (${practicalCount(chId)} simulazioni)`
+          : `record ${r.best}% · soglia ${CHAPTER_TEST.pass}%`;
+    return `<button class="ch-test ${cleared ? 'ok' : r ? 'tried' : 'todo'}" data-chtest="${chId}"><span class="ct-stars">${'★'.repeat(st)}${'☆'.repeat(max - st)}</span><span class="ct-name">Verifica di fine capitolo</span><span class="ct-state">${label}</span></button>`;
+  }
+
+  /** Cosa serve per chiudere un capitolo, in una riga. */
+  private gateText(chId: string): string {
+    const n = buildChapterTest(chId, this.save.completed, this.save.known, this.save.srs, today()).length;
+    const p = practicalCount(chId);
+    return `ripasso di ${n} esercizi (soglia ${CHAPTER_TEST.pass}%)${p ? ` e ${p} simulazioni nel terminale (almeno il ${Math.round(CHAPTER_TEST.pratPass * 100)}% senza suggerimenti)` : ''}.`;
   }
 
   private showChapterTest(chId: string): void {
@@ -1975,8 +1983,8 @@ export class App {
     if (!ch) return this.showMap();
     this.chTestId = chId;
     const r = this.save.chTests[chId];
-    const plan = practicalPlan(chId);
-    const hasPrat = plan.pool.length > 0 || plan.drills || plan.repair;
+    const hasPrat = hasPractical(chId);
+    const nPrat = practicalCount(chId);
     const ready = chapterComplete(ch, this.save.completed);
     const items = buildChapterTest(chId, this.save.completed, this.save.known, this.save.srs, today());
     const own = items.filter((i) => !i.tag.startsWith('Ripasso')).length;
@@ -1987,26 +1995,29 @@ export class App {
       html`
         <div class="prose">
           ${renderMarkup(
-            `@${campaignOf(chId) === 'eh' ? 'vex' : 'nyx'}: Finire un capitolo non vuol dire ricordarlo. Questa verifica serve a **fissare**: ${own} domande ed esercizi sul capitolo${items.length > own ? `, più ${items.length - own} di ripasso sui capitoli precedenti` : ''}. Ci sono domande a scelta, comandi da ricomporre e comandi da scrivere a memoria.\n\nSe sbagli, leggi la spiegazione: la domanda **torna in coda** finché non la sai. Il punteggio conta solo il primo tentativo; la soglia è il **${CHAPTER_TEST.pass}%**. Puoi rifarla quando vuoi: ogni volta le domande cambiano.`,
+            `@${campaignOf(chId) === 'eh' ? 'vex' : 'nyx'}: Finire un capitolo non vuol dire ricordarlo. Prima di passare al prossimo c'è il **ripasso**: ${items.length > own ? `${items.length} esercizi, ${own} sul capitolo e ${items.length - own} sui capitoli precedenti` : `${items.length} esercizi su questo capitolo`}. Domande a scelta, comandi da ricomporre e comandi da scrivere a memoria.\n\nSe sbagli, leggi la spiegazione: la domanda **torna in coda** finché non la sai. Il punteggio conta solo il primo tentativo; la soglia è il **${CHAPTER_TEST.pass}%**.${hasPrat ? `\n\nPoi le **simulazioni**: ${nPrat} esercizi veri nel terminale, con dati sempre nuovi. Valgono quelli risolti **senza suggerimenti**, e ne servono almeno il ${Math.round(CHAPTER_TEST.pratPass * 100)}%. Più vai avanti nel corso, più simulazioni ti aspettano.` : ''}\n\n**Il capitolo successivo si apre solo quando hai superato ${hasPrat ? 'tutte e due le parti' : 'il ripasso'}.** Puoi riprovare quando vuoi: ogni volta gli esercizi cambiano.`,
           )}
         </div>
         <div class="ct-box">
-          <div class="ct-row"><span class="ct-k">TEORIA</span><span class="ct-v">${r ? `${r.passed ? '★ superata' : 'non ancora superata'} · record ${r.best}% · ${r.tries} ${r.tries === 1 ? 'tentativo' : 'tentativi'}` : 'mai tentata'}</span></div>
-          ${hasPrat ? `<div class="ct-row"><span class="ct-k">PRATICA</span><span class="ct-v">${r?.prat ? `${r.prat[0] / r.prat[1] >= 0.75 ? '★ superata' : 'non ancora superata'} · ${r.prat[0]}/${r.prat[1]} senza suggerimenti` : 'mai tentata'}</span></div>` : ''}
+          <div class="ct-row"><span class="ct-k">RIPASSO</span><span class="ct-v">${r ? `${r.passed ? '★ superata' : 'non ancora superata'} · record ${r.best}% · ${r.tries} ${r.tries === 1 ? 'tentativo' : 'tentativi'}` : 'mai tentata'}</span></div>
+          ${hasPrat ? `<div class="ct-row"><span class="ct-k">SIMULAZIONI</span><span class="ct-v">${r?.prat ? `${pratPassed(r) ? '★ superate' : 'non ancora superate'} · ${r.prat[0]}/${r.prat[1]} senza suggerimenti` : 'mai tentate'}</span></div>` : ''}
+          <div class="ct-row"><span class="ct-k">CAPITOLO</span><span class="ct-v">${chapterCleared(chId, this.save.chTests) ? '★ chiuso: il prossimo è aperto' : 'da chiudere per aprire il prossimo'}</span></div>
         </div>
         ${ready ? '' : this.canSkip(CHAPTERS.find((c) => c.id === chId)!) ? '<p class="small"><b>Hai già fatto queste basi nell\'altro percorso.</b> Se superi la verifica, le missioni del capitolo si considerano fatte (e restano sempre giocabili, per la storia).</p>' : '<p class="small">Non hai ancora completato tutte le missioni di questo capitolo: la verifica contiene anche argomenti che non hai visto.</p>'}
+        ${THEORY[chId] ? `<button class="ch-theory" data-ct="theory"><span>📖</span><span><b>Rileggi la teoria del capitolo</b><small>Manuale del Runner: spiegazioni, errori comuni e cosa ricordare</small></span><span>▸</span></button>` : ''}
         <div class="step-actions">
-          ${hasPrat ? `<button class="ghost" data-ct="prat">Parte pratica · ${CHAPTER_TEST.practical} esercizi nel terminale</button>` : ''}
-          <button class="next" data-ct="go" ${items.length ? '' : 'disabled'}>${r ? 'Rifai la verifica ▸' : 'Inizia la verifica ▸'}</button>
+          ${hasPrat ? `<button class="${r?.passed && !pratPassed(r) ? 'next' : 'ghost'}" data-ct="prat">Simulazioni · ${nPrat} nel terminale ▸</button>` : ''}
+          <button class="${r?.passed && hasPrat && !pratPassed(r) ? 'ghost' : 'next'}" data-ct="go" ${items.length ? '' : 'disabled'}>${r ? 'Rifai il ripasso ▸' : 'Inizia il ripasso ▸'}</button>
         </div>
         <div class="train ct-run"></div>`,
     );
     node.addEventListener('click', (e) => {
       const a = (e.target as HTMLElement).closest<HTMLElement>('[data-ct]')?.dataset.ct;
       if (a === 'prat') return this.startSim([], 1, false, undefined, chId);
+      if (a === 'theory') return openManual(undefined, chId);
       if (a !== 'go') return;
       const box = node.querySelector<HTMLElement>('.ct-run')!;
-      node.querySelectorAll<HTMLElement>('.prose, .ct-box, .step-actions, .small').forEach((x) => x.remove());
+      node.querySelectorAll<HTMLElement>('.prose, .ct-box, .step-actions, .small, .ch-theory').forEach((x) => x.remove());
       this.screen = 'chtest-run';
       this.root.scrollTop = 0;
       runItems(
@@ -2048,12 +2059,13 @@ export class App {
                     : 'Superata di nuovo: ogni ripasso allunga la memoria.'
                   : `Soglia ${CHAPTER_TEST.pass}%. Le risposte sbagliate sono qui sotto e torneranno in Memoria nei prossimi giorni. Riprova tra qualche ora: la memoria lavora anche mentre fai altro.`
               }</p>
+              ${out.passed ? `<p><b>${chapterCleared(chId, this.save.chTests) ? 'Capitolo chiuso: il prossimo è aperto.' : `Ripasso superato. Per aprire il prossimo capitolo mancano le ${nPrat} simulazioni nel terminale.`}</b></p>` : ''}
               ${skipped ? `<p><b>Capitolo superato con la verifica:</b> ${skipped} missioni segnate come fatte. Puoi sempre giocarle quando vuoi, per la storia o per ripassare.</p>` : ''}
               ${missed ? `<h3>Da rivedere</h3><ul class="ct-missed">${missed}</ul>` : ''}
               <div class="step-actions">
                 <button class="ghost" data-ct2="map">Mappa</button>
-                ${hasPrat ? '<button class="ghost" data-ct2="prat">Parte pratica ▸</button>' : ''}
-                <button class="next" data-ct2="again">${out.passed ? 'Rifai' : 'Riprova'} ▸</button>
+                ${hasPrat ? `<button class="${out.passed && !pratPassed(this.save.chTests[chId]) ? 'next' : 'ghost'}" data-ct2="prat">Simulazioni · ${nPrat} ▸</button>` : ''}
+                <button class="${out.passed && hasPrat && !pratPassed(this.save.chTests[chId]) ? 'ghost' : 'next'}" data-ct2="again">${out.passed ? 'Rifai' : 'Riprova'} ▸</button>
               </div>
             </div>`;
           box.onclick = (ev) => {
@@ -2632,11 +2644,16 @@ export class App {
     if (ctest) {
       // parte pratica della verifica di capitolo: esercizi sulle competenze del capitolo, o le sue sfide
       const plan = practicalPlan(ctest);
-      const extra = (plan.drills ? 1 : 0) + (plan.repair ? 1 : 0);
-      const fromPal = plan.pool.length ? generatePalestra(shell, { pool: plan.pool, count: CHAPTER_TEST.practical - extra, seed, allowed: palAllowed, levelOf }) : [];
-      const fromSim = plan.drills ? generateSession(shell, [ctest], 1, seed, simAllowed).slice(0, CHAPTER_TEST.practical - fromPal.length) : [];
-      const fromFix = plan.repair ? generateSession(shell, ['rip'], 2, seed + 3, simAllowed, { count: 1, repairs: true }) : [];
-      drills = [...fromPal, ...fromSim, ...fromFix];
+      const n = practicalCount(ctest);
+      // sfide del capitolo (un terzo, se ci sono), riparazioni (una, due dalla metà del corso), il resto dalla Palestra
+      const nFix = plan.repair ? (n >= 7 ? 2 : 1) : 0;
+      const nSim = plan.drills ? Math.max(1, Math.round(n / 3)) : 0;
+      const fromSim = plan.drills ? generateSession(shell, [ctest], n >= 6 ? 2 : 1, seed, simAllowed, { count: nSim }) : [];
+      const fromFix = plan.repair ? generateSession(shell, ['rip'], 2, seed + 3, simAllowed, { count: nFix, repairs: true }) : [];
+      const fromPal = plan.pool.length ? generatePalestra(shell, { pool: plan.pool, count: n - fromSim.length - fromFix.length, seed, allowed: palAllowed, levelOf }) : [];
+      // se la Palestra non basta, altre sfide del capitolo
+      const more = plan.drills && fromPal.length + fromSim.length + fromFix.length < n ? generateSession(shell, [ctest], 1, seed + 7, simAllowed, { count: n - fromPal.length - fromSim.length - fromFix.length }) : [];
+      drills = [...fromPal, ...fromSim, ...more, ...fromFix];
       pal = { skill: null };
     } else if (special?.kind === 'repair') {
       drills = generateSession(shell, ['rip'], 2, seed, simAllowed, { count: 3, repairs: true });
@@ -2649,6 +2666,13 @@ export class App {
       drills = pal
         ? generatePalestra(shell, pal.skill ? { skill: pal.skill, seed, allowed: palAllowed } : { pool: this.palestraPool(), seed, allowed: palAllowed, levelOf })
         : generateSession(shell, chapters, level, seed, simAllowed);
+    if (!drills.length && ctest) {
+      // niente da esercitare nel terminale con ciò che è stato insegnato: la parte pratica non blocca il capitolo
+      recordPractical(this.save.chTests, ctest, 1, 1, today());
+      this.persist();
+      this.toast('Per questo capitolo non ci sono ancora simulazioni adatte: parte pratica considerata superata.');
+      return this.showChapterTest(ctest);
+    }
     if (!drills.length) {
       this.toast('Nessun esercizio adatto a ciò che hai studiato finora: prosegui il corso e torna qui.');
       return ctest ? this.showChapterTest(ctest) : pal ? this.showPalestra() : special ? this.showGames() : this.showSimSetup();
@@ -3436,13 +3460,7 @@ export class App {
           <span>Transizioni e animazioni (si spengono da sole se il telefono è impostato per ridurre il movimento)</span>
         </label>
       </section>
-      <section class="setting">
-        <h3>Assistente</h3>
-        <label class="toggle">
-          <input type="checkbox" data-act="assistant" ${this.save.assistant !== false ? 'checked' : ''} />
-          <span>Bit, il drone che nelle missioni risponde alle domande sulla lezione e spiega gli errori</span>
-        </label>
-      </section>
+
       <section class="setting cloud">
         <h3>Gioca su più dispositivi</h3>
         ${this.cloudHtml()}
@@ -3516,11 +3534,6 @@ export class App {
         if (!confirm('Scollegare questo dispositivo dal salvataggio nel cloud? I progressi restano sia qui sia su GitHub.')) return;
         saveCloud(null);
         this.showSettings();
-        return;
-      }
-      if (act === 'assistant') {
-        this.save.assistant = (e.target as HTMLInputElement).checked;
-        this.persist();
         return;
       }
       if (act === 'effects') {

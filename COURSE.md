@@ -402,3 +402,19 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
   4. *Firmato da te*: la bozza di report scritta dall'IA ha un numero sbagliato e omette proprio la porta da cui è entrato l'attacco; si verifica tutto e si scrive il report vero.
 - **Palestra**: tre esercizi nuovi (l'automa nei log, i byte in uscita con `sort -k5`, ripulire una bozza prima di mandarla a un'IA).
 - **Glossario**: LLM, agente IA, honeypot, honeytoken, prompt injection, allucinazione, rate limiting, proxy residenziale, user agent, attribuzione.
+
+## Aggiunto nella 1.41 (ripasso obbligatorio, simulazioni, Manuale del Runner)
+
+- **Verifica di fine capitolo obbligatoria.** Il capitolo successivo si apre solo dopo averla superata. Missioni già fatte, o capitoli già superati più avanti, restano aperti.
+  - **Ripasso:** almeno 20 esercizi; dal secondo capitolo anche 8 sui capitoli precedenti. Ci sono domande, comandi da ricomporre e comandi da scrivere. Soglia: 80%.
+  - **Simulazioni nel terminale:** il numero cresce col corso, da 3 nel primo capitolo fino a 10. Comprendono esercizi della Palestra, riparazioni e simulazioni del capitolo. Vanno risolte almeno al 70% senza suggerimenti.
+  - La mappa mostra cosa manca per aprire il capitolo successivo.
+- **140 domande di ripasso nuove**, cinque per capitolo, quasi tutte su scenari concreti. Hanno lunghezze bilanciate, così la risposta giusta non si riconosce dalla lunghezza.
+- **Palestra:** sei esercizi nuovi (404 con `awk`, anonimizzare con `sed`, `grep` in fila con `-c`, un secondo UID 0 con `cut`, `sort -u`, `tail -n`).
+- **Manuale del Runner:** una dispensa di teoria per ognuno dei 28 capitoli, scritta come un manuale che gira a Night City. Ogni dispensa ha:
+  - da tre a quattro sezioni di spiegazione;
+  - riquadri "Dalla strada" (esempi a Night City) e "Nel mondo reale";
+  - gli errori da principiante e un elenco "Da ricordare per la verifica".
+  
+  Si apre dalla scheda del capitolo, dalla schermata della verifica e dal Manuale (sezione in testa all'elenco).
+- **Rimosso l'assistente Bit**: non era utile.
