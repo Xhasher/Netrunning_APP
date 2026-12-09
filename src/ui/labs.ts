@@ -26,7 +26,7 @@ interface QState {
   revealed: boolean;
 }
 
-function questionsHtml(qs: LabQuestion[], st: QState[]): string {
+function questionsHtml(qs: LabQuestion[], st: QState[], expert = false): string {
   return `<ol class="lab-qs">${qs
     .map((q, i) => {
       const s = st[i];
@@ -37,7 +37,7 @@ function questionsHtml(qs: LabQuestion[], st: QState[]): string {
           s.done
             ? `<div class="lab-q-a">${s.revealed ? '👁 Risposta' : '✔'} <code>${esc(q.a[0])}</code></div><div class="lab-q-x">${esc(q.explain)}</div>`
             : `<div class="lab-q-in"><input class="mem-input code" data-qa="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Risposta alla domanda ${i + 1}"><button class="next" data-qcheck="${i}">Verifica</button></div>
-               <div class="lab-q-tools"><button class="ghost small" data-qhint="${i}">Suggerimento</button>${s.tries >= 2 ? `<button class="ghost small" data-qshow="${i}">Mostra la risposta</button>` : ''}</div>
+               <div class="lab-q-tools">${expert ? '' : `<button class="ghost small" data-qhint="${i}">Suggerimento</button>`}${s.tries >= (expert ? 3 : 2) ? `<button class="ghost small" data-qshow="${i}">Mostra la risposta</button>` : ''}</div>
                ${s.tries ? `<div class="lab-q-ko">✗ Non ancora (${s.tries} ${s.tries === 1 ? 'tentativo' : 'tentativi'}). Usa i filtri per cercare la prova.</div>` : ''}
                <div class="lab-q-h" hidden>${esc(q.hint)}</div>`
         }
@@ -47,11 +47,11 @@ function questionsHtml(qs: LabQuestion[], st: QState[]): string {
 }
 
 /** Collega il blocco domande; chiama onAll quando sono tutte risolte. */
-function bindQuestions(box: HTMLElement, qs: LabQuestion[], onAll: (score: number) => void): void {
+function bindQuestions(box: HTMLElement, qs: LabQuestion[], onAll: (score: number) => void, expert = false): void {
   const st: QState[] = qs.map(() => ({ done: false, tries: 0, revealed: false }));
   const holder = box.querySelector<HTMLElement>('.lab-qs-holder')!;
   const render = () => {
-    holder.innerHTML = questionsHtml(qs, st);
+    holder.innerHTML = questionsHtml(qs, st, expert);
     if (st.every((s) => s.done)) {
       const score = st.filter((s) => !s.revealed).length;
       holder.insertAdjacentHTML(
@@ -129,11 +129,16 @@ function packetDetail(p: Packet): string {
     .join('')}</dl>${p.payload ? `<div class="pk-d-h">Contenuto in chiaro</div><pre class="pk-payload">${esc(p.payload)}</pre>` : p.proto === 'TLS' ? '<p class="small muted">Contenuto cifrato (TLS): si vedono solo indirizzi, porte, dimensioni e tempi.</p>' : ''}</div>`;
 }
 
-export function mountPcapLab(box: HTMLElement, id: string, seed: number, onDone: (r: LabResult) => void, onAgain?: () => void): void {
-  mountCapture(box, makeCapture(id, seed), onDone, onAgain);
+export interface LabOpts {
+  /** modalità esperta: niente filtri pronti, ricerca di partenza o suggerimenti */
+  expert?: boolean;
 }
 
-export function mountCapture(box: HTMLElement, cap: Capture, onDone: (r: LabResult) => void, onAgain?: () => void): void {
+export function mountPcapLab(box: HTMLElement, id: string, seed: number, onDone: (r: LabResult) => void, onAgain?: () => void, opts: LabOpts = {}): void {
+  mountCapture(box, makeCapture(id, seed), onDone, onAgain, opts);
+}
+
+export function mountCapture(box: HTMLElement, cap: Capture, onDone: (r: LabResult) => void, onAgain?: () => void, opts: LabOpts = {}): void {
   const id = cap.id;
   let shown = cap.packets;
   let sel: Packet | null = null;
@@ -143,7 +148,7 @@ export function mountCapture(box: HTMLElement, cap: Capture, onDone: (r: LabResu
     <div class="lab-filter">
       <label class="small" for="pk-f">Filtro di visualizzazione</label>
       <div class="lab-row"><input id="pk-f" class="mem-input code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="es. ip.addr == 192.168.10.5 && tcp.port == 80"><button class="next" data-pk-apply>Applica</button></div>
-      <div class="lab-chips">${PCAP_CHIPS.map((c) => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      ${opts.expert ? '<p class="small muted">Modalità esperta: niente filtri pronti né suggerimenti.</p>' : `<div class="lab-chips">${PCAP_CHIPS.map((c) => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
       <div class="lab-err" role="alert"></div>
     </div>
     <div class="lab-tabs" role="tablist"><button class="chip on" data-view="list" role="tab">Pacchetti</button><button class="chip" data-view="conv" role="tab">Conversazioni</button><span class="lab-count small muted"></span></div>
@@ -228,7 +233,7 @@ export function mountCapture(box: HTMLElement, cap: Capture, onDone: (r: LabResu
     else if (e.key === 'Enter' && (t.dataset.pk || t.dataset.conv)) t.click();
   });
   render();
-  bindQuestions(box, cap.questions, (score) => onDone({ id: `pcap:${id}`, score, total: cap.questions.length }));
+  bindQuestions(box, cap.questions, (score) => onDone({ id: `pcap:${id}`, score, total: cap.questions.length }), opts.expert);
 }
 
 // ---------------------------------------------------------------- SIEM
@@ -296,12 +301,13 @@ function tableHtml(t: Table): string {
     .join('')}</tbody></table></div>${t.rows.length > MAX ? `<p class="small muted">Mostrate le prime ${MAX} righe di ${t.rows.length}.</p>` : ''}`;
 }
 
-export function mountSiemLab(box: HTMLElement, id: string, seed: number, onDone: (r: LabResult) => void, onAgain?: () => void): void {
-  mountSiemCase(box, makeSiemCase(id, seed), `siem:${id}`, onDone, onAgain);
+export function mountSiemLab(box: HTMLElement, id: string, seed: number, onDone: (r: LabResult) => void, onAgain?: () => void, opts: LabOpts = {}): void {
+  const c = makeSiemCase(id, seed);
+  mountSiemCase(box, opts.expert ? { ...c, starter: '' } : c, `siem:${id}`, onDone, onAgain, opts);
 }
 
 /** Console SIEM su un caso qualsiasi (anche generato da Red contro Blue). */
-export function mountSiemCase(box: HTMLElement, c: Pick<SiemCase, 'brief' | 'events' | 'questions' | 'starter'>, resultId: string, onDone: (r: LabResult) => void, onAgain?: () => void): { run: (q: string) => void } {
+export function mountSiemCase(box: HTMLElement, c: Pick<SiemCase, 'brief' | 'events' | 'questions' | 'starter'>, resultId: string, onDone: (r: LabResult) => void, onAgain?: () => void, opts: LabOpts = {}): { run: (q: string) => void } {
   const history: string[] = [];
   box.innerHTML = `
     <div class="prose"><p>${esc(c.brief)}</p><p class="small muted">${c.events.length} eventi in archivio, dalle 08:00 a fine giornata.</p></div>
@@ -323,6 +329,10 @@ export function mountSiemCase(box: HTMLElement, c: Pick<SiemCase, 'brief' | 'eve
   const err = box.querySelector<HTMLElement>('.lab-err')!;
   const hist = box.querySelector<HTMLElement>('.siem-hist')!;
   const run = () => {
+    if (!q.value.trim()) {
+      out.innerHTML = '<p class="small muted">Scrivi una ricerca e premi Esegui.</p>';
+      return;
+    }
     const r = runSiem(q.value, c.events);
     if (typeof r === 'string') {
       err.textContent = `✗ ${r}`;
@@ -359,7 +369,7 @@ export function mountSiemCase(box: HTMLElement, c: Pick<SiemCase, 'brief' | 'eve
     }
   });
   run();
-  bindQuestions(box, c.questions, (score) => onDone({ id: resultId, score, total: c.questions.length }));
+  bindQuestions(box, c.questions, (score) => onDone({ id: resultId, score, total: c.questions.length }), opts.expert);
   return {
     run: (text: string) => {
       q.value = text;
@@ -474,12 +484,15 @@ export interface LabEntry {
   id: string;
   title: string;
   what: string;
+  /** caso extra: serve questo oggetto del negozio */
+  extra?: string;
 }
 
 export const LAB_LIST: LabEntry[] = [
   { kind: 'pcap', id: 'scan', title: 'Chi bussa a tutte le porte', what: 'Una scansione nascosta nel traffico: trova chi scansiona, chi è il bersaglio e quali porte sono aperte.' },
   { kind: 'pcap', id: 'clear', title: 'Password in chiaro', what: 'Un login viaggia senza cifratura: leggi le credenziali nel pacchetto e capisci perché HTTPS conta.' },
   { kind: 'pcap', id: 'beacon', title: 'Il battito del malware', what: 'Un PC chiama casa a intervalli regolari e nasconde dati nel DNS: misura il ritmo e trova il dominio.' },
+  { kind: 'pcap', id: 'arp', title: 'Il finto router', what: 'Risposte ARP false sulla Wi-Fi del bar: trova chi si spaccia per il router e chi sta intercettando.', extra: 'lab-arp' },
   { kind: 'siem', id: 'brute', title: 'Raffica sulla VPN', what: 'Migliaia di accessi in un giorno: con stats e sort isola l\'attaccante, l\'account e l\'esito.' },
   { kind: 'siem', id: 'scan', title: 'Scansione del sito', what: 'Errori 404 a pioggia: usa timechart per vedere il picco e scopri cosa ha trovato lo scanner.' },
   { kind: 'siem', id: 'exfil', title: 'Dati in uscita', what: 'Il proxy ha visto partire centinaia di megabyte: chi, verso dove, a che ora.' },

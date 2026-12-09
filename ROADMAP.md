@@ -22,7 +22,7 @@ Ogni fase è un rilascio a sé, con test, collaudo nel browser e APK.
 | 8 | **Nuovi giochi** | CTF a tempo; Red contro Blue sullo stesso laboratorio; incidente in diretta; sfida della settimana. | ✅ 1.50 |
 | 9 | **Grafica e suono** | Mappa di Night City per i capitoli; schemi animati nella teoria (TCP, ARP, HTTP, catena di custodia); ritratti dei personaggi; suoni discreti; temi del terminale. | ✅ 1.51 |
 | 10 | **Accessibilità** | Testo più grande, alto contrasto, movimento ridotto, etichette per il lettore di schermo, niente informazioni affidate solo al colore. | ✅ 1.52 |
-| 11 | **Negozio e collezione** | Solo oggetti estetici (temi, cornici, colori del prompt); laboratori extra; collezione di oggetti di Night City con la loro storia. | ⏳ |
+| 11 | **Negozio e collezione** | Solo oggetti estetici (temi, cornici, colori del prompt); laboratori extra; collezione di oggetti di Night City con la loro storia. | ✅ 1.53 |
 | 12 | **Contenuti mancanti** | Governance e conformità (NIS2, continuità operativa, rischio dei fornitori, gestione delle modifiche); wireless; mobile e IoT; sicurezza nello sviluppo (SBOM, segreti in CI/CD); inglese tecnico in ogni capitolo. | ⏳ |
 | 13 | **Qualità** | Test di gioco nel browser su tutte le missioni; controllo automatico dei contenuti (termini senza glossario, comandi senza scheda); controlli di accessibilità. | ⏳ |
 | 14 | **Attestato e statistiche** | Attestato di completamento con codice di verifica; statistiche facoltative solo sul dispositivo (dove ci si blocca, domande sbagliate da tutti). | ⏳ |

@@ -1,3 +1,4 @@
+import { newlyCollected } from '../game/collection';
 import { cityMapHtml, type Stop } from './citymap';
 import { bindDiagrams } from './diagrams';
 import { play, setSound } from './sound';
@@ -415,8 +416,8 @@ export class App {
   private applyLook(): void {
     const s = this.save;
     const root = document.documentElement;
-    for (const c of [...root.classList]) if (/^(term|caret|acc)-/.test(c)) root.classList.remove(c);
-    for (const slot of ['term', 'caret', 'accent'] as const) root.classList.add(lookOf(s, slot));
+    for (const c of [...root.classList]) if (/^(term|caret|acc|frame|pcol)-/.test(c)) root.classList.remove(c);
+    for (const slot of ['term', 'caret', 'accent', 'frame', 'pcolor'] as const) root.classList.add(lookOf(s, slot));
     termLook.prompt = lookOf(s, 'prompt').replace('prompt-', '') as PromptStyle;
     termLook.extraKeys = owns(s, 'tastiera');
     setExtraDaily(owns(s, 'agenda') ? 1 : 0);
@@ -634,6 +635,11 @@ export class App {
   // ------------------------------------------------------------- mappa
 
   private showMap(): void {
+    const fresh = newlyCollected(this.save);
+    if (fresh.length) {
+      this.persist();
+      window.setTimeout(() => this.toast(fresh.length === 1 ? `${fresh[0].icon} Nuovo oggetto nella collezione: ${fresh[0].name}` : `${fresh.length} nuovi oggetti nella collezione (Negozio → Collezione)`), 300);
+    }
     this.run = null;
     const s = this.save;
     const rank = rankFor(s.xp);
@@ -2275,23 +2281,65 @@ export class App {
 
   // ------------------------------------------------------------- laboratori visivi
 
+  private labExpert(): boolean {
+    if (!owns(this.save, 'lab-esperto')) return false;
+    try {
+      return localStorage.getItem('nc-lab-expert') === '1';
+    } catch {
+      return false;
+    }
+  }
+
   private showLabs(): void {
+    const expert = this.labExpert();
     const groups = (['pcap', 'siem', 'net'] as const)
       .map((k) => {
         const cards = LAB_LIST.filter((l) => l.kind === k)
           .map((l) => {
-            const b = this.save.best[`lab:${l.kind}:${l.id}`];
-            return `<button class="opcard" data-lab="${l.kind}:${l.id}"><span class="op-top"><span class="op-code">${LAB_KIND_LABEL[k]}</span><span class="op-xp">${b !== undefined ? (k === 'net' ? '✔ risolto' : `record ${b}/3`) : ''}</span></span><span class="op-title">${esc(l.title)}</span><span class="op-client">${esc(l.what)}</span></button>`;
+            const b = this.save.best[`${expert && k !== 'net' ? 'labx' : 'lab'}:${l.kind}:${l.id}`];
+            const locked = l.extra && !owns(this.save, l.extra);
+            return `<button class="opcard ${locked ? 'locked' : ''}" data-lab="${l.kind}:${l.id}" ${locked ? 'disabled' : ''}><span class="op-top"><span class="op-code">${LAB_KIND_LABEL[k]}${l.extra ? ' · EXTRA' : ''}</span><span class="op-xp">${b !== undefined ? (k === 'net' ? '✔ risolto' : `record ${b}/3`) : ''}</span></span><span class="op-title">${esc(l.title)}</span><span class="op-client">${esc(l.what)}</span>${locked ? '<span class="op-lock">🔒 Nel negozio, reparto Laboratori</span>' : ''}</button>`;
           })
           .join('');
         return `<h3 class="lab-h">${LAB_KIND_LABEL[k].toLowerCase().replace(/^./, (c) => c.toUpperCase())}</h3><div class="oplist">${cards}</div>`;
       })
       .join('');
-    const node = this.page('labs', 'Laboratori visivi', '// vedere il traffico, non solo leggerlo', `<div class="prose"><p>Tre strumenti che ogni analista usa ogni giorno, ridotti all'essenziale: un visualizzatore di pacchetti con i filtri in stile Wireshark, una console SIEM con ricerche a pipe e grafici, un firewall da configurare regola per regola. Ogni caso di traffico e di log ha dati nuovi a ogni partita.</p></div>${groups}`);
+    const exToggle = owns(this.save, 'lab-esperto')
+      ? `<label class="toggle"><input type="checkbox" data-labx ${expert ? 'checked' : ''}><span><b>Modalità esperta</b> per catture e SIEM: niente filtri pronti, ricerca di partenza o suggerimenti. Record a parte.</span></label>`
+      : '';
+    const node = this.gamePage('labs', 'Laboratori visivi', '// vedere il traffico, non solo leggerlo', `<div class="prose"><p>Tre strumenti che ogni analista usa ogni giorno, ridotti all'essenziale: un visualizzatore di pacchetti con i filtri in stile Wireshark, una console SIEM con ricerche a pipe e grafici, un firewall da configurare regola per regola. Ogni caso di traffico e di log ha dati nuovi a ogni partita.</p></div>${exToggle}${groups}`);
     node.addEventListener('click', (e) => {
       const v = (e.target as HTMLElement).closest<HTMLElement>('[data-lab]')?.dataset.lab;
       if (v) this.showLab(v);
     });
+    node.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.dataset.labx === undefined) return;
+      try {
+        localStorage.setItem('nc-lab-expert', t.checked ? '1' : '0');
+      } catch {
+        /* preferenza non salvata */
+      }
+      this.showLabs();
+    });
+  }
+
+  private showLab(key: string): void {
+    const [kind, id] = key.split(':') as [LabEntry['kind'], string];
+    const entry = LAB_LIST.find((l) => l.kind === kind && l.id === id);
+    if (!entry || (entry.extra && !owns(this.save, entry.extra))) return this.showLabs();
+    const expert = kind !== 'net' && this.labExpert();
+    const node = this.gamePage('lab', entry.title, `// ${LAB_KIND_LABEL[kind].toLowerCase()}${expert ? ' · esperto' : ''}`, '<div class="lab"></div>', () => this.showLabs());
+    const box = node.querySelector<HTMLElement>('.lab')!;
+    const done = (r: LabResult) => {
+      const k = `${expert ? 'labx' : 'lab'}:${r.id}`;
+      if ((this.save.best[k] ?? -1) < r.score) this.save.best[k] = r.score;
+      this.persist();
+    };
+    const seed = (Date.now() ^ Math.floor(Math.random() * 2 ** 31)) >>> 0;
+    if (kind === 'pcap') mountPcapLab(box, id, seed, done, () => this.showLab(key), { expert });
+    else if (kind === 'siem') mountSiemLab(box, id, seed, done, () => this.showLab(key), { expert });
+    else mountNetLab(box, id, done);
   }
 
   /** pagina secondaria con il pulsante indietro verso Giochi */
@@ -2370,27 +2418,6 @@ export class App {
 
   private startCtf(): void {
     this.startSim([], 2, false, undefined, undefined, { kind: 'ctf' });
-  }
-
-  private showLab(key: string): void {
-    const [kind, id] = key.split(':') as [LabEntry['kind'], string];
-    const entry = LAB_LIST.find((l) => l.kind === kind && l.id === id);
-    if (!entry) return this.showLabs();
-    const node = this.page('lab', entry.title, `// ${LAB_KIND_LABEL[kind].toLowerCase()}`, '<div class="lab"></div>');
-    const back = node.querySelector<HTMLElement>('[data-act="map"]')!;
-    back.replaceWith(back.cloneNode(true));
-    node.querySelector('[data-act="map"]')!.setAttribute('aria-label', 'Torna ai laboratori');
-    node.querySelector('[data-act="map"]')!.addEventListener('click', () => this.showLabs());
-    const box = node.querySelector<HTMLElement>('.lab')!;
-    const done = (r: LabResult) => {
-      const k = `lab:${r.id}`;
-      if ((this.save.best[k] ?? -1) < r.score) this.save.best[k] = r.score;
-      this.persist();
-    };
-    const seed = (Date.now() ^ Math.floor(Math.random() * 2 ** 31)) >>> 0;
-    if (kind === 'pcap') mountPcapLab(box, id, seed, done, () => this.showLab(key));
-    else if (kind === 'siem') mountSiemLab(box, id, seed, done, () => this.showLab(key));
-    else mountNetLab(box, id, done);
   }
 
   private showArch(level?: number): void {

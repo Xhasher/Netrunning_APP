@@ -197,6 +197,52 @@ function beaconScenario(r: Rng): Capture {
   };
 }
 
+/** Scenario extra (dal negozio): qualcuno si spaccia per il router con risposte ARP false. */
+function arpScenario(r: Rng): Capture {
+  const b = new Builder(r);
+  const gw = LAN + '1';
+  const mac = () => Array.from({ length: 6 }, () => r.hex(2)).join(':');
+  const gwMac = mac();
+  const atkMac = mac();
+  const attacker = LAN + r.int(150, 199);
+  const victim = LAN + r.int(20, 60);
+  const others = [LAN + r.int(61, 90), LAN + r.int(91, 120)];
+  const BC = 'ff:ff:ff:ff:ff:ff';
+  const arp = (src: string, dst: string, info: string) => b.add({ src, dst, proto: 'ARP', len: 42, info, payload: info });
+  // traffico normale: chi chiede il router riceve il MAC vero
+  for (const h of [victim, ...others]) {
+    arp(mac(), BC, `Who has ${gw}? Tell ${h}`);
+    arp(gwMac, h, `${gw} is at ${gwMac}`);
+  }
+  b.noise(4, [victim, ...others], gw);
+  // il router chiede chi è l'attaccante: l'attaccante risponde onestamente col suo IP
+  arp(gwMac, BC, `Who has ${attacker}? Tell ${gw}`);
+  arp(atkMac, gwMac, `${attacker} is at ${atkMac}`);
+  // l'attacco: risposte non richieste che dicono "il router sono io", solo alla vittima
+  const n = r.int(6, 11);
+  for (let i = 0; i < n; i++) {
+    b.gap = [1.5, 2.5];
+    arp(atkMac, victim, `${gw} is at ${atkMac} (risposta non richiesta)`);
+    b.gap = [0.001, 0.4];
+    if (i % 3 === 0) b.noise(1, [victim], gw);
+  }
+  b.noise(3, others, gw);
+  return {
+    id: 'arp',
+    title: 'Il finto router',
+    brief: `La Wi-Fi del bar è lenta e una cliente dice che i siti le danno errori di certificato. Il router è ${gw}. Guarda il traffico ARP: qualcuno si sta mettendo in mezzo?`,
+    packets: b.pk,
+    questions: [
+      { q: `Quale MAC dichiara di essere il router ${gw} senza esserlo?`, a: [atkMac], hint: `Filtro: arp && frame contains "${gw} is at". Il router vero risponde sempre con lo stesso MAC; c'è un secondo MAC che dice la stessa cosa.`, explain: `${atkMac} manda risposte ARP non richieste in cui dice di essere ${gw}: è ARP spoofing. Il MAC vero del router è ${gwMac}.` },
+      { q: "Qual è l'indirizzo IP dell'attaccante?", a: [attacker], hint: `Cerca la risposta ARP in cui quel MAC dichiara il proprio IP: arp && frame contains "${atkMac}".`, explain: `Quando il router ha chiesto chi fosse ${attacker}, ha risposto lo stesso MAC ${atkMac}: l'attaccante è ${attacker}.` },
+      { q: 'Quale cliente sta ricevendo le risposte false?', a: [victim], hint: 'Le risposte false hanno un destinatario preciso: guarda la colonna Destinazione.', explain: `Le risposte false vanno solo a ${victim}: il suo traffico verso Internet passa dall'attaccante, che può leggerlo o alterarlo. Per questo gli errori di certificato: l'attaccante prova a intercettare HTTPS.` },
+    ],
+  };
+}
+
+/** catture extra, sbloccate dal negozio (non entrano nella sfida della settimana) */
+export const EXTRA_CAPTURES = [{ id: 'arp', title: 'Il finto router', make: arpScenario }] as const;
+
 export const CAPTURES = [
   { id: 'scan', title: 'Chi bussa a tutte le porte?', make: scanScenario },
   { id: 'clear', title: 'La password del jukebox', make: cleartextScenario },
@@ -205,7 +251,7 @@ export const CAPTURES = [
 
 export function makeCapture(id: string, seed: number): Capture {
   const r = makeRng(seed);
-  const s = CAPTURES.find((x) => x.id === id) ?? CAPTURES[0];
+  const s = [...CAPTURES, ...EXTRA_CAPTURES].find((x) => x.id === id) ?? CAPTURES[0];
   return s.make(r);
 }
 

@@ -7,8 +7,8 @@
 import { earned } from './contracts';
 import type { SaveData } from './state';
 
-export type Slot = 'term' | 'prompt' | 'caret' | 'accent' | 'title';
-export type Dept = 'aspetto' | 'postazione' | 'consumabili';
+export type Slot = 'term' | 'prompt' | 'pcolor' | 'caret' | 'accent' | 'frame' | 'title';
+export type Dept = 'aspetto' | 'postazione' | 'laboratori' | 'consumabili' | 'collezione';
 
 export interface ShopItem {
   id: string;
@@ -41,13 +41,15 @@ export interface ShopSave {
 export const SLOT_NAME: Record<Slot, string> = {
   term: 'Tema del terminale',
   prompt: 'Prompt',
+  pcolor: 'Colore del prompt',
   caret: 'Cursore',
   accent: 'Colori dell\'interfaccia',
+  frame: 'Cornice del nome',
   title: 'Titolo',
 };
 
 /** Ciò che si ha senza comprare niente. */
-export const DEFAULT_LOOK: Record<Slot, string> = { term: 'term-neon', prompt: 'prompt-classico', caret: 'caret-giallo', accent: 'acc-neon', title: 'title-nessuno' };
+export const DEFAULT_LOOK: Record<Slot, string> = { term: 'term-neon', prompt: 'prompt-classico', pcolor: 'pcol-tema', caret: 'caret-giallo', accent: 'acc-neon', frame: 'frame-nessuna', title: 'title-nessuno' };
 
 export const ITEMS: ShopItem[] = [
   // ------------------------------------------------------------ aspetto
@@ -70,6 +72,16 @@ export const ITEMS: ShopItem[] = [
   { id: 'acc-acido', dept: 'aspetto', slot: 'accent', name: 'Acido', price: 150, effect: 'Verde acido e lime per tutta l\'interfaccia.', preview: '#3dffa8,#d4ff3d,#ff5ad1' },
   { id: 'acc-corallo', dept: 'aspetto', slot: 'accent', name: 'Corallo', price: 150, effect: 'Arancio e corallo, più caldi.', preview: '#ff9f43,#ffd36b,#ff5c7a' },
   { id: 'acc-ghiaccio', dept: 'aspetto', slot: 'accent', name: 'Ghiaccio', price: 150, effect: 'Azzurri e bianchi, più sobri.', preview: '#7fdcff,#e6f4ff,#8fa8ff' },
+  { id: 'pcol-tema', dept: 'aspetto', slot: 'pcolor', name: 'Come il tema', price: 0, effect: 'Il prompt prende i colori del tema del terminale.', preview: '#3dffa8,#6aa8ff' },
+  { id: 'pcol-rosa', dept: 'aspetto', slot: 'pcolor', name: 'Rosa neon', price: 40, effect: 'Nome e cartella del prompt in rosa.', preview: '#ff2a6d,#ff8fb3' },
+  { id: 'pcol-oro', dept: 'aspetto', slot: 'pcolor', name: 'Oro', price: 40, effect: 'Nome e cartella del prompt in oro.', preview: '#ffc83d,#ffe08a' },
+  { id: 'pcol-ciano', dept: 'aspetto', slot: 'pcolor', name: 'Ciano', price: 40, effect: 'Nome e cartella del prompt in ciano.', preview: '#00f0ff,#8ff8ff' },
+  { id: 'pcol-lime', dept: 'aspetto', slot: 'pcolor', name: 'Lime', price: 40, effect: 'Nome e cartella del prompt in verde lime.', preview: '#b6ff3d,#e2ff9a' },
+  { id: 'frame-nessuna', dept: 'aspetto', slot: 'frame', name: 'Nessuna cornice', price: 0, effect: 'Il tuo nome senza decorazioni.' },
+  { id: 'frame-neon', dept: 'aspetto', slot: 'frame', name: 'Tubo al neon', price: 90, effect: 'Il tuo nome nella mappa dentro un riquadro al neon.', preview: '#00f0ff,#ff2a6d' },
+  { id: 'frame-circuito', dept: 'aspetto', slot: 'frame', name: 'Circuito stampato', price: 120, effect: 'Bordo con le piste di un circuito.', preview: '#3dffa8,#0b3a26' },
+  { id: 'frame-oro', dept: 'aspetto', slot: 'frame', name: 'Placca d\'ottone', price: 160, effect: 'Una targhetta d\'ottone, come sulle porte degli uffici di una volta.', preview: '#c9a227,#fff1b8' },
+  { id: 'frame-glitch', dept: 'aspetto', slot: 'frame', name: 'Glitch', price: 140, effect: 'Bordo sdoppiato in rosso e ciano, come un segnale disturbato.', preview: '#ff2a6d,#00f0ff' },
   { id: 'title-nessuno', dept: 'aspetto', slot: 'title', name: 'Nessun titolo', price: 0, effect: 'Solo il tuo nome.' },
   { id: 'title-log', dept: 'aspetto', slot: 'title', name: 'Occhi nel log', price: 50, effect: 'Titolo sotto il tuo nome nella mappa.' },
   { id: 'title-bit', dept: 'aspetto', slot: 'title', name: 'Bit dopo bit', price: 50, effect: 'Titolo sotto il tuo nome nella mappa.' },
@@ -165,6 +177,24 @@ export const ITEMS: ShopItem[] = [
     badge: '🛰',
     effect: 'Distintivo 🛰 accanto al tuo nome.',
     why: 'Una VPN cifra il traffico fino al suo server: utile su una Wi-Fi pubblica o per entrare nella rete dell\'azienda. Non rende anonimi: il fornitore della VPN vede ciò che prima vedeva il tuo provider, e i siti ti riconoscono comunque da account e cookie. Scegli il fornitore come sceglieresti una banca.',
+  },
+
+  // ------------------------------------------------------------ laboratori
+  {
+    id: 'lab-arp',
+    dept: 'laboratori',
+    name: 'Cattura extra: Il finto router',
+    price: 150,
+    effect: 'Un nuovo caso nei Laboratori visivi: risposte ARP false sulla Wi-Fi del bar. Trovi il MAC che si spaccia per il router, l\'attaccante e la vittima.',
+    why: 'L\'ARP spoofing è il modo più semplice per mettersi in mezzo su una rete locale: ARP non verifica chi risponde. Nelle reti aziendali lo ferma la Dynamic ARP Inspection degli switch; su una Wi-Fi pubblica ti protegge la cifratura (HTTPS, VPN).',
+  },
+  {
+    id: 'lab-esperto',
+    dept: 'laboratori',
+    name: 'Modalità esperta dei laboratori',
+    price: 200,
+    effect: 'Nei laboratori di catture e SIEM: niente filtri pronti, niente ricerca di partenza, niente suggerimenti. La soluzione compare solo dopo tre tentativi. Record a parte.',
+    why: 'Al lavoro nessuno ti prepara il filtro giusto: si parte da una schermata vuota e da una domanda. Allenarsi senza appoggi è il modo per arrivare all\'esame (e al primo turno) con i comandi in testa.',
   },
 
   // ------------------------------------------------------------ consumabili

@@ -4,6 +4,7 @@ import { ALL_BONUS, PERIOD_NAME, activeContracts, contractsOf, daysLeft, isDone,
 import { ITEMS, SLOT_NAME, balance, buy, canBuy, equip, lookOf, owns, stock, type Dept, type ShopItem, type Slot } from '../game/shop';
 import type { SaveData } from '../game/state';
 import { inline } from './markup';
+import { COLLECTION, collected } from '../game/collection';
 
 export interface ShopHost {
   save: SaveData;
@@ -87,13 +88,26 @@ export function renderContracts(box: HTMLElement, host: ShopHost): void {
 const DEPTS: [Dept, string][] = [
   ['aspetto', 'Aspetto'],
   ['postazione', 'Postazione'],
+  ['laboratori', 'Laboratori'],
   ['consumabili', 'Consumabili'],
+  ['collezione', 'Collezione'],
 ];
+
+function collectionHtml(s: SaveData): string {
+  const got = new Set(collected(s).map((c) => c.id));
+  return `<p class="small">Oggetti di Night City che si guadagnano finendo capitoli e giochi: non si comprano. ${got.size}/${COLLECTION.length} trovati.</p>
+    <div class="coll">${COLLECTION.map((c) =>
+      got.has(c.id)
+        ? `<details class="coll-it got"><summary><span class="coll-ic" aria-hidden="true">${c.icon}</span><b>${esc(c.name)}</b></summary><p>${esc(c.story)}</p></details>`
+        : `<div class="coll-it"><span class="coll-ic" aria-hidden="true">❔</span><div><b>Ancora da trovare</b><p class="small">${esc(c.how)}</p></div></div>`,
+    ).join('')}</div>`;
+}
 
 function swatch(it: ShopItem): string {
   if (!it.preview) return '';
   if (it.slot === 'prompt') return `<pre class="sw-prompt">${esc(it.preview)}</pre>`;
   const cols = it.preview.split(',');
+  if (it.slot === 'frame') return `<span class="sw-frame ${it.id}">tu</span>`;
   if (it.slot === 'term')
     return `<span class="sw-term" style="background:${cols[0]}"><b style="color:${cols[2]}">tu@deck</b><span style="color:${cols[1]}">:</span><b style="color:${cols[3]}">~</b><span style="color:${cols[1]}">$ ls -la</span></span>`;
   return `<span class="sw-dots">${cols.map((c) => `<i style="background:${c}"></i>`).join('')}</span>`;
@@ -119,7 +133,9 @@ export function renderShop(box: HTMLElement, host: ShopHost, dept: Dept = 'aspet
   const s = host.save;
   const items = ITEMS.filter((i) => i.dept === dept);
   let body = '';
-  if (dept === 'aspetto') {
+  if (dept === 'collezione') {
+    body = collectionHtml(s);
+  } else if (dept === 'aspetto') {
     for (const slot of Object.keys(SLOT_NAME) as Slot[]) {
       body += `<h3 class="shop-h">${SLOT_NAME[slot]}</h3>`;
       body += items
@@ -143,7 +159,7 @@ export function renderShop(box: HTMLElement, host: ShopHost, dept: Dept = 'aspet
       <button class="ghost" data-go="contracts">Incarichi ▸</button>
     </div>
     <div class="tabs shop-tabs">${DEPTS.map(([d, n]) => `<button class="${d === dept ? 'on' : ''}" data-dept="${d}">${n}</button>`).join('')}</div>
-    ${dept === 'postazione' ? '<p class="small">Attrezzatura che i professionisti usano davvero. Ognuna spiega a cosa serve; alcune cambiano anche qualcosa nel gioco.</p>' : dept === 'consumabili' ? '<p class="small">Si usano da soli, quando servono.</p>' : '<p class="small">Solo estetica: scegli come vuoi il tuo deck.</p>'}
+    ${dept === 'postazione' ? '<p class="small">Attrezzatura che i professionisti usano davvero. Ognuna spiega a cosa serve; alcune cambiano anche qualcosa nel gioco.</p>' : dept === 'laboratori' ? '<p class="small">Casi in più e modi più difficili per allenarsi nei Laboratori visivi (Giochi). Non danno punti né risposte: solo più pratica.</p>' : dept === 'consumabili' ? '<p class="small">Si usano da soli, quando servono.</p>' : dept === 'collezione' ? '' : '<p class="small">Solo estetica: scegli come vuoi il tuo deck.</p>'}
     ${body}`;
   box.onclick = (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>('[data-buy],[data-equip],[data-dept],[data-go]');

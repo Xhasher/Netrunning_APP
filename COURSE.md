@@ -570,3 +570,16 @@ Nuova sezione **Giochi → Laboratori visivi**, nove casi in tre strumenti:
   visibile su tutti i controlli; etichette su grafici, mappa della città e schemi; messaggi e registri annunciati.
 - **Controllo automatico** con axe-core su 13 schermate (titolo, mappa, missione, giochi, laboratori, esami,
   memoria, opzioni, incidente, Red contro Blue), anche con alto contrasto attivo: nessuna violazione.
+
+## Aggiunto nella 1.53 (roadmap · fase 11: negozio e collezione)
+
+- **Collezione** (`src/game/collection.ts`, Negozio → Collezione): 34 oggetti di Night City, uno per ogni
+  capitolo e sei per i giochi (CTF, incidente con voto A, Red contro Blue, tutti i laboratori, tre sfide della
+  settimana, un esame superato). Non si comprano: si guadagnano. Ognuno ha una breve storia che lega il mondo
+  del gioco a un'idea del mestiere. Un avviso segnala gli oggetti nuovi.
+- **Aspetto** (solo estetica): cornice del nome nella mappa (tubo al neon, circuito stampato, placca d'ottone, glitch)
+  e colore del prompt (rosa, oro, ciano, lime).
+- **Reparto Laboratori**: un caso extra di cattura, *Il finto router* (ARP spoofing sulla Wi-Fi del bar), e la
+  *modalità esperta* per catture e SIEM: niente filtri pronti, ricerca di partenza o suggerimenti, soluzione solo
+  dopo tre tentativi, record a parte. Niente punti né risposte in vendita.
+- Le schede del negozio vanno a capo sui telefoni stretti.

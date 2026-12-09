@@ -41,6 +41,8 @@ export interface SaveData {
   effects: boolean;
   /** suoni discreti (spenti di serie) */
   sound?: boolean;
+  /** oggetti della collezione già mostrati */
+  collSeen?: string[];
   /** accessibilità: alto contrasto, movimento ridotto, testo più leggibile */
   a11y?: { contrast?: boolean; motion?: boolean; readable?: boolean };
   /** ultimo salvataggio, in millisecondi: serve a unire i progressi tra dispositivi */
