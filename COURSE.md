@@ -506,3 +506,21 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
   caratteri sono speciali e come proteggerli.
 - Capitolo 09: corretto il comando della lezione sulla scansione SYN (`\[S\]`), con la spiegazione.
 - Manuale: schede di grep, awk e sed aggiornate con le nuove opzioni ed esempi.
+
+## Aggiunto nella 1.49 (roadmap · fase 7: laboratori visivi)
+
+Nuova sezione **Giochi → Laboratori visivi**, nove casi in tre strumenti:
+- **Catture di rete** (`src/game/labs/pcap.ts`): tabella dei pacchetti, dettaglio dei campi, contenuto in chiaro,
+  vista delle conversazioni. Filtri in stile Wireshark: `ip.addr`, `tcp.port`, `tcp.flags.syn`,
+  `http.request.method`, `dns.qry.name`, `frame.len`…, con `&& || !`, `and/or/not`, `contains`, `matches`
+  e parentesi; errori spiegati in italiano. Casi: scansione SYN, credenziali in chiaro su HTTP,
+  malware che chiama casa a ritmo fisso e tunnel DNS.
+- **Console SIEM** (`src/game/labs/siem.ts`): ricerca per campi e a pipe con `stats count/sum/avg/max/dc by`,
+  `sort`, `head`, `where`, `table`, `dedup`, `timechart span=`. Grafici SVG a colonne nel tempo e a barre.
+  Casi: forza bruta sulla VPN riuscita, scansione del sito con backup scaricato, esfiltrazione notturna.
+- **Costruttore di reti** (`src/game/labs/netlab.ts`): zone (Internet, DMZ, uffici, server, gestione),
+  regole del firewall in ordine con la prima che corrisponde, blocco di default, requisiti verificati
+  in diretta (✓/✗, non solo colore), regole "in ombra" segnalate, matrice di cosa raggiunge cosa.
+  Casi: DMZ della clinica, regole giuste nell'ordine sbagliato, contenimento di un ransomware.
+- Catture e log sono generati a ogni partita; le domande hanno suggerimento, soluzione dopo due tentativi
+  e spiegazione. I record restano nel salvataggio.

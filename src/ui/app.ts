@@ -1,3 +1,4 @@
+import { LAB_LIST, LAB_KIND_LABEL, mountPcapLab, mountSiemLab, mountNetLab, type LabEntry, type LabResult } from './labs';
 import { setReportSink } from './report';
 import { REASON_LABEL, addReport, reportsText } from '../game/reports';
 import { ERRATA } from '../content/errata';
@@ -2134,6 +2135,11 @@ export class App {
         <span class="op-title">Architetto di rete</span>
         <span class="op-client">Progetta la rete del bar: indirizzi e gateway, poi sottoreti separate, poi le regole del firewall. Si apre con i capitoli sulle reti.</span>
       </button>
+      <button class="opcard sim-card" data-g="labs">
+        <span class="op-top"><span class="op-code">TRAFFICO · SIEM · FIREWALL</span><span class="op-xp">${LAB_LIST.filter((l) => this.save.best[`lab:${l.kind}:${l.id}`]).length}/${LAB_LIST.length}</span></span>
+        <span class="op-title">Laboratori visivi</span>
+        <span class="op-client">Gli strumenti veri dell'analista, in versione da allenamento: filtra una cattura di rete, interroga un SIEM con grafici, costruisci le regole di un firewall e guarda cosa raggiunge cosa.</span>
+      </button>
       <button class="opcard sim-card" data-g="exams">
         <span class="op-top"><span class="op-code">A TEMPO · STILE CERTIFICAZIONE</span></span>
         <span class="op-title">Esami simulati</span>
@@ -2166,9 +2172,52 @@ export class App {
       else if (id === 'sim') this.showSimSetup();
       else if (id === 'palestra') this.showPalestra();
       else if (id === 'arch') this.showArch();
+      else if (id === 'labs') this.showLabs();
       else if (id === 'repair') this.startSim([], 2, false, undefined, undefined, { kind: 'repair' });
       else if (id) this.showGame(id);
     });
+  }
+
+  // ------------------------------------------------------------- laboratori visivi
+
+  private showLabs(): void {
+    const groups = (['pcap', 'siem', 'net'] as const)
+      .map((k) => {
+        const cards = LAB_LIST.filter((l) => l.kind === k)
+          .map((l) => {
+            const b = this.save.best[`lab:${l.kind}:${l.id}`];
+            return `<button class="opcard" data-lab="${l.kind}:${l.id}"><span class="op-top"><span class="op-code">${LAB_KIND_LABEL[k]}</span><span class="op-xp">${b !== undefined ? (k === 'net' ? '✔ risolto' : `record ${b}/3`) : ''}</span></span><span class="op-title">${esc(l.title)}</span><span class="op-client">${esc(l.what)}</span></button>`;
+          })
+          .join('');
+        return `<h3 class="lab-h">${LAB_KIND_LABEL[k].toLowerCase().replace(/^./, (c) => c.toUpperCase())}</h3><div class="oplist">${cards}</div>`;
+      })
+      .join('');
+    const node = this.page('labs', 'Laboratori visivi', '// vedere il traffico, non solo leggerlo', `<div class="prose"><p>Tre strumenti che ogni analista usa ogni giorno, ridotti all'essenziale: un visualizzatore di pacchetti con i filtri in stile Wireshark, una console SIEM con ricerche a pipe e grafici, un firewall da configurare regola per regola. Ogni caso di traffico e di log ha dati nuovi a ogni partita.</p></div>${groups}`);
+    node.addEventListener('click', (e) => {
+      const v = (e.target as HTMLElement).closest<HTMLElement>('[data-lab]')?.dataset.lab;
+      if (v) this.showLab(v);
+    });
+  }
+
+  private showLab(key: string): void {
+    const [kind, id] = key.split(':') as [LabEntry['kind'], string];
+    const entry = LAB_LIST.find((l) => l.kind === kind && l.id === id);
+    if (!entry) return this.showLabs();
+    const node = this.page('lab', entry.title, `// ${LAB_KIND_LABEL[kind].toLowerCase()}`, '<div class="lab"></div>');
+    const back = node.querySelector<HTMLElement>('[data-act="map"]')!;
+    back.replaceWith(back.cloneNode(true));
+    node.querySelector('[data-act="map"]')!.setAttribute('aria-label', 'Torna ai laboratori');
+    node.querySelector('[data-act="map"]')!.addEventListener('click', () => this.showLabs());
+    const box = node.querySelector<HTMLElement>('.lab')!;
+    const done = (r: LabResult) => {
+      const k = `lab:${r.id}`;
+      if ((this.save.best[k] ?? -1) < r.score) this.save.best[k] = r.score;
+      this.persist();
+    };
+    const seed = (Date.now() ^ Math.floor(Math.random() * 2 ** 31)) >>> 0;
+    if (kind === 'pcap') mountPcapLab(box, id, seed, done, () => this.showLab(key));
+    else if (kind === 'siem') mountSiemLab(box, id, seed, done, () => this.showLab(key));
+    else mountNetLab(box, id, done);
   }
 
   private showArch(level?: number): void {
