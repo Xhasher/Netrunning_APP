@@ -1,0 +1,278 @@
+// Inglese tecnico, capitolo per capitolo: le parole che si incontrano nella documentazione,
+// negli strumenti e negli esami di certificazione (quasi tutti in inglese). Ogni voce ha
+// il termine, il significato in breve e una frase d'esempio come la si trova davvero.
+// Compaiono in fondo alla dispensa del capitolo e diventano domande nella banca.
+
+import type { BankQ } from './exam-bank';
+
+export type EnTerm = [term: string, meaning: string, example: string];
+
+export const ENGLISH: Record<string, EnTerm[]> = {
+  ch01: [
+    ['working directory', 'la cartella in cui ti trovi', 'pwd prints the current working directory.'],
+    ['path', 'il percorso di un file', 'Use an absolute path to avoid mistakes.'],
+    ['file not found', 'il file non esiste', 'cat: notes.txt: No such file or directory'],
+    ['hidden file', 'un file nascosto', 'Hidden files start with a dot.'],
+    ['to overwrite', 'sovrascrivere', 'The > operator overwrites the file.'],
+    ['command not found', 'il comando non esiste', 'bash: Ls: command not found'],
+  ],
+  chF: [
+    ['threat', 'una minaccia', 'Ransomware is the top threat for hospitals.'],
+    ['vulnerability', 'una debolezza sfruttabile', 'The vulnerability was patched in version 2.1.'],
+    ['risk', 'probabilità per impatto', 'The risk was accepted by management.'],
+    ['availability', 'la disponibilità', 'The attack hit the availability of the service.'],
+    ['least privilege', 'il minimo privilegio', 'Apply the principle of least privilege.'],
+    ['attack surface', 'la superficie d\'attacco', 'Every open port increases the attack surface.'],
+  ],
+  ch02: [
+    ['host', 'un computer in rete', 'Host is up (0.002s latency).'],
+    ['request timed out', 'nessuna risposta in tempo', 'Request timed out while pinging the server.'],
+    ['subnet mask', 'la maschera di rete', 'The subnet mask is 255.255.255.0.'],
+    ['default gateway', 'il router verso fuori', 'Check the default gateway first.'],
+    ['connection refused', 'porta chiusa, risposta ricevuta', 'nc: connect to port 443: Connection refused'],
+    ['name resolution', 'tradurre nomi in indirizzi', 'Name resolution failed: check the DNS.'],
+  ],
+  ch03: [
+    ['permission denied', 'non hai il permesso', 'cat: /etc/shadow: Permission denied'],
+    ['owner', 'il proprietario', 'Only the owner can change the permissions.'],
+    ['group', 'il gruppo', 'Add the user to the admin group.'],
+    ['executable', 'eseguibile', 'Make the script executable with chmod +x.'],
+    ['running process', 'un processo in esecuzione', 'List every running process with ps aux.'],
+    ['to kill a process', 'terminare un processo', 'Kill the process with its PID.'],
+  ],
+  ch04: [
+    ['failed login', 'un accesso fallito', 'Too many failed logins from the same IP.'],
+    ['brute force', 'tentativi a raffica', 'A brute force attack against SSH.'],
+    ['timestamp', 'la data e l\'ora di un evento', 'Sort the events by timestamp.'],
+    ['incident', 'un incidente di sicurezza', 'Open an incident ticket.'],
+    ['to contain', 'contenere, isolare', 'Contain the infected host first.'],
+    ['root cause', 'la causa prima', 'The root cause was a weak password.'],
+  ],
+  chAM: [
+    ['service', 'un programma di sistema sempre attivo', 'The nginx service failed to start.'],
+    ['disk full', 'disco pieno', 'No space left on device.'],
+    ['uptime', 'da quanto è acceso', 'The server uptime is 42 days.'],
+    ['scheduled job', 'un lavoro pianificato', 'Check the scheduled jobs in crontab.'],
+    ['to restart', 'riavviare', 'Restart the service after the change.'],
+    ['warning', 'un avviso', 'The log shows a warning about disk usage.'],
+  ],
+  ch05: [
+    ['variable', 'una variabile', 'Quote the variable to keep the spaces.'],
+    ['exit code', 'il codice d\'uscita', 'An exit code of 0 means success.'],
+    ['loop', 'un ciclo', 'Use a for loop over the files.'],
+    ['argument', 'un argomento del comando', 'The script expects one argument.'],
+    ['condition', 'una condizione', 'The condition is true if the file exists.'],
+    ['to run a script', 'eseguire uno script', 'Run the script with bash backup.sh.'],
+  ],
+  ch06: [
+    ['hash', 'un\'impronta del contenuto', 'Compare the hash with the published one.'],
+    ['encryption', 'la cifratura', 'Encryption protects data at rest.'],
+    ['plaintext', 'il testo in chiaro', 'Never store passwords in plaintext.'],
+    ['private key', 'la chiave privata', 'Keep the private key on your machine only.'],
+    ['salt', 'un valore casuale aggiunto', 'Each password hash uses a unique salt.'],
+    ['to decode', 'decodificare', 'Base64 is easy to decode: it is not encryption.'],
+  ],
+  chPY: [
+    ['string', 'una stringa di testo', 'Split the string on spaces.'],
+    ['list', 'un elenco', 'Append the IP to the list.'],
+    ['dictionary', 'coppie chiave e valore', 'Count the attempts in a dictionary.'],
+    ['to parse', 'analizzare e scomporre', 'Parse the JSON before reading it.'],
+    ['traceback', 'il rapporto di un errore', 'Read the traceback from the last line.'],
+    ['indentation', 'il rientro del codice', 'IndentationError: unexpected indent'],
+  ],
+  ch07: [
+    ['status code', 'il codice di risposta', 'The server returned status code 403.'],
+    ['header', 'un\'intestazione', 'The response is missing a security header.'],
+    ['cookie', 'il dato salvato dal browser', 'The session cookie lacks the HttpOnly flag.'],
+    ['input validation', 'il controllo dei dati in ingresso', 'Input validation must happen on the server.'],
+    ['injection', 'dati che diventano comandi', 'The search field is vulnerable to SQL injection.'],
+    ['forbidden', 'vietato', '403 Forbidden'],
+  ],
+  ch08: [
+    ['alert', 'un allarme', 'The SIEM raised an alert at 03:14.'],
+    ['detection rule', 'una regola di rilevamento', 'Tune the detection rule to reduce noise.'],
+    ['false positive', 'un falso allarme', 'This alert is a false positive.'],
+    ['threat hunting', 'cercare attivamente le minacce', 'Threat hunting starts from a hypothesis.'],
+    ['beaconing', 'contatti regolari a un server', 'Beaconing every 60 seconds to an unknown domain.'],
+    ['tactic', 'una tattica (obiettivo)', 'Persistence is a tactic in MITRE ATT&CK.'],
+  ],
+  chSOC: [
+    ['queue', 'la coda', 'The alert queue has 40 open items.'],
+    ['triage', 'lo smistamento per priorità', 'Triage the critical alerts first.'],
+    ['to escalate', 'passare al livello superiore', 'Escalate to L2 with the evidence.'],
+    ['handover', 'il passaggio di consegne', 'Write the shift handover before leaving.'],
+    ['true positive', 'un allarme fondato', 'Confirmed: true positive.'],
+    ['ticket', 'una pratica aperta', 'Close the ticket with a short summary.'],
+  ],
+  ch09: [
+    ['layer', 'uno strato', 'ARP works at layer 2.'],
+    ['packet capture', 'la cattura del traffico', 'Open the packet capture in Wireshark.'],
+    ['handshake', 'la stretta di mano iniziale', 'The TCP three-way handshake: SYN, SYN-ACK, ACK.'],
+    ['spoofing', 'falsificare un\'identità', 'ARP spoofing redirects the traffic.'],
+    ['segmentation', 'la suddivisione della rete', 'Network segmentation limits lateral movement.'],
+    ['traffic', 'il traffico di rete', 'Unusual outbound traffic at night.'],
+  ],
+  ch10: [
+    ['reconnaissance', 'la ricognizione', 'Passive reconnaissance does not touch the target.'],
+    ['footprint', 'l\'impronta pubblica', 'Map the digital footprint of the company.'],
+    ['subdomain', 'un sottodominio', 'Certificate logs reveal every subdomain.'],
+    ['exposed', 'esposto, raggiungibile', 'The admin panel is exposed to the Internet.'],
+    ['severity', 'la gravità', 'Severity: critical (CVSS 9.8).'],
+    ['to prioritize', 'stabilire le priorità', 'Prioritize the exploited vulnerabilities.'],
+  ],
+  ch11: [
+    ['hardening', 'il rafforzamento', 'Follow the hardening guide for the server.'],
+    ['patch', 'una correzione', 'Apply the security patch tonight.'],
+    ['baseline', 'la configurazione di riferimento', 'Compare the server with the secure baseline.'],
+    ['backup', 'una copia di sicurezza', 'Test the backup restore every month.'],
+    ['to disable', 'disattivare', 'Disable root login over SSH.'],
+    ['privilege escalation', 'l\'aumento dei privilegi', 'A SUID binary allowed privilege escalation.'],
+  ],
+  chEH: [
+    ['scope', 'il perimetro autorizzato', 'This host is out of scope.'],
+    ['rules of engagement', 'le regole d\'ingaggio', 'No testing after 18:00, per the rules of engagement.'],
+    ['disclosure', 'la divulgazione', 'Coordinated disclosure gives the vendor time to fix.'],
+    ['finding', 'un problema trovato', 'Each finding has a risk rating.'],
+    ['bug bounty', 'premio per le falle segnalate', 'The bug bounty pays up to 5000 euros.'],
+    ['proof of concept', 'la prova minima', 'Attach a safe proof of concept.'],
+  ],
+  chPT: [
+    ['enumeration', 'l\'enumerazione dei servizi', 'Service enumeration found an old FTP server.'],
+    ['open port', 'una porta aperta', '22/tcp open ssh'],
+    ['exploit', 'il modo di sfruttare una falla', 'A public exploit exists for this version.'],
+    ['remediation', 'la correzione consigliata', 'Remediation: upgrade to version 4.4.'],
+    ['executive summary', 'la sintesi per la direzione', 'Keep the executive summary to one page.'],
+    ['impact', 'l\'impatto', 'Impact: read access to all customer records.'],
+  ],
+  ch12: [
+    ['domain controller', 'il server che governa il dominio', 'Every login is checked by the domain controller.'],
+    ['event log', 'il registro degli eventi', 'Event ID 4625 in the Security event log.'],
+    ['scheduled task', 'un\'attività pianificata', 'A suspicious scheduled task runs every 5 minutes.'],
+    ['local administrator', 'l\'amministratore locale', 'Remove the extra local administrator.'],
+    ['group policy', 'le regole del dominio', 'Enforce the setting with a group policy.'],
+    ['to disable an account', 'disattivare un account', 'Disable the account, do not delete it yet.'],
+  ],
+  chDF: [
+    ['evidence', 'le prove', 'Preserve the evidence before any change.'],
+    ['chain of custody', 'la catena di custodia', 'Sign the chain of custody form.'],
+    ['volatile', 'che si perde allo spegnimento', 'Collect volatile data first.'],
+    ['disk image', 'la copia forense del disco', 'Work on the disk image, never on the original.'],
+    ['timeline', 'la linea del tempo', 'Build a timeline from the logs.'],
+    ['magic bytes', 'i byte iniziali che dicono il tipo', 'The magic bytes say it is a ZIP file.'],
+  ],
+  chIA: [
+    ['AI agent', 'un agente IA', 'The AI agent used tools to browse and download.'],
+    ['rate limit', 'un limite di richieste', 'Apply a rate limit per account.'],
+    ['honeytoken', 'un dato esca', 'The honeytoken fired at 03:13.'],
+    ['to revoke', 'revocare', 'Revoke the stolen API key.'],
+    ['attribution', 'risalire a chi c\'è dietro', 'Attribution needs more than an IP address.'],
+    ['data breach', 'una violazione dei dati', 'Report the data breach within 72 hours.'],
+  ],
+  chWL: [
+    ['access point', 'l\'antenna di una rete Wi-Fi', 'A rogue access point was found in the lobby.'],
+    ['rogue', 'non autorizzato', 'Rogue devices must be removed from the network.'],
+    ['deauthentication', 'la disconnessione forzata', 'A flood of deauthentication frames.'],
+    ['default password', 'la password di fabbrica', 'Change the default password at install time.'],
+    ['end of life', 'fuori supporto', 'The camera firmware is end of life.'],
+    ['wipe', 'cancellare da remoto', 'Remote wipe the lost phone.'],
+  ],
+  chDS: [
+    ['secret', 'una credenziale da proteggere', 'Never commit a secret to the repository.'],
+    ['pipeline', 'la catena automatica di build e rilascio', 'The pipeline deploys to production.'],
+    ['dependency', 'un componente usato dal progetto', 'Update the dependency to fix the CVE.'],
+    ['to pin a version', 'bloccare una versione', 'Pin the image version instead of latest.'],
+    ['pull request', 'una richiesta di merge', 'Two reviewers must approve the pull request.'],
+    ['code review', 'la revisione del codice', 'The code review found a SQL injection.'],
+  ],
+  chGV: [
+    ['policy', 'una politica', 'The policy is approved by the board.'],
+    ['risk appetite', 'la propensione al rischio', 'This exceeds our risk appetite.'],
+    ['change request', 'una richiesta di modifica', 'Every firewall change needs a change request.'],
+    ['third party', 'una terza parte, un fornitore', 'Third-party risk is reviewed every year.'],
+    ['right to audit', 'il diritto di verifica', 'The contract includes a right to audit.'],
+    ['early warning', 'il preallarme', 'Send the early warning within 24 hours.'],
+  ],
+  chSJ: [
+    ['access review', 'la revisione degli accessi', 'Run the quarterly access review.'],
+    ['orphaned account', 'un account senza persona', 'Disable every orphaned account.'],
+    ['finding', 'un problema trovato', 'Three high-severity findings this week.'],
+    ['recommendation', 'una raccomandazione', 'Recommendation: enforce MFA for admins.'],
+    ['to mitigate', 'ridurre un rischio', 'Mitigate the risk until the patch is out.'],
+    ['weekly report', 'il rapporto settimanale', 'Send the weekly report by Friday.'],
+  ],
+  ch13: [
+    ['shared responsibility', 'la responsabilità condivisa', 'Under shared responsibility, data is yours.'],
+    ['bucket', 'un contenitore di file nel cloud', 'The bucket was publicly readable.'],
+    ['misconfiguration', 'una configurazione sbagliata', 'Most cloud breaches start with a misconfiguration.'],
+    ['role', 'un ruolo con permessi', 'Attach a role with read-only access.'],
+    ['region', 'la zona dei data center', 'Deploy in an EU region.'],
+    ['to provision', 'creare risorse', 'The script provisions three servers.'],
+  ],
+  chH0: [
+    ['authorization', 'l\'autorizzazione', 'Get written authorization before testing.'],
+    ['ethical hacker', 'chi attacca con permesso', 'An ethical hacker stays within the scope.'],
+    ['lab', 'il laboratorio di prova', 'Practice only in your own lab.'],
+    ['legal', 'legale', 'Is this test legal? Check the contract.'],
+    ['to investigate', 'indagare', 'Investigate before you accuse.'],
+    ['notes', 'gli appunti', 'Keep timestamped notes of every action.'],
+  ],
+  chH1: [
+    ['dotfile', 'un file nascosto con il punto', 'Check the dotfiles in the home directory.'],
+    ['world-readable', 'leggibile da tutti', 'The key file is world-readable.'],
+    ['config file', 'un file di configurazione', 'Credentials were left in a config file.'],
+    ['history', 'la cronologia dei comandi', 'The shell history reveals a password.'],
+    ['backup file', 'una copia di riserva', 'An old backup file was left on the server.'],
+    ['to search recursively', 'cercare in tutte le sottocartelle', 'grep -r searches recursively.'],
+  ],
+  chH2: [
+    ['banner', 'il messaggio di presentazione', 'The banner reveals the version.'],
+    ['service version', 'la versione del servizio', 'Detect the service version with -sV.'],
+    ['filtered', 'filtrata da un firewall', '8080/tcp filtered'],
+    ['out of scope', 'fuori perimetro', 'That network is out of scope: do not scan it.'],
+    ['to scan', 'scansionare', 'Scan only the authorized range.'],
+    ['outdated', 'non aggiornato', 'The FTP server is outdated.'],
+  ],
+  chH3: [
+    ['request', 'una richiesta', 'Send the request with curl -i.'],
+    ['response', 'una risposta', 'The response sets a session cookie.'],
+    ['session', 'una sessione', 'The session never expires.'],
+    ['client-side', 'dal lato del browser', 'Client-side checks can be bypassed.'],
+    ['directory listing', 'l\'elenco dei file visibile', 'Directory listing is enabled on /backup.'],
+    ['misconfigured', 'configurato male', 'A misconfigured server leaks its logs.'],
+  ],
+  chH4: [
+    ['script', 'un programma breve', 'Write a script to repeat the check.'],
+    ['output', 'il risultato di un comando', 'Save the output to a file.'],
+    ['checksum', 'un\'impronta di controllo', 'Verify the checksum before running the tool.'],
+    ['trusted source', 'una fonte affidabile', 'Download tools only from a trusted source.'],
+    ['to automate', 'automatizzare', 'Automate the boring checks.'],
+    ['false negative', 'un problema non visto', 'A false negative is worse than a false alarm.'],
+  ],
+  chH5: [
+    ['prompt', 'il testo dato all\'IA', 'Remove personal data from the prompt.'],
+    ['hallucination', 'un\'informazione inventata', 'The flag does not exist: it was a hallucination.'],
+    ['prompt injection', 'istruzioni nascoste per l\'IA', 'Hidden text caused a prompt injection.'],
+    ['system prompt', 'le istruzioni segrete dell\'IA', 'The chatbot leaked its system prompt.'],
+    ['human in the loop', 'una persona che approva', 'Keep a human in the loop for actions.'],
+    ['to verify', 'verificare', 'Verify every claim before signing.'],
+  ],
+};
+
+/** Domande di vocabolario: "nella documentazione trovi X, cosa vuol dire?" per la banca. */
+export function englishQuestions(): BankQ[] {
+  const out: BankQ[] = [];
+  for (const [chapter, list] of Object.entries(ENGLISH))
+    list.forEach(([term, meaning, example], i) => {
+      const others = list.filter((_, j) => j !== i).map((x) => x[1]);
+      const wrong = [others[i % others.length], others[(i + 2) % others.length], others[(i + 4) % others.length]] as [string, string, string];
+      out.push({
+        chapter,
+        question: `Inglese tecnico: nella documentazione leggi «${example}». Cosa vuol dire **${term}**?`,
+        options: [meaning, ...wrong],
+        correct: 0,
+        explain: `**${term}**: ${meaning}.`,
+        d: 1,
+      });
+    });
+  return out;
+}

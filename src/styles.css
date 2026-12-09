@@ -3831,6 +3831,12 @@ button.small {
 .th-bad li::marker { content: '✕  '; color: var(--red, #ff3b3b); }
 .th-good li::marker { content: '✓  '; color: var(--green, #39ff14); }
 .th-colophon { margin-top: 24px; padding-top: 10px; border-top: 1px dashed var(--cyan-dim); color: var(--muted); font-size: 0.78rem; font-style: italic; }
+.th-en-list { display: grid; gap: 6px; margin: 8px 0 0; }
+.th-en-i { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 4px 12px; padding: 6px 8px; border-left: 2px solid var(--cyan-dim); background: color-mix(in srgb, var(--cyan) 4%, transparent); }
+.th-en-i dt { font-family: var(--mono, monospace); color: var(--cyan); font-weight: 600; overflow-wrap: anywhere; }
+.th-en-i dd { margin: 0; min-width: 0; }
+.th-en-ex { display: block; color: var(--muted); font-size: 0.85em; font-style: italic; overflow-wrap: anywhere; }
+@media (max-width: 420px) { .th-en-i { grid-template-columns: minmax(0, 1fr); } }
 
 /* Manuale del Runner dentro le lezioni, voci collegate, comandi cliccabili */
 .th-inline { margin: 14px 0 6px; border: 1px solid var(--cyan-dim); border-left: 3px solid var(--yellow); background: rgba(252, 238, 10, 0.03); }

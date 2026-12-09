@@ -583,3 +583,20 @@ Nuova sezione **Giochi → Laboratori visivi**, nove casi in tre strumenti:
   *modalità esperta* per catture e SIEM: niente filtri pronti, ricerca di partenza o suggerimenti, soluzione solo
   dopo tre tentativi, record a parte. Niente punti né risposte in vendita.
 - Le schede del negozio vanno a capo sui telefoni stretti.
+
+## Aggiunto nella 1.54 (roadmap · fase 12: contenuti mancanti)
+
+| Area | Cosa |
+|---|---|
+| Capitolo **WL · Onde e oggetti** | Wi-Fi (SSID/BSSID, WEP/WPA2/WPA3, PSK/SAE/Enterprise), evil twin e disconnessioni falsificate (PMF, WIDS), rete ospiti isolata; IoT (password di fabbrica, firmware fuori supporto, segmentazione); telefoni (permessi delle app, sideloading, root, MDM, BYOD). 4 missioni, 14 compiti. |
+| Capitolo **DS · Codice pulito** | Segreti nel codice e nella storia dei commit, `.gitignore`, gestore dei segreti; pipeline CI/CD (token nel registro, `curl \| bash`, `:latest`, minimo privilegio); SBOM e dipendenze indirette con una CVE critica; revisione di una modifica (SQL injection reintrodotta, `eval`), SAST/DAST/SCA, STRIDE. 4 missioni, 13 compiti. |
+| Capitolo **GV · Le regole del gioco** | Politiche/standard/procedure, registro dei rischi con punteggi e responsabili; gestione delle modifiche (CAB, rollback, modifica senza ticket sul gateway SCADA); fornitori (due diligence, diritto di audit, tempi di notifica); BIA, RTO/RPO, prove di ripristino; NIS2 (24 ore, 72 ore, un mese; D.Lgs. 138/2024). 4 missioni, 10 compiti. |
+| Manuale del Runner | Dispense dei tre capitoli (4 sezioni ciascuna, inserite nelle lezioni, con voci collegate). |
+| Inglese tecnico | Sei parole per ognuno dei 31 capitoli, con significato e frase d'esempio come nella documentazione: in fondo a ogni dispensa e come 186 domande di vocabolario nella banca. |
+| Banca e domande pratiche | 36 domande a scenario sui capitoli nuovi; 4 domande pratiche (abbina, seleziona le righe, ordina). |
+| Obiettivi d'esame | Security+ ora coperta per intero: 1.3 (gestione delle modifiche) e 5.3 (fornitori) non sono più lacune; IoT, wireless, mobile e sviluppo sicuro rafforzano 2.2, 2.3, 3.1, 3.4, 4.1. |
+| Glossario | 41 termini nuovi (SSID, evil twin, PMF, IoT, MDM, SBOM, CI/CD, SAST, STRIDE, RTO, RPO, CAB, ...). |
+| Collezione | Tre oggetti nuovi, uno per capitolo. |
+
+I tre capitoli stanno nella campagna Cyber dopo "Agenti fuori controllo" e prima di "Una settimana da junior".
+Chi è già più avanti nel corso li trova aperti; gli altri li incontrano in ordine, con la loro verifica.

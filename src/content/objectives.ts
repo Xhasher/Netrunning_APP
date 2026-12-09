@@ -49,7 +49,7 @@ export const CERTS: Cert[] = [
         objectives: [
           o('1.1', 'Tipi e categorie di controlli di sicurezza', ['chF', 'ch11'], ['controll', 'preventiv', 'correttiv', 'deterrent', 'compensativ', 'difesa in profondità']),
           o('1.2', 'Concetti fondamentali: CIA, AAA, non ripudio, zero trust, inganno', ['chF', 'chIA', 'ch11'], ['riservatezza', 'integrità', 'disponibilità', 'triade', 'autenticazion', 'autorizzazion', 'tracciament', 'non ripudio', 'zero trust', 'honeypot', 'honeytoken', 'esca']),
-          o('1.3', 'Gestione delle modifiche e loro impatto sulla sicurezza', [], ['modific', 'change', 'approvazion', 'manutenzion', 'rollback']),
+          o('1.3', 'Gestione delle modifiche e loro impatto sulla sicurezza', ['chGV'], ['modific', 'change', 'approvazion', 'manutenzion', 'rollback']),
           o('1.4', 'Soluzioni crittografiche', ['ch06', 'chPY', 'ch09'], ['cifra', 'chiave', 'hash', 'impronta', 'sha', 'aes', 'rsa', 'certificat', 'firma', 'sale', 'tls', 'https', 'base64', 'codific']),
         ],
       },
@@ -59,8 +59,8 @@ export const CERTS: Cert[] = [
         weight: 22,
         objectives: [
           o('2.1', 'Attori della minaccia e motivazioni', ['chF', 'chIA', 'chEH'], ['attor', 'criminal', 'insider', 'hacktivis', 'gruppo', 'motivazion', 'gang', 'black hat', 'grey hat']),
-          o('2.2', 'Vettori di minaccia e superfici d\'attacco', ['chF', 'ch08', 'ch10', 'ch02'], ['phishing', 'vettor', 'superficie', 'allegat', 'supply chain', 'catena di fornitura', 'ingegneria sociale', 'esposto', 'email']),
-          o('2.3', 'Tipi di vulnerabilità', ['ch07', 'chH3', 'ch11', 'chSJ'], ['vulnerabilit', 'injection', 'sql', 'xss', 'idor', 'configurazion', 'predefinit', 'obsolet', 'cve', 'directory listing']),
+          o('2.2', 'Vettori di minaccia e superfici d\'attacco', ['chF', 'ch08', 'ch10', 'ch02', 'chWL', 'chDS'], ['phishing', 'vettor', 'superficie', 'allegat', 'supply chain', 'catena di fornitura', 'ingegneria sociale', 'esposto', 'email', 'evil twin', 'access point', 'dipendenz', 'pipeline']),
+          o('2.3', 'Tipi di vulnerabilità', ['ch07', 'chH3', 'ch11', 'chSJ', 'chDS', 'chWL'], ['vulnerabilit', 'injection', 'sql', 'xss', 'idor', 'configurazion', 'predefinit', 'obsolet', 'cve', 'directory listing']),
           o('2.4', 'Indicatori di attività malevola', ['ch04', 'ch08', 'chIA', 'chSOC'], ['brute force', 'spraying', 'beacon', 'malware', 'ransomware', 'cryptominer', 'tentativ', 'failed password', 'anomal', 'indicator', 'ioc', 'agente']),
           o('2.5', 'Tecniche di mitigazione', ['ch11', 'ch09', 'chIA', 'chSJ'], ['segmentazion', 'patch', 'aggiornament', 'hardening', 'minimo privilegio', 'isola', 'blocc', 'mfa', 'rate limit', 'disattiv']),
         ],
@@ -70,10 +70,10 @@ export const CERTS: Cert[] = [
         name: 'Architettura della sicurezza',
         weight: 18,
         objectives: [
-          o('3.1', 'Modelli di architettura: cloud, virtualizzazione, IoT', ['ch13'], ['cloud', 'iaas', 'paas', 'saas', 'responsabilità condivisa', 'virtual', 'container', 'bucket']),
+          o('3.1', 'Modelli di architettura: cloud, virtualizzazione, IoT', ['ch13', 'chWL'], ['cloud', 'iaas', 'paas', 'saas', 'responsabilità condivisa', 'virtual', 'container', 'bucket', 'iot', 'firmware', 'scada']),
           o('3.2', 'Infrastruttura aziendale sicura', ['ch09', 'ch02', 'ch11'], ['dmz', 'vpn', 'ids', 'ips', 'proxy', 'firewall', 'segment', 'porta', 'ssh', 'subnet', 'sottoret', '/24']),
           o('3.3', 'Protezione dei dati', ['ch06', 'chIA', 'chH5', 'ch05'], ['dati personali', 'dati sanitari', 'classificazion', 'anonimizz', 'esfiltrazion', 'mascher', 'gdpr', 'riservat']),
-          o('3.4', 'Resilienza e ripristino', ['ch11', 'chAM'], ['backup', '3-2-1', 'ripristin', 'continuità', 'ridondan', 'disco pieno']),
+          o('3.4', 'Resilienza e ripristino', ['chGV', 'ch11', 'chAM'], ['backup', '3-2-1', 'ripristin', 'continuità', 'ridondan', 'disco pieno', 'rto', 'rpo', 'bia']),
         ],
       },
       {
@@ -81,7 +81,7 @@ export const CERTS: Cert[] = [
         name: 'Operazioni di sicurezza',
         weight: 28,
         objectives: [
-          o('4.1', 'Tecniche di sicurezza per sistemi e dispositivi', ['ch11', 'ch03', 'chAM', 'chSJ', 'ch01'], ['hardening', 'baseline', 'permessi', 'sudo', 'servizi', 'permitrootlogin', 'chmod', 'suid']),
+          o('4.1', 'Tecniche di sicurezza per sistemi e dispositivi', ['ch11', 'ch03', 'chAM', 'chSJ', 'ch01', 'chWL', 'chDS'], ['hardening', 'baseline', 'permessi', 'sudo', 'servizi', 'permitrootlogin', 'chmod', 'suid', 'wpa', 'wi-fi', 'wireless', 'mdm', 'telefon', 'sideloading']),
           o('4.2', 'Gestione degli asset', ['chF', 'ch10'], ['asset', 'inventari', 'dismission', 'dimenticat']),
           o('4.3', 'Gestione delle vulnerabilità', ['ch10', 'chSJ', 'chPT', 'ch02'], ['scansion', 'cvss', 'kev', 'epss', 'priorit', 'nmap', 'riverific', 'retest', 'scanner']),
           o('4.4', 'Allarmi e monitoraggio', ['ch08', 'chSOC', 'ch04', 'chAM'], ['siem', 'allarm', 'monitor', 'regola', 'falso positivo', 'falsi positivi', 'journal', 'tail -f', 'log']),
@@ -97,10 +97,10 @@ export const CERTS: Cert[] = [
         name: 'Gestione e supervisione del programma di sicurezza',
         weight: 20,
         objectives: [
-          o('5.1', 'Governance: politiche, standard, procedure', ['chF'], ['politic', 'procedur', 'standard', 'governance', 'nist', 'iso']),
-          o('5.2', 'Gestione del rischio', ['chF', 'chSJ'], ['rischio', 'probabilità', 'impatto', 'registro dei rischi', 'accettar', 'trasferir']),
-          o('5.3', 'Rischio delle terze parti e dei fornitori', [], ['fornitor', 'terze parti', 'contratt', 'sla']),
-          o('5.4', 'Conformità e privacy', ['chF', 'chIA'], ['gdpr', 'conformità', 'garante', 'notific', '72 ore', 'legge', 'privacy', '615-ter']),
+          o('5.1', 'Governance: politiche, standard, procedure', ['chGV', 'chF'], ['politic', 'procedur', 'standard', 'governance', 'nist', 'iso']),
+          o('5.2', 'Gestione del rischio', ['chGV', 'chF', 'chSJ'], ['rischio', 'probabilità', 'impatto', 'registro dei rischi', 'accettar', 'trasferir']),
+          o('5.3', 'Rischio delle terze parti e dei fornitori', ['chGV'], ['fornitor', 'terze parti', 'contratt', 'sla', 'audit', 'due diligence']),
+          o('5.4', 'Conformità e privacy', ['chF', 'chIA', 'chGV'], ['gdpr', 'conformità', 'garante', 'notific', '72 ore', 'legge', 'privacy', '615-ter']),
           o('5.5', 'Audit e valutazioni: pentest, verifiche', ['chPT', 'chEH'], ['penetration test', 'pentest', 'audit', 'perimetro', 'regole d\'ingaggio', 'report', 'black box', 'grey box', 'white box']),
           o('5.6', 'Consapevolezza e formazione del personale', ['ch08', 'chF'], ['formazion', 'consapevolezza', 'phishing', 'simulazion']),
         ],

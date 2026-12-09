@@ -5,6 +5,7 @@
 import { THEORY_A } from './theory-a';
 import { THEORY_B } from './theory-b';
 import { THEORY_EH } from './theory-eh';
+import { THEORY_C } from './theory-c';
 
 export interface TheorySection {
   title: string;
@@ -29,4 +30,4 @@ export interface TheoryDoc {
 export const THEORY_COLOPHON =
   'Manuale del Runner · Edizione 2045. Copiato a mano, ristampato di nascosto, passato di deck in deck al bancone dello Short Circuit. Nessuna corporazione l\'ha approvato: per questo è affidabile.';
 
-export const THEORY: Record<string, TheoryDoc> = { ...THEORY_A, ...THEORY_B, ...THEORY_EH };
+export const THEORY: Record<string, TheoryDoc> = { ...THEORY_A, ...THEORY_B, ...THEORY_C, ...THEORY_EH };

@@ -3,6 +3,7 @@
 
 import { CHAPTERS } from '../content';
 import { THEORY } from '../content/theory';
+import { ENGLISH } from '../content/english';
 import { MANPAGES } from '../engine/manpages';
 import { glossaryTerms, lessonForSection, manualCommands, relatedSections, sectionOf } from '../game/theorylinks';
 import { inline, renderMarkup } from './markup';
@@ -74,6 +75,11 @@ export function theoryHtml(chId: string, colophon: string): string {
   });
   parts.push(`<section class="th-sec"><h3>Errori da principiante</h3><ul class="th-list th-bad">${d.mistakes.map((m) => `<li>${inline(m)}</li>`).join('')}</ul></section>`);
   parts.push(`<section class="th-sec"><h3>Da ricordare per la verifica</h3><ul class="th-list th-good">${d.remember.map((m) => `<li>${inline(m)}</li>`).join('')}</ul></section>`);
+  const en = ENGLISH[chId];
+  if (en?.length)
+    parts.push(
+      `<section class="th-sec th-en"><h3>Inglese tecnico</h3><p class="th-where">Le parole del capitolo come le trovi nella documentazione, negli strumenti e negli esami.</p><dl class="th-en-list">${en.map(([t, m, ex]) => `<div class="th-en-i"><dt lang="en">${esc(t)}</dt><dd>${esc(m)}<span class="th-en-ex" lang="en">${esc(ex)}</span></dd></div>`).join('')}</dl></section>`,
+    );
   parts.push(`<p class="th-colophon">${esc(colophon)}</p>`);
   return parts.join('');
 }

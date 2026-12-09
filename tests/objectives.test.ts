@@ -24,7 +24,8 @@ describe('obiettivi d\'esame', () => {
       const st = certStatus(c, { completed: [], chTests: {} });
       expect(st.mastery).toBe(0);
       expect(st.coverage).toBeGreaterThan(0.7);
-      expect(st.gaps.length).toBeGreaterThan(0);
+      // Security+ è coperta per intero dalla 1.54; l'eJPT dichiara ancora le sue lacune
+      if (c.id === 'ejpt') expect(st.gaps.length).toBeGreaterThan(0);
     }
   });
 

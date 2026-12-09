@@ -23,8 +23,10 @@ describe('banca domande (fase 5)', () => {
 
   it('difficoltà: dichiarata o stimata, con tutti e tre i livelli', () => {
     const c = { 1: 0, 2: 0, 3: 0 };
-    for (const q of EXAM_BANK) c[estDifficulty(q)]++;
-    for (const d of [1, 2, 3] as const) expect(c[d], `livello ${d}`).toBeGreaterThan(EXAM_BANK.length * 0.1);
+    // le domande di vocabolario (inglese tecnico) sono tutte di livello 1: si contano a parte
+    const scen = EXAM_BANK.filter((q) => !q.question.startsWith('Inglese tecnico:'));
+    for (const q of scen) c[estDifficulty(q)]++;
+    for (const d of [1, 2, 3] as const) expect(c[d], `livello ${d}`).toBeGreaterThan(scen.length * 0.1);
     expect(estDifficulty({ question: 'x', options: ['a', 'b'], d: 3 })).toBe(3);
     const r = byDifficulty([{ question: 'q', options: ['a', 'b'], correct: 0, d: 1 }, { question: 'q2', options: ['a', 'b'], correct: 1, d: 1 }], [0, 0]);
     expect(r[1]).toEqual([1, 2]);

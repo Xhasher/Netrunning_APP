@@ -5,6 +5,8 @@ import { EXAM_MORE } from './exam-more';
 import { EXAM_RIPASSO } from './exam-ripasso';
 import { BANCA_A } from './exam-banca-a';
 import { BANCA_B } from './exam-banca-b';
+import { BANCA_C } from './exam-banca-c';
+import { englishQuestions } from './english';
 
 export interface BankQ {
   chapter: string;
@@ -383,4 +385,6 @@ export const EXAM_BANK: BankQ[] = [
 EXAM_BANK.push(...EXAM_MORE);
 EXAM_BANK.push(...EXAM_RIPASSO);
 // Fase 5 della roadmap (1.47): domande con difficoltà dichiarata.
-EXAM_BANK.push(...BANCA_A, ...BANCA_B);
+EXAM_BANK.push(...BANCA_A, ...BANCA_B, ...BANCA_C);
+// inglese tecnico: sei parole per capitolo, dalla documentazione vera
+EXAM_BANK.push(...englishQuestions());

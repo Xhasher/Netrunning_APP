@@ -126,6 +126,22 @@ export const CVES: CveEntry[] = [
     cvss: 9.6,
     summary: 'Lettura di file arbitrari dal portale VPN, comprese le sessioni degli utenti collegati.',
   },
+  {
+    id: 'CVE-2045-3310',
+    product: 'camvision',
+    affects: 'CamVision CV-200/CV-210 firmware < 2.0',
+    test: versionBelow('2.0'),
+    cvss: 9.8,
+    summary: 'La pagina di configurazione esegue comandi di sistema senza autenticazione. Corretta nel firmware 2.0.',
+  },
+  {
+    id: 'CVE-2045-4228',
+    product: 'logforge',
+    affects: 'logforge < 2.17',
+    test: versionBelow('2.17'),
+    cvss: 10,
+    summary: 'Un testo scritto nel log, se contiene una sequenza speciale, fa scaricare ed eseguire codice al server. Presente nel catalogo KEV: sfruttata attivamente.',
+  },
 ];
 
 export function addDomain(domain: string, zone: DnsZone, whois?: WhoisRecord, ct?: { logged: string; name: string }[]): void {

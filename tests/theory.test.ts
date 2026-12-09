@@ -57,3 +57,16 @@ describe('Manuale del Runner nella campagna', () => {
       });
   });
 });
+
+describe('Inglese tecnico', () => {
+  it('ogni capitolo ha almeno sei parole, con significato ed esempio, e compaiono nella dispensa', async () => {
+    const { ENGLISH } = await import('../src/content/english');
+    for (const c of CHAPTERS) {
+      const list = ENGLISH[c.id];
+      expect(list?.length, c.id).toBeGreaterThanOrEqual(6);
+      for (const [t, m, ex] of list) expect(t && m && ex.length > 5, `${c.id} ${t}`).toBeTruthy();
+      expect(new Set(list.map((x) => x[1])).size, c.id).toBe(list.length);
+      expect(theoryHtml(c.id)).toContain('Inglese tecnico');
+    }
+  });
+});
