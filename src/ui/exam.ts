@@ -18,6 +18,8 @@ import { pbqCount, pbqOf, pickCertPbq } from '../game/pbq';
 import { PBQ, type Pbq } from '../content/pbq';
 import { runItems, type RunItem } from './memory';
 import { shuffle } from '../game/cards';
+import { DIFF_LABEL, byDifficulty, diffDots, estDifficulty } from '../game/difficulty';
+import { bindReports, reportBtn } from './report';
 
 export interface ExamHost {
   save: SaveData;
@@ -286,6 +288,11 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
     host.persist();
     const weak = r.byChapter.filter(([, ok, tot]) => tot >= 2 && ok / tot < 0.7);
     const wrong = qs.map((q, i) => ({ q, i })).filter(({ q, i }) => answers[i] !== q.correct);
+    const bd = byDifficulty(qs, answers);
+    const diffHtml = `<h3 class="coach-h">Per difficoltà</h3><ul class="mem-decks ex-areas">${([1, 2, 3] as const)
+      .filter((d) => bd[d][1])
+      .map((d) => `<li><span class="md-name"><span class="diff d${d}">${diffDots(d)}</span> ${DIFF_LABEL[d]}</span><span class="md-n">${bd[d][0]}/${bd[d][1]}</span><span class="md-bar"><i style="width:${(bd[d][0] / bd[d][1]) * 100}%"></i></span></li>`)
+      .join('')}</ul>${bd[1][1] && bd[1][0] / bd[1][1] < 0.7 ? '<p class="small">Le domande di base sono quelle che all\'esame non si possono perdere: ripassa le lezioni prima di allenarti sulle avanzate.</p>' : ''}`;
     const pbqBlock = P
       ? `<h3 class="coach-h">Domande pratiche (${Math.round(credits.reduce((x, y) => x + y, 0) * 10) / 10}/${P})</h3>
       <div class="ex-review">${pst
@@ -309,6 +316,7 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
           .join('')}
       </ul>
       ${weak.length ? `<div class="coach-tip"><div class="ct-title">Da ripassare</div><p>${weak.map(([ch]) => esc(chapterName(ch))).join(', ')}. Rileggi le lezioni di questi capitoli e fai qualche sessione di Memoria: le carte su questi argomenti torneranno più spesso se sbagli.</p></div>` : ''}
+      ${diffHtml}
       ${pbqBlock}
       ${wrong.length ? `<h3 class="coach-h">Le risposte sbagliate (${wrong.length})</h3>` : ''}
       <div class="ex-review">
@@ -316,11 +324,12 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
           .map(({ q, i }) => {
             const a = answers[i];
             const fmt = (o: string) => (q.code ? `<code>${esc(o)}</code>` : inline(o));
-            return `<details class="ex-wrong"><summary>${i + 1 + P}. ${inline(q.question.split('\n')[0]).slice(0, 400)}</summary>
+            const d = estDifficulty(q);
+            return `<details class="ex-wrong"><summary>${i + 1 + P}. ${inline(q.question.split('\n')[0]).slice(0, 400)} <span class="diff d${d}" title="difficoltà ${DIFF_LABEL[d]}">${diffDots(d)}</span></summary>
               <div class="prose">${renderMarkup(q.question)}</div>
               <p class="ex-a ko">La tua: ${a === null ? '<em>nessuna risposta</em>' : fmt(q.options[a])}</p>
               <p class="ex-a ok">Corretta: ${fmt(q.options[q.correct])}</p>
-              <div class="prose">${renderMarkup(q.explain)}</div></details>`;
+              <div class="prose">${renderMarkup(q.explain)}</div>${reportBtn(spec.title, q.question)}</details>`;
           })
           .join('')}
       </div>
@@ -328,6 +337,7 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
         <button class="ghost" data-x="home">Esami</button>
         <button class="next" data-x="again">Un altro ▸</button>
       </div>`;
+    bindReports(box);
     box.onclick = (e) => {
       const x = (e.target as HTMLElement).closest<HTMLElement>('[data-x]')?.dataset.x;
       if (x === 'home') host.home();

@@ -3990,3 +3990,46 @@ code.lnk { cursor: pointer; text-decoration: underline dotted; text-underline-of
 .pbq-solution { margin: 4px 0 10px 18px; }
 .ex-n.pbq-n { border-style: dashed; }
 .ex-wrong.ok summary { color: var(--green); }
+
+/* ---------- segnalazioni e difficoltà ---------- */
+.report-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  padding-bottom: calc(16px + var(--safe-bottom));
+}
+.rep-card {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.rep-card h3 { margin: 0 0 6px; color: var(--yellow); }
+.rep-q { border-left: 3px solid var(--cyan); padding-left: 8px; }
+.rep-reasons { border: 0; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+.rep-reasons legend { font-weight: 600; margin-bottom: 4px; }
+.rep-note {
+  width: 100%;
+  background: var(--bg-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  font: inherit;
+}
+.rep-btn { font-size: 0.8rem; margin-top: 6px; }
+.rep-list { list-style: none; padding: 0; display: grid; gap: 8px; }
+.rep-list li { background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; }
+.diff { font-size: 0.7rem; letter-spacing: 1px; white-space: nowrap; }
+.diff.d1 { color: var(--green); }
+.diff.d2 { color: var(--yellow); }
+.diff.d3 { color: var(--pink); }

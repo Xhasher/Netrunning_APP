@@ -1,3 +1,7 @@
+import { setReportSink } from './report';
+import { REASON_LABEL, addReport, reportsText } from '../game/reports';
+import { ERRATA } from '../content/errata';
+const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 import { CAMPAIGNS, CAREER, CHAPTERS, PLANNED_BY, allMissions, campaignOf, chaptersOf, findMission, missionsOf } from '../content';
 import { GAMES, generatePhishingCard, generateTriageCard } from '../content/games';
 import { GENERATORS, LEVELS, generateSession, makeRng, type Drill, type Level } from '../content/drills';
@@ -181,6 +185,10 @@ export class App {
       this.toast(list.length === 1 ? `✔ Incarico completato: ${list[0].title} · +${tot} cr` : `✔ ${list.length} incarichi completati · +${tot} cr`);
     });
     installGlossary();
+    setReportSink((r) => {
+      addReport((this.save.reports ??= []), r);
+      this.persist();
+    });
   }
 
   start(): void {
@@ -3518,6 +3526,28 @@ export class App {
         </div>
       </section>
       <section class="setting">
+        <h3>Segnalazioni</h3>
+        <p class="small">Hai trovato una domanda sbagliata o ambigua? Tocca «⚑ Segnala un errore» sotto la sua spiegazione (negli esami, nelle verifiche e nei ripassi). Le segnalazioni restano qui: copiale o condividile con chi cura il corso.</p>
+        ${
+          (this.save.reports ?? []).length
+            ? `<ul class="rep-list">${(this.save.reports ?? [])
+                .slice()
+                .reverse()
+                .map((r) => `<li><b>${esc(REASON_LABEL[r.reason])}</b><br><span class="small">${esc(r.date)} · ${esc(r.where)} · v${esc(r.ver)}</span><br>${esc(r.q)}${r.note ? `<br><i>${esc(r.note)}</i>` : ''}</li>`)
+                .join('')}</ul>
+        <div class="step-actions">
+          <button class="ghost" data-act="rep-copy">Copia tutte</button>
+          ${'share' in navigator ? '<button class="ghost" data-act="rep-share">Condividi</button>' : ''}
+          <button class="ghost" data-act="rep-clear">Svuota</button>
+        </div>
+        <div class="rep-msg small" aria-live="polite"></div>`
+            : '<p class="small"><i>Nessuna segnalazione.</i></p>'
+        }
+        <details class="mem-how errata"><summary>Registro delle correzioni (${ERRATA.length})</summary>
+          <ul class="rep-list">${ERRATA.map((e) => `<li><b>v${esc(e.ver)} · ${esc(e.where)}</b><br>${inline(e.what)}</li>`).join('')}</ul>
+        </details>
+      </section>
+      <section class="setting">
         <h3>Profilo</h3>
         <p>Handle: <b>${this.save.handle}</b> · ${this.save.xp} XP · ${this.save.completed.length} missioni completate</p>
         <button class="danger" data-act="reset">Cancella tutti i progressi</button>
@@ -3575,6 +3605,23 @@ export class App {
       }
       const box = node.querySelector<HTMLTextAreaElement>('.backup-box')!;
       const msg = node.querySelector<HTMLElement>('.backup-msg')!;
+      if (act === 'rep-copy' || act === 'rep-share') {
+        const text = reportsText(this.save.reports ?? []);
+        const msg = node.querySelector<HTMLElement>('.rep-msg');
+        if (act === 'rep-share' && navigator.share) navigator.share({ title: 'Segnalazioni', text }).catch(() => {});
+        else
+          navigator.clipboard?.writeText(text).then(
+            () => msg && (msg.textContent = 'Copiate negli appunti.'),
+            () => msg && (msg.textContent = 'Copia non riuscita: tieni premuto sul testo per selezionarlo.'),
+          );
+        return;
+      }
+      if (act === 'rep-clear') {
+        if (!confirm('Cancellare tutte le segnalazioni?')) return;
+        this.save.reports = [];
+        this.persist();
+        return this.showSettings();
+      }
       if (act === 'backup-show') {
         this.persistDeck();
         const code = makeBackup(this.save, this.deckData() ?? loadDeck());

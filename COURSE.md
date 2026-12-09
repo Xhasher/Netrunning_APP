@@ -475,3 +475,17 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
   Si possono segnare e riprendere in revisione come le altre.
 - **Nelle verifiche di capitolo**: fino a 2 domande pratiche del capitolo e 1 di ripasso, in più dei 20 esercizi.
 - **Allenamento** dagli Esami: 6 domande pratiche sui capitoli già iniziati, con correzione subito.
+
+## Aggiunto nella 1.47 (roadmap · fase 5: banca domande)
+
+- **162 nuove domande a scenario** (`exam-banca-a.ts`, `exam-banca-b.ts`), almeno 10 per ogni capitolo
+  (i capitoli della campagna EH e il capitolo IA ne avevano solo 5). In tutto **804 domande a scelta multipla**
+  (390 nella banca + 414 nelle missioni) più 31 domande pratiche.
+- **Difficoltà** (`src/game/difficulty.ts`): dichiarata nelle domande nuove (base, intermedia, avanzata),
+  stimata dal testo per le altre. Nel risultato degli esami c'è il riepilogo per difficoltà e ogni
+  risposta sbagliata mostra il suo livello.
+- **Segnala un errore**: sotto la spiegazione delle domande (esami, verifiche, ripassi, domande pratiche)
+  si apre una scheda con il motivo e una nota. Le segnalazioni restano sul dispositivo; da Opzioni →
+  Segnalazioni si copiano o si condividono. Nessun invio automatico.
+- **Registro delle correzioni** (`src/content/errata.ts`), consultabile da Opzioni.
+- Risposte sbagliate bilanciate: in nessuna domanda nuova la giusta si riconosce perché è la più lunga.

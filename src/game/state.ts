@@ -1,3 +1,4 @@
+import type { Report } from './reports';
 import type { Learn, Snapshot } from './engine';
 import type { OrientationSave } from './orientation';
 import { allMissions, campaignOf, chaptersOf, findMission, missionsOf } from '../content';
@@ -62,6 +63,8 @@ export interface SaveData {
   contracts?: ContractsSave;
   /** negozio: acquisti, oggetti usati, aspetto scelto (vedi shop.ts) */
   shop?: ShopSave;
+  /** segnalazioni di errori nei contenuti (vedi reports.ts) */
+  reports?: Report[];
 }
 
 /** Versione attuale dei contenuti (vedi game/migrate.ts). */

@@ -25,6 +25,7 @@ import { openManual } from './manual';
 import { inline, renderMarkup } from './markup';
 import { credit, mountPbq, newPbqState, pbqFeedbackHtml, pbqHtml, type PbqState } from './pbq';
 import type { Pbq } from '../content/pbq';
+import { bindReports, reportBtn } from './report';
 
 export interface MemoryHost {
   save: SaveData;
@@ -382,6 +383,7 @@ export function runItems(
         ${again}
       </div>
       <div class="step-actions">
+        ${quiz || cur.item.pbq ? reportBtn(cur.item.tag ?? 'ripasso', quiz ? quiz.question : `[pratica] ${cur.item.pbq!.title}`) : ''}
         ${man ? `<button class="ghost" data-m="man" data-cmd="${esc(man)}">Manuale: ${esc(man)}</button>` : ''}
         <button class="next" data-m="next">${pos + 1 < queue.length ? 'Avanti ▸' : 'Risultato ▸'}</button>
       </div>`;
@@ -460,5 +462,6 @@ export function runItems(
     if (m === 'dunno') return settle(false);
   };
 
+  bindReports(box);
   render();
 }

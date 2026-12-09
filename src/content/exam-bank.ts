@@ -3,6 +3,8 @@
 
 import { EXAM_MORE } from './exam-more';
 import { EXAM_RIPASSO } from './exam-ripasso';
+import { BANCA_A } from './exam-banca-a';
+import { BANCA_B } from './exam-banca-b';
 
 export interface BankQ {
   chapter: string;
@@ -10,6 +12,8 @@ export interface BankQ {
   options: string[];
   correct: number;
   explain: string;
+  /** difficoltà dichiarata: 1 base, 2 intermedia, 3 avanzata (se manca, è stimata) */
+  d?: 1 | 2 | 3;
 }
 
 export const EXAM_BANK: BankQ[] = [
@@ -378,3 +382,5 @@ export const EXAM_BANK: BankQ[] = [
 // Domande aggiunte nella 1.28 (vedi exam-more.ts).
 EXAM_BANK.push(...EXAM_MORE);
 EXAM_BANK.push(...EXAM_RIPASSO);
+// Fase 5 della roadmap (1.47): domande con difficoltà dichiarata.
+EXAM_BANK.push(...BANCA_A, ...BANCA_B);

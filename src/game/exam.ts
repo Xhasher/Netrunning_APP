@@ -19,6 +19,8 @@ export interface ExamQ {
   /** simulazioni di certificazione: dominio e obiettivo della domanda */
   domain?: string;
   obj?: string;
+  /** difficoltà dichiarata nella banca (vedi difficulty.ts) */
+  d?: 1 | 2 | 3;
 }
 
 export type ExamKind = 'parziale' | 'finale' | 'pratico' | 'secplus' | 'ejpt';
@@ -113,7 +115,7 @@ export function examPool(
       for (const s of m.steps) if (s.kind === 'quiz') pool.push(fromOptions(c.id, s.question, s.options, s.correct, s.explain, rnd));
     }
   const chIds = new Set(chapters.map((c) => c.id));
-  for (const q of EXAM_BANK) if (chIds.has(q.chapter) && (!onlyDone || studied.has(q.chapter))) pool.push(fromOptions(q.chapter, q.question, q.options, q.correct, q.explain, rnd));
+  for (const q of EXAM_BANK) if (chIds.has(q.chapter) && (!onlyDone || studied.has(q.chapter))) pool.push({ ...fromOptions(q.chapter, q.question, q.options, q.correct, q.explain, rnd), ...(q.d ? { d: q.d } : {}) });
 
   // carte di Memoria a scelta multipla (solo codici e concetti, non i comandi)
   const cards = buildCards(onlyDone ? [...done] : allIds, onlyDone ? known : []).filter((c) => c.kind === 'fact');
