@@ -8,6 +8,7 @@ import { EXAMS, buildCertExam, buildExam, chapterName, examPool, grade, gradeCer
 import { CERTS } from '../content/objectives';
 import { CHAPTERS } from '../content';
 import { openManual } from './manual';
+import { READY_LABEL, readiness } from '../game/readiness';
 import type { SaveData } from '../game/state';
 import { recordAttempt } from '../game/engine';
 import { skillsInQuiz } from '../game/skills';
@@ -84,6 +85,10 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
             <span class="op-title">${e.title}</span>
             <span class="op-client">${e.blurb}</span>
             <span class="ex-hist">${historyHtml(save, k)}</span>
+            ${(() => {
+              const r = readiness(CERTS.find((c) => c.id === k)!, { completed: save.completed, chTests: save.chTests }, save.exams, today());
+              return `<span class="rd-line rd-${r.book ? 'book' : r.state}">Prontezza ${r.score}/100 · ${r.book ? 'pronto a prenotare' : READY_LABEL[r.state]}</span>`;
+            })()}
             <span class="cert-btns"><button class="ghost" data-exam="${k}" data-mini="1">Ridotta · ${Math.round(e.count / 3)} domande</button><button class="next" data-exam="${k}">Completa ▸</button></span>
           </div>`;
         })
@@ -198,7 +203,7 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
     const cr = spec.cert ? gradeCert(spec, qs, answers) : null;
     if (cr?.scaled !== undefined && spec.scale) r.passed = cr.scaled >= spec.scale[2];
     const secs = Math.min(spec.minutes * 60, Math.round((Date.now() - started) / 1000));
-    recordExam(save, { kind, campaign: save.campaign ?? 'cyber', day: today(), score: r.score, total: r.total, pct: r.pct, passed: r.passed, secs, ...(cr ? { byDomain: cr.byDomain, scaled: cr.scaled, mini: mini || undefined } : {}) });
+    recordExam(save, { kind, campaign: save.campaign ?? 'cyber', day: today(), score: r.score, total: r.total, pct: r.pct, passed: r.passed, secs, ...(cr ? { byDomain: cr.byDomain, byObj: cr.byObj, scaled: cr.scaled, mini: mini || undefined } : {}) });
     save.learn ??= {};
     qs.forEach((q, i) => {
       const skills = skillsInQuiz(q.question, q.options);

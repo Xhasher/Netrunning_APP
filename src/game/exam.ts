@@ -209,6 +209,8 @@ export interface ExamRecord {
   mini?: boolean;
   /** simulazioni di certificazione: per dominio [giuste, totali] */
   byDomain?: Record<string, [number, number]>;
+  /** simulazioni di certificazione: per obiettivo [giuste, totali] */
+  byObj?: Record<string, [number, number]>;
   /** punteggio in scala */
   scaled?: number;
 }

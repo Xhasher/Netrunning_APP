@@ -2500,7 +2500,7 @@ export class App {
 
   private showObjectives(certId?: string): void {
     const cert = CERTS.find((c) => c.id === certId) ?? CERTS.find((c) => c.campaign === (this.save.campaign ?? 'cyber')) ?? CERTS[0];
-    const node = this.page('objectives', 'Obiettivi d\'esame', '// il programma delle certificazioni', `<div class="train objectives">${objectivesHtml(cert, { completed: this.save.completed, chTests: this.save.chTests })}</div>`);
+    const node = this.page('objectives', 'Obiettivi d\'esame', '// il programma delle certificazioni', `<div class="train objectives">${objectivesHtml(cert, { completed: this.save.completed, chTests: this.save.chTests }, this.save.exams, today())}</div>`);
     const back = node.querySelector<HTMLElement>('.topbar .iconbtn')!;
     const nb = back.cloneNode(true) as HTMLElement;
     nb.setAttribute('aria-label', 'Torna agli esami');
@@ -2511,7 +2511,10 @@ export class App {
       const c = t.closest<HTMLElement>('[data-cert]')?.dataset.cert;
       if (c) return this.showObjectives(c);
       const ch = t.closest<HTMLElement>('[data-chgo]')?.dataset.chgo;
-      if (ch) openManual(undefined, ch);
+      if (ch) return openManual(undefined, ch);
+      const ct = t.closest<HTMLElement>('[data-chtest]')?.dataset.chtest;
+      if (ct) return this.showChapterTest(ct);
+      if (t.closest('[data-gosim]')) this.showExams();
     });
   }
 

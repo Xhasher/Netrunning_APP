@@ -3890,3 +3890,31 @@ code.lnk { cursor: pointer; text-decoration: underline dotted; text-underline-of
 .ex-weak li { margin: 4px 0; }
 .ex-weak .chip { margin-left: 4px; font-size: 0.75rem; }
 .xp-gain small { font-size: 0.5em; color: var(--muted); }
+
+/* ---------------------------------------------------------------- indice di prontezza */
+.rd-panel { border: 1px solid var(--cyan-dim); border-left: 4px solid var(--muted); padding: 10px 12px; margin: 0 0 14px; background: rgba(0, 240, 255, 0.03); }
+.rd-panel.rd-pronto, .rd-panel.rd-book { border-left-color: var(--green, #39ff14); }
+.rd-panel.rd-quasi { border-left-color: var(--yellow); }
+.rd-panel.rd-non-ancora { border-left-color: var(--red, #ff3b3b); }
+.rd-top { display: flex; justify-content: space-between; align-items: baseline; }
+.rd-k { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yellow); }
+.rd-score { font-size: 1.6rem; font-weight: 700; color: var(--cyan); }
+.rd-score small { font-size: 0.55em; color: var(--muted); }
+.rd-verdict { margin: 4px 0 8px; line-height: 1.45; }
+.rd-doms { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 5px; }
+.rd-dom { display: flex; flex-direction: column; align-items: center; padding: 5px 2px; border: 1px solid var(--cyan-dim); text-align: center; }
+.rd-dom b { font-size: 1rem; }
+.rd-dom span { font-size: 0.72rem; font-weight: 700; }
+.rd-dom small { font-size: 0.65rem; color: var(--muted); }
+.rd-dom.rd-pronto { border-color: var(--green, #39ff14); } .rd-dom.rd-pronto span { color: var(--green, #39ff14); }
+.rd-dom.rd-quasi { border-color: var(--yellow); } .rd-dom.rd-quasi span { color: var(--yellow); }
+.rd-dom.rd-non-ancora { border-color: var(--red, #ff3b3b); } .rd-dom.rd-non-ancora span { color: var(--red, #ff3b3b); }
+.rd-dom.rd-da-valutare span { color: var(--muted); }
+.rd-adv { margin: 10px 0 4px; padding-left: 1.2em; line-height: 1.45; font-size: 0.88rem; }
+.rd-adv li { margin: 5px 0; }
+.rd-adv .chip { margin-left: 4px; font-size: 0.75rem; }
+.rd-how { font-size: 0.75rem; color: var(--muted); margin: 6px 0 0; }
+.rd-line { display: block; margin-top: 4px; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.rd-line.rd-pronto, .rd-line.rd-book { color: var(--green, #39ff14); }
+.rd-line.rd-quasi { color: var(--yellow); }
+.rd-line.rd-non-ancora { color: var(--red, #ff3b3b); }

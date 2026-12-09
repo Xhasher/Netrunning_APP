@@ -451,3 +451,12 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
   - risultato per dominio, con il peso di ciascuno;
   - obiettivi da ripassare (meno del 70% su almeno due domande), con i collegamenti alla teoria dei capitoli che li trattano.
 - **Storico per dominio** salvato per ogni simulazione: servirà all'indice di prontezza (fase 3).
+
+## Aggiunto nella 1.45 (roadmap · fase 3: indice di prontezza)
+
+- **Indice di prontezza** per Security+ ed eJPT, in cima alla schermata "Obiettivi d'esame" e, in breve, sulla scheda di ogni simulazione.
+  - **Calcolo per dominio:** 65% dalle simulazioni degli ultimi 45 giorni (le più recenti pesano di più), 35% dalle verifiche di fine capitolo.
+  - **Stati:** pronto (almeno 80, con almeno 12 domande di simulazione sul dominio), quasi (65-79), non ancora (sotto 65), serve una simulazione (dati insufficienti). Senza simulazioni non dice mai "pronto".
+  - **"Puoi prenotare l'esame vero"** compare solo con tutti i domini pronti e le ultime due simulazioni complete superate. Quelle ridotte non bastano.
+- **Tre consigli concreti**, dal dominio più debole: l'obiettivo che va peggio, con il pulsante per la teoria del capitolo giusto, per la sua verifica o per le simulazioni.
+- Le simulazioni salvano anche il risultato per obiettivo, usato nei consigli.
