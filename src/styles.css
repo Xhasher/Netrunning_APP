@@ -3835,3 +3835,40 @@ button.small {
 .th-toc-i { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 8px; background: transparent; border: 1px solid var(--cyan-dim); color: var(--text); font: inherit; font-size: 0.88rem; cursor: pointer; }
 .th-where { margin: -4px 0 8px; font-size: 0.8rem; color: var(--muted); font-style: italic; }
 code.lnk { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+
+/* ---------------------------------------------------------------- obiettivi d'esame */
+.ob-entry { width: 100%; margin: 0 0 12px; }
+.ob-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.ob-tab { flex: 1; padding: 8px; background: transparent; border: 1px solid var(--cyan-dim); color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+.ob-tab.on { border-color: var(--yellow); color: var(--yellow); background: rgba(252, 238, 10, 0.06); }
+.ob-head { margin-bottom: 12px; }
+.ob-name { font-size: 1.1rem; font-weight: 700; color: var(--cyan); }
+.ob-blurb, .ob-note { color: var(--muted); font-size: 0.86rem; line-height: 1.45; }
+.ob-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.ob-kpis > div { border: 1px solid var(--cyan-dim); padding: 8px; display: flex; flex-direction: column; gap: 3px; }
+.ob-kpis b { font-size: 1.4rem; color: var(--yellow); }
+.ob-kpis span { font-size: 0.78rem; color: var(--muted); }
+.ob-bar { display: block; height: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.ob-bar > span { display: block; height: 100%; background: var(--cyan); }
+.ob-bar.good > span { background: var(--green, #39ff14); }
+.ob-dom { border: 1px solid var(--cyan-dim); margin-bottom: 8px; }
+.ob-dom > summary { list-style: none; cursor: pointer; padding: 8px 10px; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; }
+.ob-dom > summary::-webkit-details-marker { display: none; }
+.ob-dom > summary .ob-bar { grid-column: 1 / -1; }
+.ob-dom-id { font-weight: 700; color: var(--yellow); min-width: 1.4em; }
+.ob-dom-name { display: flex; flex-direction: column; font-weight: 700; }
+.ob-dom-name small { font-weight: 400; color: var(--muted); font-size: 0.75rem; }
+.ob-dom-pct { font-weight: 700; color: var(--cyan); }
+.ob-list { list-style: none; margin: 0; padding: 0 10px 8px; }
+.ob-item { border-top: 1px dashed var(--cyan-dim); padding: 7px 0; }
+.ob-row { display: grid; grid-template-columns: 2.4em 1fr; gap: 2px 6px; font-size: 0.88rem; }
+.ob-id { color: var(--muted); font-family: var(--mono, monospace); }
+.ob-state { grid-column: 2; font-size: 0.75rem; color: var(--muted); }
+.st-ok .ob-state, .st-strong .ob-state { color: var(--green, #39ff14); }
+.st-studying .ob-state { color: var(--yellow); }
+.st-gap .ob-state { color: var(--red, #ff3b3b); }
+.ob-chs { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 0 2.9em; }
+.ob-ch { font-size: 0.75rem; }
+.ob-ch.seen { border-color: var(--cyan); color: var(--cyan); }
+.ob-gap { margin: 4px 0 0 2.9em; font-size: 0.78rem; color: var(--red, #ff3b3b); font-style: italic; }
+.ob-disclaimer { margin-top: 14px; font-size: 0.82rem; }

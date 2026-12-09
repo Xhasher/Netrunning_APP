@@ -51,6 +51,8 @@ import { SyncError, describe as describeSave, deviceName, loadCloud, saveCloud, 
 import { annotateGlossary, bindGlossarySearch, glossaryHtml, installGlossary } from './glossary';
 import { openManual } from './manual';
 import { THEORY } from '../content/theory';
+import { CERTS } from '../content/objectives';
+import { objectivesHtml } from './objectives';
 import { theoryForStep } from '../game/theorylinks';
 import { inlineTheoryHtml, linkCommands } from './theoryview';
 import { dueCount, renderMemoryHome } from './memory';
@@ -336,6 +338,9 @@ export class App {
         return true;
       case 'shop':
         this.showContracts();
+        return true;
+      case 'objectives':
+        this.showExams();
         return true;
       default:
         this.showMap();
@@ -2484,11 +2489,29 @@ export class App {
         const chapters = CHAPTERS.filter((ch) => GENERATORS[ch.id]?.length && ch.missions.some((m) => this.save.completed.includes(m.id))).map((c) => c.id);
         if (chapters.length) this.startSim(chapters, 3, true);
       },
+      objectives: () => this.showObjectives(),
       timer: (id) => this.timers.push(id),
       enter: () => {
         this.screen = 'exam-run';
         this.root.scrollTop = 0;
       },
+    });
+  }
+
+  private showObjectives(certId?: string): void {
+    const cert = CERTS.find((c) => c.id === certId) ?? CERTS.find((c) => c.campaign === (this.save.campaign ?? 'cyber')) ?? CERTS[0];
+    const node = this.page('objectives', 'Obiettivi d\'esame', '// il programma delle certificazioni', `<div class="train objectives">${objectivesHtml(cert, { completed: this.save.completed, chTests: this.save.chTests })}</div>`);
+    const back = node.querySelector<HTMLElement>('.topbar .iconbtn')!;
+    const nb = back.cloneNode(true) as HTMLElement;
+    nb.setAttribute('aria-label', 'Torna agli esami');
+    nb.addEventListener('click', () => this.showExams());
+    back.replaceWith(nb);
+    node.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const c = t.closest<HTMLElement>('[data-cert]')?.dataset.cert;
+      if (c) return this.showObjectives(c);
+      const ch = t.closest<HTMLElement>('[data-chgo]')?.dataset.chgo;
+      if (ch) openManual(undefined, ch);
     });
   }
 

@@ -426,3 +426,16 @@ Nuovo capitolo tra "Rinforzare i sistemi" e "Pentest guidato", che ne diventa la
   - **Voci collegate:** sotto ogni sezione, tre o quattro sezioni di altri capitoli che la completano (scelte a mano), più le schede dei comandi e i termini del glossario citati.
   - **Comandi nel testo:** nelle lezioni, nelle dispense e nelle schede del Manuale, i comandi scritti nel testo si toccano e aprono la loro scheda.
   - **Dispense:** ognuna ha un indice. I collegamenti portano direttamente alla sezione giusta, e il tasto ◂ torna indietro.
+
+## Aggiunto nella 1.43 (roadmap · fase 1: obiettivi d'esame)
+
+- **ROADMAP.md**: le 14 fasi per portare l'app al livello di un'app di preparazione alle certificazioni.
+- **Obiettivi d'esame** (Esami → "Obiettivi d'esame"). Due certificazioni di riferimento:
+  - **Security+ SY0-701**: 5 domini con i pesi ufficiali, 28 obiettivi;
+  - **eJPT**: 4 aree con pesi indicativi, 14 obiettivi.
+  
+  Ogni obiettivo indica i capitoli che lo trattano; toccando un capitolo si apre la sua teoria.
+- **Copertura e padronanza.** La copertura misura la parte del programma trattata dal corso. La padronanza si calcola dalle verifiche di fine capitolo, per obiettivo, per dominio (pesata) e in totale. Gli stati sono: da studiare, in studio, padroneggiato (dall'80%), solido (dal 90%).
+- **Lacune dichiarate.** Per Security+: gestione delle modifiche e rischio dei fornitori. Per eJPT: sfruttamento con Metasploit e pivoting. Resteranno visibili finché non arriva il contenuto (fase 12).
+- Ogni domanda della banca viene assegnata a un obiettivo, in base al capitolo e alle parole chiave: servirà al simulatore d'esame (fase 2).
+- Avviso sui marchi: il corso è "allineato agli obiettivi pubblici", non affiliato agli enti certificatori.

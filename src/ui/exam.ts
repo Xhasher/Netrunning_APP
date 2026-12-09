@@ -16,6 +16,8 @@ export interface ExamHost {
   home(): void;
   map(): void;
   startPractical(): void;
+  /** apre la schermata degli obiettivi d'esame */
+  objectives(): void;
   /** registra un timer da fermare quando si cambia schermata */
   timer(id: number): void;
   enter(): void;
@@ -61,6 +63,7 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
   box.innerHTML = `
     <div class="prose exam-intro">${renderMarkup(`@rook: I clienti non ti chiedono quanto hai studiato. Ti chiedono se sai fare il lavoro, sotto pressione e con l'orologio che corre. Gli esami servono a scoprirlo prima di loro.`)}</div>
     ${ready ? '<div class="success exam-ready"><p><strong>Hai superato gli ultimi tre esami finali.</strong> Le basi teoriche per un colloquio da junior ci sono: è il momento di allenarti su laboratori veri e di preparare una certificazione d\'ingresso (sezione Carriera).</p></div>' : ''}
+    <button class="ch-theory ob-entry" data-obj="1"><span>🎯</span><span><b>Obiettivi d'esame · Security+ ed eJPT</b><small>quanto del programma copre il corso e quanto lo padroneggi, dominio per dominio</small></span><span>▸</span></button>
     <div class="oplist">
       ${card('parziale', pool >= 20, pool >= 20 ? '' : 'Completa qualche missione in più per sbloccarlo.')}
       ${card('pratico', practical, practical ? '' : 'Si sblocca con la prima missione di Cybersecurity: usa le sfide generate dei capitoli.')}
@@ -75,6 +78,7 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
       </div>
     </details>`;
   box.onclick = (e) => {
+    if ((e.target as HTMLElement).closest('[data-obj]')) return host.objectives();
     const k = (e.target as HTMLElement).closest<HTMLElement>('[data-exam]')?.dataset.exam as ExamKind | undefined;
     if (!k) return;
     if (k === 'pratico') host.startPractical();
