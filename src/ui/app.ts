@@ -1,3 +1,6 @@
+import { mountIncident, mountRedBlue, mountWeekly } from './games8';
+import { INCIDENTS } from '../game/incident';
+import { weekKey, WEEKLY_MAX } from '../game/weekly';
 import { LAB_LIST, LAB_KIND_LABEL, mountPcapLab, mountSiemLab, mountNetLab, type LabEntry, type LabResult } from './labs';
 import { setReportSink } from './report';
 import { REASON_LABEL, addReport, reportsText } from '../game/reports';
@@ -66,6 +69,17 @@ import { TerminalView, termLook, type PromptStyle } from './terminal';
 import { onAwards, setExtraDaily, setSwapsPerDay, track } from '../game/contracts';
 import { badges, itemById, lookOf, owns, type Dept } from '../game/shop';
 import { contractsStrip, renderContracts, renderShop, type ShopHost } from './shop';
+/** velocità dell'incidente in diretta (secondi per minuto di gioco), preferenza locale */
+function incSpeed(): number {
+  try {
+    const v = Number(localStorage.getItem('nc-inc-speed') ?? '4');
+    return [0, 2, 4, 6].includes(v) ? v : 4;
+  } catch {
+    return 4;
+  }
+}
+const CTF_MIN = 20;
+const CTF_POINTS = [0, 100, 200, 300];
 
 interface MissionRun {
   chapter: Chapter;
@@ -139,7 +153,7 @@ export class App {
     /** inizio della sfida in corso (per i tempi del motore) */
     started: number;
     /** riparazioni o sfida finale di un capitolo */
-    special?: { kind: 'repair' } | { kind: 'boss'; chapter: string };
+    special?: { kind: 'repair' } | { kind: 'boss'; chapter: string } | { kind: 'ctf' };
     level: Level;
     chapters: string[];
     results: ('ok' | 'skip')[];
@@ -156,6 +170,8 @@ export class App {
     ctest?: string;
     /** prova pratica a tempo */
     exam: { started: number; deadline: number } | null;
+    /** caccia alle flag: livello di ogni sfida (per i punti) */
+    ctfLv?: Level[];
   } | null = null;
   /** timer da fermare quando si cambia schermata */
   private timers: number[] = [];
@@ -2135,6 +2151,26 @@ export class App {
         <span class="op-title">Architetto di rete</span>
         <span class="op-client">Progetta la rete del bar: indirizzi e gateway, poi sottoreti separate, poi le regole del firewall. Si apre con i capitoli sulle reti.</span>
       </button>
+      <button class="opcard sim-card" data-g="weekly">
+        <span class="op-top"><span class="op-code">SFIDA DELLA SETTIMANA · ${weekKey(new Date())}</span>${this.save.best[`week:${weekKey(new Date())}`] !== undefined ? `<span class="op-xp">${this.save.best[`week:${weekKey(new Date())}`]}/${WEEKLY_MAX}</span>` : ''}</span>
+        <span class="op-title">Sfida della settimana</span>
+        <span class="op-client">Una cattura, un caso SIEM e un incidente in diretta, con gli stessi dati per tutti fino a domenica.</span>
+      </button>
+      <button class="opcard sim-card" data-g="ctf">
+        <span class="op-top"><span class="op-code">CTF · ${CTF_MIN} MINUTI</span>${this.save.best.ctf !== undefined ? `<span class="op-xp">record ${this.save.best.ctf} punti</span>` : ''}</span>
+        <span class="op-title">Caccia alle flag a tempo</span>
+        <span class="op-client">Sfide nel terminale sui capitoli che hai fatto: facili da 100 punti, medie da 200, difficili da 300. Un suggerimento dimezza i punti. Vince chi ne prende di più prima dello scadere.</span>
+      </button>
+      <button class="opcard sim-card" data-g="incident">
+        <span class="op-top"><span class="op-code">IN DIRETTA</span></span>
+        <span class="op-title">Incidente in diretta</span>
+        <span class="op-client">Gli allarmi arrivano mentre il tempo scorre: isola, blocca, conserva le prove, avvisa. Ogni minuto perso è danno; ogni mossa sbagliata pesa.</span>
+      </button>
+      <button class="opcard sim-card" data-g="redblue">
+        <span class="op-top"><span class="op-code">RED CONTRO BLUE</span>${this.save.best.redblue !== undefined ? `<span class="op-xp">record ${this.save.best.redblue}</span>` : ''}</span>
+        <span class="op-title">Red contro Blue</span>
+        <span class="op-client">Prima attacchi un laboratorio scegliendo quanto essere silenzioso, poi indaghi nel SIEM sulle tracce che hai lasciato. Impari quale ricerca scopre ogni tecnica.</span>
+      </button>
       <button class="opcard sim-card" data-g="labs">
         <span class="op-top"><span class="op-code">TRAFFICO · SIEM · FIREWALL</span><span class="op-xp">${LAB_LIST.filter((l) => this.save.best[`lab:${l.kind}:${l.id}`]).length}/${LAB_LIST.length}</span></span>
         <span class="op-title">Laboratori visivi</span>
@@ -2173,6 +2209,10 @@ export class App {
       else if (id === 'palestra') this.showPalestra();
       else if (id === 'arch') this.showArch();
       else if (id === 'labs') this.showLabs();
+      else if (id === 'weekly') this.showWeekly();
+      else if (id === 'incident') this.showIncidents();
+      else if (id === 'redblue') this.showRedBlue();
+      else if (id === 'ctf') this.startCtf();
       else if (id === 'repair') this.startSim([], 2, false, undefined, undefined, { kind: 'repair' });
       else if (id) this.showGame(id);
     });
@@ -2197,6 +2237,84 @@ export class App {
       const v = (e.target as HTMLElement).closest<HTMLElement>('[data-lab]')?.dataset.lab;
       if (v) this.showLab(v);
     });
+  }
+
+  /** pagina secondaria con il pulsante indietro verso Giochi */
+  private gamePage(screen: string, title: string, kicker: string, content: string, back: () => void = () => this.showGames()): HTMLElement {
+    const node = this.page(screen, title, kicker, content);
+    const b = node.querySelector<HTMLElement>('[data-act="map"]')!;
+    const nb = b.cloneNode(true) as HTMLElement;
+    nb.setAttribute('aria-label', 'Indietro');
+    b.replaceWith(nb);
+    nb.addEventListener('click', back);
+    return node;
+  }
+
+  private showWeekly(): void {
+    const key = weekKey(new Date());
+    const node = this.gamePage('weekly', 'Sfida della settimana', `// ${key}`, '<div class="wk"></div>');
+    mountWeekly(node.querySelector<HTMLElement>('.wk')!, key, this.save.best[`week:${key}`], { secPerMin: 5, addTimer: (t) => this.timers.push(t) }, (score) => {
+      const k = `week:${key}`;
+      const rec = (this.save.best[k] ?? -1) < score;
+      if (rec) this.save.best[k] = score;
+      this.save.xp += Math.round(score / 2);
+      this.persist();
+      this.toast(rec ? `Nuovo record della settimana: ${score}/${WEEKLY_MAX}` : `Punteggio: ${score}/${WEEKLY_MAX}`);
+    });
+  }
+
+  private showIncidents(pick?: string): void {
+    if (!pick) {
+      const speed = incSpeed();
+      const cards = INCIDENTS.map((i) => {
+        const b = this.save.best[`inc:${i.id}`];
+        return `<button class="opcard" data-inc-id="${i.id}"><span class="op-top"><span class="op-code">INCIDENTE</span><span class="op-xp">${b !== undefined ? `record ${b}/100` : ''}</span></span><span class="op-title">${esc(i.title)}</span><span class="op-client">${esc(i.what)}</span></button>`;
+      }).join('');
+      const node = this.gamePage('incidents', 'Incidente in diretta', '// il tempo scorre', `<div class="prose"><p>Sei di turno quando arriva l'allarme. Il registro si riempie mentre decidi: ogni minuto di gioco la minaccia fa danno, alcune mosse la fermano, altre distruggono le prove o peggiorano le cose. Alla fine ricevi un voto e la spiegazione di ogni scelta.</p></div>
+        <fieldset class="rb-step"><legend>Velocità</legend>${[[6, 'Calma: un minuto ogni 6 secondi'], [4, 'Normale: ogni 4 secondi'], [2, 'Turno di notte: ogni 2 secondi'], [0, 'A turni: avanzi tu']].map(([v, l]) => `<label class="rb-opt ${speed === v ? 'on' : ''}"><input type="radio" name="inc-speed" value="${v}" ${speed === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</fieldset>
+        <div class="oplist">${cards}</div>`);
+      node.addEventListener('change', (e) => {
+        const t = e.target as HTMLInputElement;
+        if (t.name === 'inc-speed') {
+          try {
+            localStorage.setItem('nc-inc-speed', t.value);
+          } catch {
+            /* preferenza non salvata */
+          }
+          node.querySelectorAll('.rb-opt').forEach((l) => l.classList.toggle('on', l.querySelector('input')!.checked));
+        }
+      });
+      node.addEventListener('click', (e) => {
+        const id = (e.target as HTMLElement).closest<HTMLElement>('[data-inc-id]')?.dataset.incId;
+        if (id) this.showIncidents(id);
+      });
+      return;
+    }
+    const meta = INCIDENTS.find((i) => i.id === pick)!;
+    const node = this.gamePage('incident', meta.title, '// incidente in diretta', '<div class="inc"></div>', () => this.showIncidents());
+    const seed = (Date.now() ^ Math.floor(Math.random() * 2 ** 31)) >>> 0;
+    mountIncident(node.querySelector<HTMLElement>('.inc')!, pick, seed, { secPerMin: incSpeed(), addTimer: (t) => this.timers.push(t) }, (r) => {
+      const k = `inc:${pick}`;
+      if ((this.save.best[k] ?? -1) < r.score) this.save.best[k] = r.score;
+      this.save.xp += Math.round(r.score / 4);
+      if (r.grade === 'A') track(this.save, 'drill', 1);
+      this.persist();
+    }, () => this.showIncidents(pick));
+  }
+
+  private showRedBlue(): void {
+    const node = this.gamePage('redblue', 'Red contro Blue', '// attacca, poi difendi', '<div class="rb lab"></div>');
+    const seed = (Date.now() ^ Math.floor(Math.random() * 2 ** 31)) >>> 0;
+    mountRedBlue(node.querySelector<HTMLElement>('.rb')!, seed, (red, blue) => {
+      const total = red + blue * 2;
+      if ((this.save.best.redblue ?? -1) < total) this.save.best.redblue = total;
+      this.save.xp += total * 3;
+      this.persist();
+    });
+  }
+
+  private startCtf(): void {
+    this.startSim([], 2, false, undefined, undefined, { kind: 'ctf' });
   }
 
   private showLab(key: string): void {
@@ -2720,7 +2838,7 @@ export class App {
     sync();
   }
 
-  private startSim(chapters: string[], level: Level, exam = false, pal?: { skill: string | null }, ctest?: string, special?: { kind: 'repair' } | { kind: 'boss'; chapter: string }): void {
+  private startSim(chapters: string[], level: Level, exam = false, pal?: { skill: string | null }, ctest?: string, special?: { kind: 'repair' } | { kind: 'boss'; chapter: string } | { kind: 'ctf' }): void {
     const shell = buildWorld(this.save.handle!, () => this.simHint(true));
     const seed = (Date.now() ^ Math.floor(Math.random() * 2 ** 31)) >>> 0;
     // il motore: solo esercizi che chiedono cose già insegnate, al livello adatto
@@ -2729,6 +2847,7 @@ export class App {
     const simAllowed = (ch: string, id: string, lv: Level) => eligible({ requires: genRequires(ch, id, lv) }, taught);
     const levelOf = (k: string) => this.levelOf(k);
     let drills: Drill[];
+    let ctfLv: Level[] = [];
     if (ctest) {
       // parte pratica della verifica di capitolo: esercizi sulle competenze del capitolo, o le sue sfide
       const plan = practicalPlan(ctest);
@@ -2743,6 +2862,16 @@ export class App {
       const more = plan.drills && fromPal.length + fromSim.length + fromFix.length < n ? generateSession(shell, [ctest], 1, seed + 7, simAllowed, { count: n - fromPal.length - fromSim.length - fromFix.length }) : [];
       drills = [...fromPal, ...fromSim, ...more, ...fromFix];
       pal = { skill: null };
+    } else if (special?.kind === 'ctf') {
+      // caccia alle flag: sfide di tre difficoltà sui capitoli completati, le più facili prima
+      const avail = CHAPTERS.filter((ch) => GENERATORS[ch.id]?.length && ch.missions.some((m) => this.save.completed.includes(m.id))).map((c) => c.id);
+      ctfLv = [];
+      drills = [];
+      for (const [lv, n] of [[1, 4], [2, 3], [3, 3]] as [Level, number][]) {
+        const got = avail.length ? generateSession(shell, avail, lv, seed + lv * 31, simAllowed, { count: n }) : [];
+        drills.push(...got);
+        ctfLv.push(...got.map(() => lv));
+      }
     } else if (special?.kind === 'repair') {
       drills = generateSession(shell, ['rip'], 2, seed, simAllowed, { count: 3, repairs: true });
     } else if (special?.kind === 'boss') {
@@ -2766,12 +2895,16 @@ export class App {
       return ctest ? this.showChapterTest(ctest) : pal ? this.showPalestra() : special ? this.showGames() : this.showSimSetup();
     }
     const term = new TerminalView(shell, (ev) => this.onSimEvents(ev));
-    this.sim = { drills, idx: 0, started: Date.now(), special, level: special?.kind === 'boss' ? 3 : special ? 2 : level, chapters, results: [], hinted: drills.map(() => false), hintLevel: 0, term, shell, minimized: false, solvedNow: false, log: [], pal, ctest, exam: exam ? { started: Date.now(), deadline: Date.now() + EXAMS.pratico.minutes * 60_000 } : null };
+    const isCtf = special?.kind === 'ctf';
+    this.sim = { drills, idx: 0, started: Date.now(), special, level: special?.kind === 'boss' ? 3 : special ? 2 : level, chapters, results: [], hinted: drills.map(() => false), hintLevel: 0, term, shell, minimized: false, solvedNow: false, log: [], pal, ctest, exam: exam || isCtf ? { started: Date.now(), deadline: Date.now() + (isCtf ? CTF_MIN : EXAMS.pratico.minutes) * 60_000 } : null, ctfLv: isCtf ? ctfLv : undefined };
     const palName = ctest ? 'VERIFICA · PARTE PRATICA' : pal ? (pal.skill ? `PALESTRA · ${pal.skill}` : 'PALESTRA · ALLENAMENTO MISTO') : '';
     if (pal) {
       term.system(`── ${palName} · ${drills.length} esercizi ──`, 'banner');
       term.system(`I file degli esercizi sono nelle cartelle pal/${ctest ? ' e sim/' : ''}. Le risposte si inviano con "flag".`, 'info');
       if (ctest) term.system('Vale come superato solo un esercizio risolto senza suggerimenti.', 'info');
+    } else if (special?.kind === 'ctf') {
+      term.system(`── CACCIA ALLE FLAG · ${drills.length} sfide · ${CTF_MIN} minuti ──`, 'banner');
+      term.system(`Facili ${CTF_POINTS[1]} punti, medie ${CTF_POINTS[2]}, difficili ${CTF_POINTS[3]}. Con un suggerimento valgono la metà. Puoi saltare e tornare avanti.`, 'info');
     } else if (special?.kind === 'repair') {
       term.system(`── RIPARAZIONI · ${drills.length} sistemi rotti ──`, 'banner');
       term.system('Leggi l\'errore, trova la causa, ripara. Il lavoro si verifica dallo stato del sistema.', 'info');
@@ -2784,8 +2917,8 @@ export class App {
         <header class="topbar">
           <button class="iconbtn" data-act="back" aria-label="Esci dalla simulazione">◂</button>
           <div class="tb-title">
-            <div class="tb-kicker">${special?.kind === 'boss' ? 'SFIDA FINALE · NESSUN SUGGERIMENTO' : special ? 'RIPARAZIONI' : pal ? palName : exam ? 'ESAME · PROVA PRATICA' : `SIMULAZIONE · ${LEVELS[level].name.toUpperCase()}`}</div>
-            <div class="tb-name">${special?.kind === 'boss' ? (CHAPTERS.find((c) => c.id === special.chapter)?.title ?? '') : special ? 'Leggi l\'errore, trova la causa, ripara' : pal ? 'Esercizi brevi, dati sempre nuovi' : exam ? `${EXAMS.pratico.count} sfide, ${EXAMS.pratico.minutes} minuti` : 'Sfide sempre diverse'}</div>
+            <div class="tb-kicker">${special?.kind === 'boss' ? 'SFIDA FINALE · NESSUN SUGGERIMENTO' : special?.kind === 'ctf' ? `CTF · ${CTF_MIN} MINUTI` : special ? 'RIPARAZIONI' : pal ? palName : exam ? 'ESAME · PROVA PRATICA' : `SIMULAZIONE · ${LEVELS[level].name.toUpperCase()}`}</div>
+            <div class="tb-name">${special?.kind === 'boss' ? (CHAPTERS.find((c) => c.id === special.chapter)?.title ?? '') : special?.kind === 'ctf' ? 'Caccia alle flag a tempo' : special ? 'Leggi l\'errore, trova la causa, ripara' : pal ? 'Esercizi brevi, dati sempre nuovi' : exam ? `${EXAMS.pratico.count} sfide, ${EXAMS.pratico.minutes} minuti` : 'Sfide sempre diverse'}</div>
           </div>
           <div class="tb-xp sim-score"></div>
         </header>
@@ -2797,13 +2930,13 @@ export class App {
     node.querySelector('[data-act="back"]')!.addEventListener('click', () => {
       if (ctest) this.showChapterTest(ctest);
       else if (pal) this.showPalestra();
-      else if (confirm('Uscire dalla simulazione? I progressi di questa partita andranno persi.')) this.showSimSetup();
+      else if (confirm('Uscire dalla simulazione? I progressi di questa partita andranno persi.')) (special ? this.showGames() : this.showSimSetup());
     });
     this.addManualButton(node);
     this.mount('sim', node);
     this.renderSim();
-    if (exam) {
-      term.system(`⏱ Prova d'esame: ${EXAMS.pratico.minutes} minuti, nessun suggerimento. Puoi saltare una sfida e andare avanti.`, 'info');
+    if (exam || isCtf) {
+      if (exam) term.system(`⏱ Prova d'esame: ${EXAMS.pratico.minutes} minuti, nessun suggerimento. Puoi saltare una sfida e andare avanti.`, 'info');
       this.timers.push(
         window.setInterval(() => {
           const st = this.sim;
@@ -2909,8 +3042,13 @@ export class App {
       return;
     }
     const left = Math.max(0, Math.round((s.exam.deadline - Date.now()) / 1000));
-    el.textContent = `⏱ ${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    el.textContent = `${s.ctfLv ? `${this.ctfPoints(s)} pt · ` : ''}⏱ ${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
     el.classList.toggle('low', left <= 300);
+  }
+
+  /** punti della caccia alle flag: per livello, metà con suggerimento */
+  private ctfPoints(s: NonNullable<App['sim']>): number {
+    return s.results.reduce((sum, r, i) => sum + (r === 'ok' ? (CTF_POINTS[s.ctfLv?.[i] ?? 1] * (s.hinted[i] ? 0.5 : 1)) : 0), 0);
   }
 
   private simHint(fromShell: boolean): string | null {
@@ -2994,12 +3132,17 @@ export class App {
       recordPractical(this.save.chTests, s.ctest, clean, s.drills.length, today());
       xp = clean * 10;
     }
-    const key = s.special?.kind === 'boss' ? `boss:${s.special.chapter}` : s.special ? 'repair' : `sim-${s.level}`;
+    const ctf = s.ctfLv ? this.ctfPoints(s) : null;
+    if (ctf !== null) {
+      xp = Math.round(ctf / 20);
+      if ((this.save.best.ctf ?? -1) < ctf) this.save.best.ctf = ctf;
+    }
+    const key = s.special?.kind === 'boss' ? `boss:${s.special.chapter}` : s.special ? (s.special.kind === 'ctf' ? 'ctf-count' : 'repair') : `sim-${s.level}`;
     const record = !s.pal && ok > 0 && (this.save.best[key] === undefined || ok > this.save.best[key]);
     if (record && !s.exam) this.save.best[key] = ok;
     const bossWon = s.special?.kind === 'boss' && clean >= Math.ceil(s.drills.length * 0.66);
     if (bossWon) xp += 60;
-    const ex = s.exam;
+    const ex = s.ctfLv ? null : s.exam;
     const pct = Math.round((ok / s.drills.length) * 100);
     const passed = pct >= EXAMS.pratico.pass;
     if (ex) {
@@ -3030,12 +3173,13 @@ export class App {
     const node = el(html`
       <div class="screen complete">
         <div class="panel">
-          <div class="kicker">${s.special?.kind === 'boss' ? '// sfida finale di capitolo' : s.special ? '// riparazioni' : s.ctest ? '// verifica di capitolo · parte pratica' : s.pal ? `// palestra · ${s.pal.skill ?? 'allenamento misto'}` : ex ? '// esame · prova pratica' : `// simulazione · ${L.name}`}</div>
+          <div class="kicker">${s.special?.kind === 'boss' ? '// sfida finale di capitolo' : s.special?.kind === 'ctf' ? '// caccia alle flag a tempo' : s.special ? '// riparazioni' : s.ctest ? '// verifica di capitolo · parte pratica' : s.pal ? `// palestra · ${s.pal.skill ?? 'allenamento misto'}` : ex ? '// esame · prova pratica' : `// simulazione · ${L.name}`}</div>
           ${ex ? `<div class="ex-verdict ${passed ? 'ok' : 'ko'}">${passed ? 'SUPERATA' : 'NON SUPERATA'}</div>` : ''}
           <h2>${ok}/${s.drills.length} ${s.pal ? 'esercizi risolti' : 'sfide risolte'}${ex ? ` · ${pct}%` : ''}</h2>
           <div class="xp-gain">+${xp} XP</div>
           ${s.special?.kind === 'boss' ? `<div class="ex-verdict ${bossWon ? 'ok' : 'ko'}">${bossWon ? 'SFIDA VINTA' : 'NON ANCORA'}</div>` : ''}
-          <div class="rank-now">${s.special?.kind === 'boss' ? `${clean}/${s.drills.length} risolte senza aiuti: ne servivano ${Math.ceil(s.drills.length * 0.66)}. I dati cambiano a ogni tentativo: non si vince ricordando, si vince sapendo.` : s.ctest ? `${clean}/${s.drills.length} senza suggerimenti. ${clean / s.drills.length >= 0.75 ? '★ Parte pratica superata.' : 'Per la stella ne servono almeno tre quarti senza aiuti: riprova, gli esercizi cambiano.'}` : s.pal ? this.palestraVerdict(s.drills) : ex ? `Soglia ${EXAMS.pratico.pass}%. Le sfide non risolte hanno la soluzione qui sotto: provale di nuovo nelle Simulazioni.` : record ? 'Nuovo record personale per questo livello!' : this.save.best[key] !== undefined ? `Record: ${this.save.best[key]}/${s.drills.length}` : 'Riprova: ogni partita è diversa.'}</div>
+          ${ctf !== null ? `<div class="ex-verdict ok">${ctf} PUNTI</div>` : ''}
+          <div class="rank-now">${ctf !== null ? `${ctf >= (this.save.best.ctf ?? 0) ? 'Nuovo record personale!' : `Record: ${this.save.best.ctf} punti.`} Le sfide difficili valgono il triplo delle facili: con più pratica conviene affrontarle prima.` : s.special?.kind === 'boss' ? `${clean}/${s.drills.length} risolte senza aiuti: ne servivano ${Math.ceil(s.drills.length * 0.66)}. I dati cambiano a ogni tentativo: non si vince ricordando, si vince sapendo.` : s.ctest ? `${clean}/${s.drills.length} senza suggerimenti. ${clean / s.drills.length >= 0.75 ? '★ Parte pratica superata.' : 'Per la stella ne servono almeno tre quarti senza aiuti: riprova, gli esercizi cambiano.'}` : s.pal ? this.palestraVerdict(s.drills) : ex ? `Soglia ${EXAMS.pratico.pass}%. Le sfide non risolte hanno la soluzione qui sotto: provale di nuovo nelle Simulazioni.` : record ? 'Nuovo record personale per questo livello!' : this.save.best[key] !== undefined ? `Record: ${this.save.best[key]}/${s.drills.length}` : 'Riprova: ogni partita è diversa.'}</div>
           <ol class="findings">${rows}</ol>
           ${coach ? `<h3>Il parere di Nyx sul tuo lavoro</h3>${this.statsHtml(coach)}<div class="coach">${this.coachHtml(coach, 4)}</div>` : ''}
           <div class="step-actions">

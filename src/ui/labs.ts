@@ -123,8 +123,12 @@ function packetDetail(p: Packet): string {
     .join('')}</dl>${p.payload ? `<div class="pk-d-h">Contenuto in chiaro</div><pre class="pk-payload">${esc(p.payload)}</pre>` : p.proto === 'TLS' ? '<p class="small muted">Contenuto cifrato (TLS): si vedono solo indirizzi, porte, dimensioni e tempi.</p>' : ''}</div>`;
 }
 
-export function mountPcapLab(box: HTMLElement, id: string, seed: number, onDone: (r: LabResult) => void, onAgain: () => void): void {
-  const cap: Capture = makeCapture(id, seed);
+export function mountPcapLab(box: HTMLElement, id: string, seed: number, onDone: (r: LabResult) => void, onAgain?: () => void): void {
+  mountCapture(box, makeCapture(id, seed), onDone, onAgain);
+}
+
+export function mountCapture(box: HTMLElement, cap: Capture, onDone: (r: LabResult) => void, onAgain?: () => void): void {
+  const id = cap.id;
   let shown = cap.packets;
   let sel: Packet | null = null;
   let view: 'list' | 'conv' = 'list';
@@ -145,7 +149,7 @@ export function mountPcapLab(box: HTMLElement, id: string, seed: number, onDone:
     </details>
     <h3 class="lab-h">Domande</h3>
     <div class="lab-qs-holder"></div>
-    <div class="lab-again"><button class="ghost" data-again>Nuova cattura</button></div>`;
+    ${onAgain ? '<div class="lab-again"><button class="ghost" data-again>Nuova cattura</button></div>' : ''}`;
   const pane = box.querySelector<HTMLElement>('.lab-pane')!;
   const detail = box.querySelector<HTMLElement>('.lab-detail')!;
   const err = box.querySelector<HTMLElement>('.lab-err')!;
@@ -210,7 +214,7 @@ export function mountPcapLab(box: HTMLElement, id: string, seed: number, onDone:
       box.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('on', (x as HTMLElement).dataset.view === 'list'));
       apply();
     }
-    if (t.closest('[data-again]')) onAgain();
+    if (t.closest('[data-again]')) onAgain?.();
   });
   box.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
@@ -286,8 +290,12 @@ function tableHtml(t: Table): string {
     .join('')}</tbody></table></div>${t.rows.length > MAX ? `<p class="small muted">Mostrate le prime ${MAX} righe di ${t.rows.length}.</p>` : ''}`;
 }
 
-export function mountSiemLab(box: HTMLElement, id: string, seed: number, onDone: (r: LabResult) => void, onAgain: () => void): void {
-  const c: SiemCase = makeSiemCase(id, seed);
+export function mountSiemLab(box: HTMLElement, id: string, seed: number, onDone: (r: LabResult) => void, onAgain?: () => void): void {
+  mountSiemCase(box, makeSiemCase(id, seed), `siem:${id}`, onDone, onAgain);
+}
+
+/** Console SIEM su un caso qualsiasi (anche generato da Red contro Blue). */
+export function mountSiemCase(box: HTMLElement, c: Pick<SiemCase, 'brief' | 'events' | 'questions' | 'starter'>, resultId: string, onDone: (r: LabResult) => void, onAgain?: () => void): { run: (q: string) => void } {
   const history: string[] = [];
   box.innerHTML = `
     <div class="prose"><p>${esc(c.brief)}</p><p class="small muted">${c.events.length} eventi in archivio, dalle 08:00 a fine giornata.</p></div>
@@ -303,7 +311,7 @@ export function mountSiemLab(box: HTMLElement, id: string, seed: number, onDone:
     <div class="siem-hist"></div>
     <h3 class="lab-h">Domande</h3>
     <div class="lab-qs-holder"></div>
-    <div class="lab-again"><button class="ghost" data-again>Nuovo caso</button></div>`;
+    ${onAgain ? '<div class="lab-again"><button class="ghost" data-again>Nuovo caso</button></div>' : ''}`;
   const q = box.querySelector<HTMLTextAreaElement>('#siem-q')!;
   const out = box.querySelector<HTMLElement>('.siem-out')!;
   const err = box.querySelector<HTMLElement>('.lab-err')!;
@@ -336,7 +344,7 @@ export function mountSiemLab(box: HTMLElement, id: string, seed: number, onDone:
       q.value = h;
       run();
     }
-    if (t.closest('[data-again]')) onAgain();
+    if (t.closest('[data-again]')) onAgain?.();
   });
   q.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -345,7 +353,14 @@ export function mountSiemLab(box: HTMLElement, id: string, seed: number, onDone:
     }
   });
   run();
-  bindQuestions(box, c.questions, (score) => onDone({ id: `siem:${id}`, score, total: c.questions.length }));
+  bindQuestions(box, c.questions, (score) => onDone({ id: resultId, score, total: c.questions.length }));
+  return {
+    run: (text: string) => {
+      q.value = text;
+      run();
+      q.scrollIntoView({ block: 'center' });
+    },
+  };
 }
 
 // ---------------------------------------------------------------- reti

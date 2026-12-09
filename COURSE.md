@@ -524,3 +524,20 @@ Nuova sezione **Giochi → Laboratori visivi**, nove casi in tre strumenti:
   Casi: DMZ della clinica, regole giuste nell'ordine sbagliato, contenimento di un ransomware.
 - Catture e log sono generati a ogni partita; le domande hanno suggerimento, soluzione dopo due tentativi
   e spiegazione. I record restano nel salvataggio.
+
+## Aggiunto nella 1.50 (roadmap · fase 8: nuovi giochi)
+
+- **Caccia alle flag a tempo**: 20 minuti, sfide nel terminale sui capitoli completati: 4 facili (100 punti),
+  3 medie (200), 3 difficili (300). Un suggerimento dimezza i punti. Record in punti.
+- **Incidente in diretta** (`src/game/incident.ts`): gli allarmi arrivano mentre il tempo scorre (velocità a scelta,
+  anche a turni). Due scenari: ransomware in corsia (isolare invece di spegnere, bloccare SMB, disattivare
+  l'account amministrativo rubato, conservare le prove, avvisare il DPO, ripristinare solo dopo il contenimento)
+  e casella di posta rubata (revocare le sessioni invece di bloccare l'IP, togliere i protocolli senza MFA,
+  la regola di inoltro, la frode sull'IBAN). Voto, danno e spiegazione di ogni scelta, anche di quelle sbagliate
+  (pagare il riscatto, formattare, cancellare l'account).
+- **Red contro Blue** (`src/game/redblue.ts`): prima si sceglie come attaccare un laboratorio autorizzato
+  (ricognizione veloce o lenta; forza bruta, password spray o credenziali rubate; uscita dei dati di notte,
+  a gocce o nel DNS), poi si indaga sulle proprie tracce in una console SIEM con dati generati.
+  Il resoconto mostra la traccia di ogni tecnica e la ricerca che la scopre (count, dc, destinazioni usate da uno solo).
+- **Sfida della settimana** (`src/game/weekly.ts`): una cattura, un caso SIEM e un incidente con lo stesso seme
+  per tutti nella settimana ISO; punteggio fino a 80 e record per settimana.
