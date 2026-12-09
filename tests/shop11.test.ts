@@ -55,7 +55,7 @@ describe('cattura extra: il finto router', () => {
       expect(checkAnswer(c.questions[2], victim)).toBe(true);
     });
   it('non entra nella sfida della settimana', () => {
-    expect(CAPTURES.some((c) => c.id === 'arp')).toBe(false);
-    for (let w = 1; w <= 52; w++) expect(weeklyPlan(`2027-W${String(w).padStart(2, '0')}`).pcap).not.toBe('arp');
+    expect(CAPTURES.map((c) => String(c.id))).not.toContain('arp');
+    for (let w = 1; w <= 52; w++) expect(String(weeklyPlan(`2027-W${String(w).padStart(2, '0')}`).pcap)).not.toBe('arp');
   });
 });
