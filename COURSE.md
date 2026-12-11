@@ -626,3 +626,12 @@ Prima partita automatica completa: 134 missioni giocate dall'interfaccia, nessun
 | Privacy | Stanno in una chiave a parte del dispositivo: non entrano nel backup né nella sincronizzazione, non contengono il nome né i comandi scritti. Spegnerle le cancella. Un riepilogo anonimo (solo conteggi) si può copiare a mano per chi tiene un corso; l'app non invia nulla. |
 
 Le soluzioni delle missioni sono passate da `tests/walkthrough.test.ts` a `tests/solutions.ts`, condivise tra test e partita automatica.
+
+## Aggiunto nella 1.57 (revisione: perché si fa ogni compito)
+
+- **Briefing in ogni compito** (442, tutte le campagne): un riquadro "🎯 Perché lo fai e cosa cercare", aperto finché il compito non è risolto, con tre parti:
+  - *Perché lo fai*: a cosa serve quel comando in un lavoro vero;
+  - *Cosa guardare*: come leggere l'output, senza dare la risposta;
+  - *Cosa deve insospettirti*: i segnali di intrusione o di errore di configurazione da riconoscere (quando ci sono).
+- **Lezione H1 "Una catena di montaggio"**: un paragrafo di Vex su cosa si cerca in un registro (chi, quanto, cosa, con che esito, quando).
+- **Test**: ogni compito di ogni capitolo deve avere il briefing; il briefing non deve contenere la risposta e non deve essere una frase di circostanza.

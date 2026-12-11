@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { CHAPTERS } from '../src/content';
 import { BRIEFS, briefKey } from '../src/content/briefs';
 
-/** capitoli già rivisti: ogni compito deve avere il suo briefing */
-const DONE = ['chH1', 'chH0', 'chH2', 'chH3', 'chH4', 'chH5', 'ch01', 'chF', 'ch02', 'ch03', 'ch04', 'chAM', 'ch05', 'ch06', 'chPY', 'ch07', 'ch08', 'chSOC', 'ch09', 'ch10', 'ch11', 'chEH', 'chPT', 'ch12', 'chDF', 'chIA', 'chWL', 'chDS', 'chGV', 'chSJ'];
 
 describe('briefing dei compiti', () => {
   const tasks = CHAPTERS.flatMap((ch) => ch.missions.flatMap((m) => m.steps.flatMap((s) => (s.kind === 'task' ? [{ ch: ch.id, m: m.id, s }] : []))));
@@ -13,8 +11,8 @@ describe('briefing dei compiti', () => {
     expect(Object.keys(BRIEFS).filter((k) => !keys.has(k))).toEqual([]);
   });
 
-  it('nei capitoli rivisti ogni compito ha il briefing', () => {
-    const missing = tasks.filter((t) => DONE.includes(t.ch) && !t.s.brief).map((t) => briefKey(t.m, t.s.title));
+  it('ogni compito di ogni capitolo ha il briefing', () => {
+    const missing = tasks.filter((t) => !t.s.brief).map((t) => briefKey(t.m, t.s.title));
     expect(missing).toEqual([]);
   });
 
