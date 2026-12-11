@@ -137,6 +137,18 @@ Questa si chiama **information disclosure** (rivelazione di informazioni). La co
       xp: 200,
       steps: [
         {
+          kind: 'lesson',
+          since: 31,
+          title: 'Quello che il sito dice senza volerlo',
+          body: `@nyx: Un sito web non manda al browser solo quello che vedi sullo schermo. Manda **tutto il codice** della pagina, e accanto alla pagina ci sono file pensati per i programmi, non per le persone. Chi controlla la sicurezza di un sito comincia sempre da qui, perché è gratis, non disturba il server e non lascia tracce sospette nei suoi log: è la stessa richiesta di un visitatore qualsiasi.
+
+Due posti da guardare per primi:
+- **I commenti nell'HTML.** Si scrivono tra \`<!--\` e \`-->\`. Il browser non li disegna, ma sono dentro il codice che arriva a chiunque. Gli sviluppatori ci lasciano promemoria per sé stessi ("togliere il link al pannello", "password di prova: ...") e poi se ne dimenticano.
+- **Il file \`/robots.txt\`.** Dice ai motori di ricerca quali pagine non indicizzare. Non protegge niente: è un cartello letto da chiunque. E spesso elenca proprio le cartelle che il proprietario considera delicate.
+
+Quello che trovi qui è informazione, non ancora un attacco: un percorso, un nome utente, una versione. Ma è il materiale con cui un attaccante decide dove provare. Per questo, nel report, ogni informazione regalata così va segnalata, anche se "da sola non fa niente".`,
+        },
+        {
           kind: 'task',
           title: 'Il commento dimenticato',
           body: `Nell'HTML i commenti si scrivono così: \`<!-- testo -->\`. Il browser non li mostra, ma sono lì, nel codice, visibili a chiunque guardi.

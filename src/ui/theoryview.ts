@@ -48,12 +48,12 @@ export function sectionBody(chId: string, idx: number): string {
 export function inlineTheoryHtml(chId: string, idx: number): string {
   const s = sectionOf({ chId, idx });
   if (!s) return '';
-  return `<details class="th-inline" open>
-    <summary><span class="th-inline-k">📖 Manuale del Runner · ${esc(code(chId))}</span><span class="th-inline-t">${esc(s.title)}</span></summary>
+  return `<section class="th-inline">
+    <h3 class="th-inline-h"><span class="th-inline-k">📖 Manuale del Runner · ${esc(code(chId))}</span><span class="th-inline-t">${esc(s.title)}</span></h3>
     <div class="th-inline-body">${sectionBody(chId, idx)}${relatedHtml(chId, idx)}
       <button class="th-open" data-theory="${chId}#${idx}">Apri la dispensa completa del capitolo ▸</button>
     </div>
-  </details>`;
+  </section>`;
 }
 
 /** La dispensa completa di un capitolo. */

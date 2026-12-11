@@ -21,6 +21,8 @@ export interface LessonStep {
   scheda?: string;
   /** versione dei contenuti in cui il passo è stato aggiunto (per spostare i progressi salvati) */
   since?: number;
+  /** la spiegazione degli esercizi che seguono questa lezione (fino alla lezione successiva) */
+  preps?: { title: string; brief: Brief }[];
 }
 
 export interface TaskStep {

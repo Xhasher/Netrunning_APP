@@ -201,6 +201,26 @@ Riceverai un errore. È voluto: guarda quale.`,
       xp: 200,
       steps: [
         {
+          kind: 'lesson',
+          since: 31,
+          title: 'Che cos\'è un audit dei permessi',
+          body: `@nyx: Su un sistema Linux ogni file ha un **proprietario** e delle **regole d'accesso**: chi può leggerlo, chi può modificarlo, chi può eseguirlo. Un **audit dei permessi** è il controllo di queste regole, file per file, confrontando come sono con come **dovrebbero** essere.
+
+Perché conta così tanto? Perché la maggior parte dei danni, su un server, non arriva da attacchi geniali ma da **regole troppo larghe**:
+- un file con le password leggibile da qualsiasi utente: chi entra con un account qualsiasi le legge;
+- uno script che il sistema esegue da solo, modificabile da tutti: chi lo modifica decide cosa farà il sistema;
+- una cartella in cui chiunque può scrivere: un attaccante ci lascia i suoi programmi.
+
+Il lavoro si fa sempre in due tempi. Prima **si guarda** tutto, senza cambiare niente: \`ls -la\` mostra, per ogni file, i permessi (la prima colonna), il proprietario e il gruppo (terza e quarta), la dimensione, la data e il nome. Poi **si giudica** e solo alla fine si corregge, lasciando traccia di ogni modifica.
+
+\`\`\`
+-rw-r--r--  1 mama  mama   812  nov 12 09:14  menu.txt
+ └ permessi   └ proprietario e gruppo        └ nome
+\`\`\`
+
+Nelle prossime lezioni impari a leggere quelle nove lettere una per una. Per ora, mentre scorri l'elenco, chiediti per ogni file: **cosa contiene?** e **chi dovrebbe poterlo toccare?**`,
+        },
+        {
           kind: 'task',
           title: 'Il lavoro',
           body: `Il pomeriggio dopo. Mama ti ha lasciato un biglietto insieme ai file del server. Leggilo:

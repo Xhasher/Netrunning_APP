@@ -35,4 +35,29 @@ describe('briefing dei compiti', () => {
     }
     expect(bad).toEqual([]);
   });
+
+  it('ogni esercizio è spiegato nella lezione che lo precede', () => {
+    const orphan: string[] = [];
+    for (const ch of CHAPTERS)
+      for (const m of ch.missions)
+        m.steps.forEach((s, i) => {
+          if (s.kind !== 'task') return;
+          const before = m.steps.slice(0, i).reverse().find((x) => x.kind === 'lesson');
+          if (!before || before.kind !== 'lesson' || !before.preps?.some((p) => p.title === s.title)) orphan.push(briefKey(m.id, s.title));
+        });
+    expect(orphan).toEqual([]);
+  });
+});
+
+describe('lezioni aggiunte all\'inizio di una missione', () => {
+  it('i progressi salvati restano sullo stesso esercizio', async () => {
+    const { migrateProgress } = await import('../src/game/migrate');
+    const { defaultSave } = await import('../src/game/state');
+    const old = { ...defaultSave(), contentVer: 30, progress: { 'ch03-m2': 1, 'ch07-m2': 1 } };
+    const m = migrateProgress(old);
+    const ch03 = CHAPTERS.flatMap((c) => c.missions).find((x) => x.id === 'ch03-m2')!;
+    const ch07 = CHAPTERS.flatMap((c) => c.missions).find((x) => x.id === 'ch07-m2')!;
+    expect((ch03.steps[m.progress['ch03-m2']] as { title: string }).title).toBe('Ispezione');
+    expect((ch07.steps[m.progress['ch07-m2']] as { title: string }).title).toBe('robots.txt');
+  });
 });

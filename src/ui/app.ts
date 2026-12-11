@@ -1,5 +1,5 @@
 import { newlyCollected } from '../game/collection';
-import { briefHtml } from './brief';
+import { prepsHtml } from './brief';
 import { issuedCert, renderCertificate, renderStats } from './certificate';
 import { certProgress } from '../game/certificate';
 import { track as statTrack } from '../game/stats';
@@ -1435,6 +1435,7 @@ export class App {
       const refs = commandsInMarkup(step.body).filter((c) => MANPAGES[c]?.description?.length && c !== 'assign' && c !== 'script');
       if (refs.length) body += `<div class="refs">📖 Schede complete:${refs.map((c) => `<button class="chip" data-ref="${c}">${c}</button>`).join('')}</div>`;
       body += theoryForStep(r.mission.id, r.step).map((x) => inlineTheoryHtml(x.chId, x.idx)).join('');
+      body += prepsHtml(step.preps);
       actions = `<button class="next" data-act="next">Avanti ▸</button>`;
     } else if (step.kind === 'task') {
       const hints = step.hints.slice(0, r.hintLevel);
@@ -1442,7 +1443,6 @@ export class App {
       const policyNote = POLICY_NOTE[hintPolicy(r.chapter.id)];
       body = html`
         ${renderMarkup(step.body)}
-        ${step.brief ? briefHtml(step.brief, done) : ''}
         <div class="objective ${done ? 'complete' : ''}">
           <span class="o-label">${done ? '✔ COMPLETATO' : '▶ OBIETTIVO'}</span>
           <span class="o-text">${inline(step.objective)}</span>

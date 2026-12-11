@@ -635,3 +635,10 @@ Le soluzioni delle missioni sono passate da `tests/walkthrough.test.ts` a `tests
   - *Cosa deve insospettirti*: i segnali di intrusione o di errore di configurazione da riconoscere (quando ci sono).
 - **Lezione H1 "Una catena di montaggio"**: un paragrafo di Vex su cosa si cerca in un registro (chi, quanto, cosa, con che esito, quando).
 - **Test**: ogni compito di ogni capitolo deve avere il briefing; il briefing non deve contenere la risposta e non deve essere una frase di circostanza.
+
+## Aggiunto nella 1.58 (le spiegazioni stanno nelle lezioni)
+
+- **La spiegazione degli esercizi è nella lezione che li precede.** Ogni lezione finisce con "Prima dell'esercizio" (o "Prima dei prossimi N esercizi"): per ogni esercizio che segue, fino alla lezione successiva, perché lo fai, cosa guardare nel risultato e cosa deve insospettirti. L'esercizio contiene solo la consegna e l'obiettivo.
+- **Il Manuale del Runner nelle lezioni non è più un riquadro da aprire**: è una sezione normale della lezione. La dispensa completa resta consultabile dal capitolo, dalla verifica e dal Manuale.
+- **Due lezioni nuove** all'inizio delle missioni che cominciavano con un esercizio: "Che cos'è un audit dei permessi" (03 · Chiavi e serrature) e "Quello che il sito dice senza volerlo" (07 · Quello che il sito racconta). I progressi salvati restano sullo stesso esercizio.
+- **Test**: ogni esercizio deve essere spiegato nella lezione che lo precede.

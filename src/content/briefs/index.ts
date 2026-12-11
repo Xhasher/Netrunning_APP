@@ -4,7 +4,7 @@
 // e si agganciano ai compiti all'avvio. Il test tests/briefs.test.ts controlla che ogni
 // compito ne abbia uno e che nessuna chiave sia orfana.
 
-import type { Brief, Chapter } from '../../game/types';
+import type { Brief, Chapter, Step } from '../../game/types';
 import { BRIEFS_H1 } from './chH1';
 import { BRIEFS_13 } from './ch13';
 import { BRIEFS_SJ } from './chSJ';
@@ -77,4 +77,23 @@ export function applyBriefs(chapters: readonly Chapter[]): void {
   for (const ch of chapters)
     for (const m of ch.missions)
       for (const s of m.steps) if (s.kind === 'task' && !s.brief) s.brief = BRIEFS[briefKey(m.id, s.title)];
+  attachPreps(chapters);
+}
+
+/**
+ * Ogni lezione spiega gli esercizi che la seguono, fino alla lezione successiva:
+ * perché si fanno, cosa guardare, cosa deve insospettire. Così l'esercizio
+ * contiene solo la consegna, e la teoria si legge tutta prima di metterla in pratica.
+ */
+export function attachPreps(chapters: readonly Chapter[]): void {
+  for (const ch of chapters)
+    for (const m of ch.missions) {
+      let lesson: Extract<Step, { kind: 'lesson' }> | null = null;
+      for (const s of m.steps) {
+        if (s.kind === 'lesson') {
+          lesson = s;
+          lesson.preps = [];
+        } else if (s.kind === 'task' && s.brief && lesson) lesson.preps!.push({ title: s.title, brief: s.brief });
+      }
+    }
 }
