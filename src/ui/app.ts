@@ -1,4 +1,5 @@
 import { newlyCollected } from '../game/collection';
+import { briefHtml } from './brief';
 import { issuedCert, renderCertificate, renderStats } from './certificate';
 import { certProgress } from '../game/certificate';
 import { track as statTrack } from '../game/stats';
@@ -1441,6 +1442,7 @@ export class App {
       const policyNote = POLICY_NOTE[hintPolicy(r.chapter.id)];
       body = html`
         ${renderMarkup(step.body)}
+        ${step.brief ? briefHtml(step.brief, done) : ''}
         <div class="objective ${done ? 'complete' : ''}">
           <span class="o-label">${done ? '✔ COMPLETATO' : '▶ OBIETTIVO'}</span>
           <span class="o-text">${inline(step.objective)}</span>

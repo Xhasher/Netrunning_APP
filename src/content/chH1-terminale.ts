@@ -504,7 +504,16 @@ Una riga di \`portale.log\` è fatta così:
 203.0.113.66 - - [03/Dic/2045:02:51:10 +0100] "GET /admin HTTP/1.1" 404 312
 \`\`\`
 
-il primo pezzo è l'**indirizzo IP** di chi ha fatto la richiesta; poi data e ora, cosa ha chiesto, e il **codice di risposta** (200 trovato, 404 non esiste).`,
+il primo pezzo è l'**indirizzo IP** di chi ha fatto la richiesta; poi data e ora, cosa ha chiesto, e il **codice di risposta** (200 trovato, 404 non esiste).
+
+@vex: Ma cosa cerchi, esattamente? Un registro non ti dice mai "qui c'è un attacco". Ti dà migliaia di righe normali e, in mezzo, qualche riga **diversa**. Il lavoro è sapere com'è il normale, così il diverso salta fuori. Le domande che mi faccio sempre:
+- **Chi?** Gli IP che iniziano con \`10.\` sono dentro la clinica. Uno da fuori, mai visto prima, è il primo sospettato.
+- **Quanto?** Una persona apre tre o quattro pagine. Un programma che cerca punti deboli ne chiede decine in pochi secondi.
+- **Cosa?** Chi prenota una visita chiede \`/\` e \`/prenota.php\`. Chi chiede \`/admin\`, \`/.env\`, \`/backup/\` sta cercando file di configurazione e pannelli nascosti.
+- **Con che esito?** Una raffica di 404 vuol dire che sta tirando a indovinare. Il 200 in mezzo ai 404 è la porta che ha trovato aperta.
+- **Quando?** Alle tre di notte la clinica è chiusa: chi lavora a quell'ora sul portale?
+
+Nel registro degli accessi al server (\`auth.log\`) le domande sono le stesse, con due parole chiave: \`Failed\` (tentativo fallito) e \`Accepted\` (entrato). Tanti \`Failed\` e poi un \`Accepted\` vogliono dire una password indovinata; un \`Accepted\` al primo colpo, da un IP sconosciuto, vuol dire una password che qualcuno **conosceva già**.`,
         },
         {
           kind: 'task',

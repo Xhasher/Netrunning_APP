@@ -1,0 +1,30 @@
+// Briefing dei compiti: per ogni esercizio, PERCHÉ lo fai (quale domanda dell'indagine
+// risolve), COSA GUARDARE nell'output e, quando c'entra, COSA DEVE INSOSPETTIRTI.
+// Si scrivono qui, capitolo per capitolo, con chiave "idMissione|titolo del compito",
+// e si agganciano ai compiti all'avvio. Il test tests/briefs.test.ts controlla che ogni
+// compito ne abbia uno e che nessuna chiave sia orfana.
+
+import type { Brief, Chapter } from '../../game/types';
+import { BRIEFS_H1 } from './chH1';
+import { BRIEFS_H5 } from './chH5';
+import { BRIEFS_H4 } from './chH4';
+import { BRIEFS_H3 } from './chH3';
+import { BRIEFS_H2 } from './chH2';
+import { BRIEFS_H0 } from './chH0';
+
+export const BRIEFS: Record<string, Brief> = {
+  ...BRIEFS_H1,
+  ...BRIEFS_H5,
+  ...BRIEFS_H4,
+  ...BRIEFS_H3,
+  ...BRIEFS_H2,
+  ...BRIEFS_H0,
+};
+
+export const briefKey = (missionId: string, title: string) => `${missionId}|${title}`;
+
+export function applyBriefs(chapters: readonly Chapter[]): void {
+  for (const ch of chapters)
+    for (const m of ch.missions)
+      for (const s of m.steps) if (s.kind === 'task' && !s.brief) s.brief = BRIEFS[briefKey(m.id, s.title)];
+}

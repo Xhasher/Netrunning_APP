@@ -53,6 +53,18 @@ export interface TaskStep {
   success: Markup;
   /** soluzione di riferimento (per i test) */
   solve?: string[];
+  /** briefing: perché si fa, cosa guardare, cosa deve insospettire (vedi content/briefs) */
+  brief?: Brief;
+}
+
+/** Il briefing di un compito: lo scopo nell'indagine, prima di eseguire il comando. */
+export interface Brief {
+  /** perché lo fai: quale domanda dell'indagine risolve questo comando */
+  why: Markup;
+  /** cosa guardare nell'output, senza dare la risposta */
+  look: Markup;
+  /** cosa deve insospettirti: segnali di intrusione o di errore, quando c'entrano */
+  red?: Markup[];
 }
 
 export interface QuizStep {

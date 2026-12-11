@@ -4346,3 +4346,16 @@ html.term-carta[class*='pcol-'] .p-user, html.term-carta[class*='pcol-'] .p-path
   .cert-sheet .cs-title, .cert-sheet .cs-kicker, .cert-sheet .cs-code code, .cs-facts b { color: #000; }
   .cert-sheet .cs-pre, .cert-sheet .cs-note, .cs-facts span, .cert-sheet .cs-code span { color: #333; }
 }
+
+/* ---------------------------------------------------------------- briefing dei compiti */
+.brief { border: 1px solid var(--line); border-left: 3px solid var(--blue); background: var(--bg-2); margin: 12px 0; padding: 0 12px 4px; }
+.brief > summary { cursor: pointer; padding: 10px 0; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.06em; color: var(--blue); text-transform: uppercase; }
+.brief .br-sec { margin: 0 0 10px; }
+.brief .br-sec p { margin: 4px 0; }
+.brief .br-h { display: block; font-weight: 700; font-size: 0.82rem; color: var(--text); margin-bottom: 2px; }
+.brief .br-why .br-h { color: var(--cyan); }
+.brief .br-look .br-h { color: var(--green); }
+.brief .br-red { border-top: 1px dashed var(--line); padding-top: 8px; }
+.brief .br-red .br-h { color: var(--pink); }
+.brief .br-red ul { margin: 4px 0 0; padding-left: 18px; }
+.brief .br-red li { margin: 3px 0; }

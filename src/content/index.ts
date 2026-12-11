@@ -1,4 +1,5 @@
 import type { CampaignId, Chapter, Mission, PlannedChapter } from '../game/types';
+import { applyBriefs } from './briefs';
 import { CH01 } from './ch01-terminale';
 import { CH02 } from './ch02-reti';
 import { CH03 } from './ch03-linux';
@@ -103,6 +104,7 @@ for (const ch of ETHICAL)
         s.title = s.title.replace(/^Nyx spiega/, 'Vex spiega');
         s.body = s.body.replace(/^@nyx:/gm, '@vex:');
       }
+applyBriefs(CHAPTERS);
 rebalanceQuizzes(CHAPTERS);
 shuffleQuizOptions(CHAPTERS);
 
