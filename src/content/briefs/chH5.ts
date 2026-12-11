@@ -33,7 +33,7 @@ export const BRIEFS_H5: Record<string, Brief> = {
     look: `In \`man nmap\` cerca la sezione sulla specifica delle porte (\`PORT SPECIFICATION\`), dove si spiega come indicare un intervallo. Poi, nell'output della scansione, conta le righe \`open\` e confrontale con quelle del capitolo H2.`,
   },
   'chH5-m2|La vulnerabilità': {
-    why: `Un codice **CVE** identifica una vulnerabilità pubblica e verificata. Citarne una in un report vuol dire affermare un fatto controllabile da chiunque. Se non esiste, chi vuole screditare il tuo lavoro ha in mano l'errore perfetto. Ogni CVE suggerito da un'IA si controlla nel database prima di scriverlo.`,
+    why: `Un codice **CVE** identifica una vulnerabilità pubblica e verificata. Citarne una in un report vuol dire affermare un fatto controllabile da chiunque. Se il codice è falso, chi vuole screditare il tuo lavoro ha in mano l'errore perfetto. Ogni CVE suggerito da un'IA si controlla nel database prima di scriverlo.`,
     look: `\`cve\` cerca nel database del laboratorio le vulnerabilità di un prodotto e di una versione. Confronta l'elenco con il codice citato dall'IA: c'è o non c'è? Se l'elenco è vuoto, nessuno ha mai registrato vulnerabilità per quella versione.`,
     red: ['Un CVE citato con sicurezza ma senza link a una fonte: va sempre verificato.'],
   },
