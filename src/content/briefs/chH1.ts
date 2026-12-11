@@ -1,7 +1,9 @@
 // Briefing del capitolo H1 · Il terminale di chi indaga (la copia del server della clinica).
 import type { Brief } from '../../game/types';
+import { chainBriefs } from './chain';
 
 export const BRIEFS_H1: Record<string, Brief> = {
+  ...chainBriefs('chH1-m6', { deep: 'referti', mid: 'clinica', top: 'archivio', root: 'ghostline', note: 'nota.txt', index: 'indice.txt' }),
   // ------------------------------------------------------------------ H1.1
   'chH1-m1|L\'autorizzazione': {
     why: `Ogni indagine parte da una domanda legale: **chi ti ha dato il permesso, e per fare cosa?** Senza autorizzazione scritta, aprire i file di un server è un reato (accesso abusivo a sistema informatico). Con l'autorizzazione, le stesse azioni diventano un lavoro, e le prove che trovi valgono anche davanti a un giudice.`,
@@ -30,43 +32,6 @@ export const BRIEFS_H1: Record<string, Brief> = {
   'chH1-m1|Il manuale': {
     why: `Nessuno ricorda tutte le opzioni di tutti i comandi, e in un'indagine non c'è sempre qualcuno a cui chiedere. Saper leggere \`man\` vuol dire essere autonomi. In questo caso cerchi l'opzione che ordina per **data**: ti servirà per mettere in cima i file modificati più di recente, cioè quelli che l'attaccante potrebbe aver toccato.`,
     look: `Nel manuale scorri con le frecce (o spazio) fino alle opzioni: ogni riga comincia con un trattino e una lettera. Cerca le parole *time* o *modification*. Esci con \`q\`.`,
-  },
-
-  // ------------------------------------------------------------------ H1.6
-  'chH1-m6|Tre cartelle in un colpo': {
-    why: `Le prove di un'indagine stanno spesso in profondità, cartelle dentro cartelle. Scrivere il percorso intero in un solo \`cd\` è più veloce e, soprattutto, ti fa vedere tutta la strada: sai sempre dove sei rispetto alla home.`,
-    look: `Dopo il comando guarda il **prompt**: deve mostrare l'intero percorso fino a \`referti\`. Se compare un errore, controlla l'ortografia di ogni pezzo: basta una lettera sbagliata e il percorso non esiste.`,
-  },
-  'chH1-m6|Due passi indietro': {
-    why: `Mentre indaghi ti sposti di continuo tra le cartelle di un caso. \`../..\` ti fa risalire di due livelli in un colpo, senza dover riscrivere il percorso dall'inizio.`,
-    look: `Conta i livelli nel prompt prima e dopo: da \`.../clinica/referti\` devi arrivare a \`.../archivio\`. Ogni \`..\` toglie un pezzo dalla fine del percorso.`,
-  },
-  'chH1-m6|Uno dopo l\'altro': {
-    why: `Il \`;\` mette più comandi su una riga: utile quando una sequenza è sempre la stessa (torna a casa, poi guarda). Imparalo per riconoscerlo, perché lo vedrai anche nei comandi lasciati da chi attacca.`,
-    look: `Guarda che l'elenco mostri il contenuto di \`ghostline/archivio\`: il secondo comando è partito **dalla home**, dove ti ha portato il primo.`,
-    red: [
-      'Nei log, una riga con molti comandi uniti da `;` (scarica, rendi eseguibile, avvia) è tipica di chi entra e installa qualcosa in fretta.',
-    ],
-  },
-  'chH1-m6|Sbagliare apposta': {
-    why: `Su un server vero un \`cd\` fallito seguito da un comando distruttivo (per esempio una cancellazione) lo esegue **nella cartella sbagliata**. \`&&\` esiste per questo: il secondo comando parte solo se il primo è riuscito. Lo provi sbagliando di proposito, così vedi la protezione all'opera.`,
-    look: `Deve comparire **solo** l'errore di \`cd\`, e nessun elenco di file: segno che \`ls\` non è partito. Con \`pwd\` puoi confermare che sei rimasto dov'eri.`,
-  },
-  'chH1-m6|Entra e leggi': {
-    why: `Entrare in una cartella e leggere subito un file è un'azione che farai mille volte. Con \`&&\` la lettura parte solo se sei davvero arrivato nel posto giusto: non leggi per errore un file con lo stesso nome in un'altra cartella.`,
-    look: `Il contenuto di \`nota.txt\` deve comparire sotto il comando. Leggilo: ti dice cosa fare dopo. Nota che \`cat\` ha usato un percorso **relativo**, partendo dalla cartella in cui ti ha portato \`cd\`.`,
-  },
-  'chH1-m6|Sali e guarda': {
-    why: `Salire di un livello e guardarsi intorno è il modo di orientarsi quando non sai dove sta un file: vedi cosa c'è accanto alla cartella da cui vieni.`,
-    look: `Nell'elenco devi riconoscere la cartella da cui sei appena uscito (\`referti\`) e gli altri file dello stesso livello.`,
-  },
-  'chH1-m6|Torna e verifica': {
-    why: `Spostarsi e poi controllare dove sei è un'abitudine da prendere subito: chi indaga non lavora mai "a memoria" sulla cartella corrente, perché un errore lì rovina tutto quello che viene dopo.`,
-    look: `\`pwd\` stampa il percorso completo: deve finire con \`ghostline\`, due livelli sopra \`clinica\`.`,
-  },
-  'chH1-m6|Tre comandi, una riga': {
-    why: `È la prova finale: una sequenza completa (entra, leggi, torna) che si ferma da sola al primo errore. Così lavorano i professionisti sulle prove: nessun comando parte in un posto inatteso.`,
-    look: `Devi vedere il contenuto di \`indice.txt\` e poi il prompt di nuovo sulla home (\`~\`). Se il primo \`cd\` fallisce, non deve comparire nient'altro che l'errore.`,
   },
 
   // ------------------------------------------------------------------ H1.2
