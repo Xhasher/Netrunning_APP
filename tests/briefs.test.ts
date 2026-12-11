@@ -3,7 +3,7 @@ import { CHAPTERS } from '../src/content';
 import { BRIEFS, briefKey } from '../src/content/briefs';
 
 /** capitoli già rivisti: ogni compito deve avere il suo briefing */
-const DONE = ['chH1', 'chH0', 'chH2', 'chH3', 'chH4', 'chH5', 'ch01', 'chF', 'ch02', 'ch03', 'ch04', 'chAM', 'ch05', 'ch06', 'chPY', 'ch07', 'ch08', 'chSOC', 'ch09', 'ch10', 'ch11', 'chEH', 'chPT', 'ch12'];
+const DONE = ['chH1', 'chH0', 'chH2', 'chH3', 'chH4', 'chH5', 'ch01', 'chF', 'ch02', 'ch03', 'ch04', 'chAM', 'ch05', 'ch06', 'chPY', 'ch07', 'ch08', 'chSOC', 'ch09', 'ch10', 'ch11', 'chEH', 'chPT', 'ch12', 'chDF', 'chIA'];
 
 describe('briefing dei compiti', () => {
   const tasks = CHAPTERS.flatMap((ch) => ch.missions.flatMap((m) => m.steps.flatMap((s) => (s.kind === 'task' ? [{ ch: ch.id, m: m.id, s }] : []))));
