@@ -6,6 +6,7 @@
 
 import type { Brief, Chapter } from '../../game/types';
 import { BRIEFS_H1 } from './chH1';
+import { BRIEFS_WL } from './chWL';
 import { BRIEFS_IA } from './chIA';
 import { BRIEFS_DF } from './chDF';
 import { BRIEFS_12 } from './ch12';
@@ -34,6 +35,7 @@ import { BRIEFS_H0 } from './chH0';
 
 export const BRIEFS: Record<string, Brief> = {
   ...BRIEFS_H1,
+  ...BRIEFS_WL,
   ...BRIEFS_IA,
   ...BRIEFS_DF,
   ...BRIEFS_12,
