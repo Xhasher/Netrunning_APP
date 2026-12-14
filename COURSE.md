@@ -654,3 +654,11 @@ Basato sulla ricerca sull'apprendimento: Dunlosky e colleghi (2013) su ripasso a
 - **Come si studia in questo gioco.** Una lezione all'inizio della prima missione di ogni campagna spiega il metodo: provare a ricordare invece di rileggere, piccoli pezzi seguiti da pratica, immagini, chiedersi "perché?", spiegare a voce alta, ripasso distanziato con Memoria, verifiche che mescolano argomenti vecchi e nuovi.
 - **Progressi salvati.** Chi era a metà di una missione riprende dallo stesso esercizio.
 - **Test**: ogni esercizio con spiegazione ha subito prima la sua lezione; meno del 3% delle lezioni supera la lunghezza massima; ogni comando ha la sua immagine.
+
+## Aggiunto nella 1.60 (analogie anche per i concetti)
+
+- **🔦 In parole povere per 179 concetti**, oltre ai 72 comandi: dal sistema operativo al kernel, da porte, DNS e TCP a hash, cifratura, chiave pubblica e privata, fino a phishing, SQL injection, SIEM, catena di custodia e prompt injection. Ogni concetto ha un'immagine della vita di tutti i giorni (il DNS è la rubrica telefonica, l'hash è un'impronta digitale, il minimo privilegio è dare all'idraulico solo la chiave del bagno).
+- **Nella lezione giusta**: in ogni campagna l'immagine compare una volta sola, subito dopo il paragrafo della prima lezione che nomina il concetto, con il nome del concetto nel titolo del riquadro. Al massimo due per lezione; mai dentro gli avvisi, i blocchi di codice o tra una frase con i due punti e quello che introduce. Le parole con più significati (porta, rete, dominio, percorso) si riconoscono solo nel senso tecnico.
+- **Nel glossario**: la finestrella che si apre toccando una parola, e la pagina del glossario nel Manuale, mostrano la definizione e sotto l'immagine.
+- **I passi delle missioni non cambiano**: si aggiunge solo testo, quindi i progressi salvati restano dove sono.
+- **Test**: ogni analogia è legata a un termine del glossario, compare una volta per campagna e mai dentro il codice; la campagna principale ne tocca più dell'85%.

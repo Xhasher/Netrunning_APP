@@ -7,6 +7,7 @@ export function studyLesson(since: number): LessonStep {
   return {
     kind: 'lesson',
     since,
+    noAnalogies: true,
     title: 'Come si studia in questo gioco',
     body: `Prima di accendere il deck, una cosa su **come** imparerai, fuori dalla storia. Qui ti verranno spiegate cose che non hai mai visto: comandi, reti, attacchi. Non serve essere portati. Serve studiarle nel modo giusto, e il modo giusto non è quello che pensano quasi tutti.
 

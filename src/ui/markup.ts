@@ -77,9 +77,11 @@ export function renderMarkup(src: string): string {
       html.push(`<div class="callout warn"><span class="ico">⚠</span><div>${inline(trimmed.slice(3))}</div></div>`);
       continue;
     }
-    if (trimmed.startsWith('~~ ')) {
+    if (trimmed.startsWith('~~ ') || trimmed.startsWith('~~[')) {
       flush();
-      html.push(`<div class="callout analog"><span class="ico">🔦</span><div><b class="analog-h">In parole povere</b> ${inline(trimmed.slice(3))}</div></div>`);
+      const lab = /^~~\[([^\]]+)\] /.exec(trimmed);
+      const rest = lab ? trimmed.slice(lab[0].length) : trimmed.slice(3);
+      html.push(`<div class="callout analog"><span class="ico">🔦</span><div><b class="analog-h">In parole povere${lab ? ` · ${escapeHtml(lab[1])}` : ''}</b> ${inline(rest)}</div></div>`);
       continue;
     }
     if (trimmed.startsWith('?! ')) {

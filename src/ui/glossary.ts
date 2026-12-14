@@ -2,6 +2,8 @@
 // toccabile e mostra la definizione in una finestrella in basso.
 
 import { GLOSSARY, type GlossaryEntry } from '../content/glossary';
+import { ANALOGIE_CONCETTI } from '../content/analogie-concetti';
+import { inline } from './markup';
 
 const byForm = new Map<string, GlossaryEntry>();
 for (const e of GLOSSARY) for (const f of [e.term, ...(e.aliases ?? [])]) byForm.set(f.toLowerCase(), e);
@@ -79,6 +81,13 @@ export function showDefinition(term: string): void {
   x.textContent = '✕';
   x.onclick = closePop;
   pop.append(x, t, d);
+  const an = ANALOGIE_CONCETTI[e.term];
+  if (an) {
+    const a = document.createElement('p');
+    a.className = 'gl-analog';
+    a.innerHTML = `<b>🔦 In parole povere</b> ${inline(an)}`;
+    pop.append(a);
+  }
   document.body.appendChild(pop);
 }
 
@@ -115,7 +124,7 @@ export function glossaryHtml(): string {
   const list = [...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term, 'it', { sensitivity: 'base' }));
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
   return `<input class="mem-input gl-search" type="search" placeholder="Cerca un termine..." autocapitalize="off" autocomplete="off" spellcheck="false" />
-    <dl class="recap gl-list">${list.map((e) => `<div data-q="${esc((e.term + ' ' + (e.aliases ?? []).join(' ') + ' ' + e.def).toLowerCase())}"><dt>${esc(e.term)}</dt><dd>${esc(e.def)}</dd></div>`).join('')}</dl>`;
+    <dl class="recap gl-list">${list.map((e) => `<div data-q="${esc((e.term + ' ' + (e.aliases ?? []).join(' ') + ' ' + e.def).toLowerCase())}"><dt>${esc(e.term)}</dt><dd>${esc(e.def)}${ANALOGIE_CONCETTI[e.term] ? `<span class="gl-analog"><b>🔦 In parole povere</b> ${inline(ANALOGIE_CONCETTI[e.term])}</span>` : ''}</dd></div>`).join('')}</dl>`;
 }
 
 export function bindGlossarySearch(root: HTMLElement): void {

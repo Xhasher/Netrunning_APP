@@ -39,6 +39,7 @@ import { addExtra } from './ex-extra';
 import { NETDIAG_MISSION, TEXTTOOLS_MISSION } from './ch-pratica';
 import { addSchede } from './schede';
 import { segmentLessons } from './segment';
+import { addConceptAnalogies } from './concetti';
 import { addExtraQuizzes, shuffleQuizOptions } from './quiz-extra';
 import { rebalanceQuizzes } from './quiz-fix';
 import { addMoreQuizzes } from './quiz-more';
@@ -109,6 +110,9 @@ applyBriefs(CHAPTERS);
 rebalanceQuizzes(CHAPTERS);
 shuffleQuizOptions(CHAPTERS);
 segmentLessons(CHAPTERS);
+// dopo la divisione delle lezioni: aggiunge solo testo, i passi restano gli stessi
+addConceptAnalogies(CYBER);
+addConceptAnalogies(ETHICAL);
 
 /** Capitoli futuri di ogni campagna, mostrati nella mappa come "in arrivo". */
 export const PLANNED_BY: Record<CampaignId, PlannedChapter[]> = { cyber: [], eh: PLANNED_EH };

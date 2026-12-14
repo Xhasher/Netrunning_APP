@@ -25,6 +25,8 @@ export interface LessonStep {
   preps?: { title: string; brief: Brief }[];
   /** passo creato dividendo una lezione lunga: 'parte' = seconda metà, 'prep' = spiegazione di un esercizio */
   auto?: 'parte' | 'prep';
+  /** niente analogie dei concetti in questa lezione (per esempio quella sul metodo di studio) */
+  noAnalogies?: boolean;
 }
 
 export interface TaskStep {
