@@ -4359,3 +4359,15 @@ html.term-carta[class*='pcol-'] .p-user, html.term-carta[class*='pcol-'] .p-path
 .prep .br-red .br-h { color: var(--pink); }
 .prep .br-red ul { margin: 4px 0 0; padding-left: 18px; }
 .brief .br-red li { margin: 3px 0; }
+
+/* "In parole povere" e "pensaci prima" */
+.callout.analog { border-left-color: var(--yellow); background: rgba(252, 238, 10, 0.05); }
+.callout.analog .analog-h { display: block; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); margin-bottom: 2px; }
+.think { border: 1px dashed var(--cyan-dim); margin: 6px 0 10px; background: rgba(0, 240, 255, 0.03); }
+.think > summary { cursor: pointer; list-style: none; padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.think > summary::-webkit-details-marker { display: none; }
+.think-q { font-weight: 600; color: var(--text); flex: 1 1 60%; }
+.think-tap { font-size: 0.75rem; color: var(--cyan); }
+.think[open] .think-tap { display: none; }
+.think-a { padding: 0 12px 8px; border-top: 1px dashed var(--line); }
+.think-a ul { margin: 6px 0 0; padding-left: 18px; }

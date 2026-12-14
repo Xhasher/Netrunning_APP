@@ -6,6 +6,7 @@
 // quando la lezione viene mostrata (content/live.ts): i blocchi che finiscono con
 // %%OUT%% vengono completati con l'output vero.
 
+import { ANALOGIE } from './analogie';
 import '../engine/manual';
 import { MANPAGES, type ManPage } from '../engine/manpages';
 import { commandsInLine, flagsInLine, optHead } from '../game/cmdparse';
@@ -90,6 +91,9 @@ export function schedaFor(name: string, avoid: readonly string[] = [], known: Re
   // 1. perché
   out.push(`@nyx: ${t ? t.why : `Ti serve uno strumento nuovo: \`${name}\`. ${p.short ? p.short.replace(/^./, (c) => c.toUpperCase()) + '.' : ''}`}`);
 
+  // 1b. un'immagine dalla vita di tutti i giorni
+  if (ANALOGIE[name]) out.push(`~~ ${ANALOGIE[name]}`);
+
   // 2. cosa fa
   out.push('**Cosa fa**', ...(t?.what ?? p.description));
 
@@ -152,7 +156,9 @@ export function schedaFor(name: string, avoid: readonly string[] = [], known: Re
 
   // 9. dal mestiere, e la cosa da ricordare
   for (const n of (p.notes ?? []).slice(0, t ? 2 : 3)) out.push(`?? ${n}`);
-  if (t) out.push(t.remember.startsWith('!! ') ? t.remember : `@nyx: ${t.remember}`);
+  // 10. la cosa da ricordare non si legge subito: prima si prova a dirla con parole proprie
+  const gist = t ? t.remember.replace(/^!! /, '') : p.short ? p.short.replace(/^./, (c) => c.toUpperCase()) + '.' : '';
+  if (gist) out.push(`?! Prima di andare avanti, prova a dirlo a voce alta con parole tue: a cosa serve \`${name}\`, e in quale situazione lo useresti?\n?= ${gist}${ANALOGIE[name] ? `\n?= Se ti aiuta, ripensa all'immagine: ${ANALOGIE[name].split(/[.:]/)[0].replace(/^./, (c) => c.toLowerCase())}.` : ''}`);
   return { kind: 'lesson', title: `Nyx spiega · ${name}`, body: out.join('\n\n'), scheda: name };
 }
 

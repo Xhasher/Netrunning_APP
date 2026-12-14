@@ -3,7 +3,8 @@
 // Scrive il file solo se PLAN_OUT è impostata; nei test normali controlla soltanto il copione.
 
 import { expect, it } from 'vitest';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { CHAPTERS, campaignOf } from '../src/content';
 import { DOCM_HASH } from '../src/content/chSOC-turno';
 import { SOLUTIONS } from './solutions';
@@ -33,5 +34,8 @@ it('copione della partita automatica', () => {
   const plan = playPlan();
   expect(plan.length).toBeGreaterThan(100);
   for (const m of plan) for (const s of m.steps) if (s.kind === 'task') expect(s.cmds?.length ?? 0, `${m.id} ${s.title}`).toBeGreaterThan(0);
-  if (process.env.PLAN_OUT) writeFileSync(process.env.PLAN_OUT, JSON.stringify(plan));
+  if (process.env.PLAN_OUT) {
+    mkdirSync(dirname(process.env.PLAN_OUT), { recursive: true });
+    writeFileSync(process.env.PLAN_OUT, JSON.stringify(plan));
+  }
 });

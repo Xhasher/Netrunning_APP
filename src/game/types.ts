@@ -23,6 +23,8 @@ export interface LessonStep {
   since?: number;
   /** la spiegazione degli esercizi che seguono questa lezione (fino alla lezione successiva) */
   preps?: { title: string; brief: Brief }[];
+  /** passo creato dividendo una lezione lunga: 'parte' = seconda metà, 'prep' = spiegazione di un esercizio */
+  auto?: 'parte' | 'prep';
 }
 
 export interface TaskStep {

@@ -54,7 +54,7 @@ describe('lezioni sui comandi', () => {
         close();
       }
     }
-    writeFileSync('/tmp/claude-0/-home-user/318dce16-3d94-59e3-baa4-390ef5172e3d/scratchpad/lezioni.txt', report.join('\n'));
+    writeFileSync(require('os').tmpdir() + '/lezioni.txt', report.join('\n'));
     expect(bad).toEqual([]);
   });
 

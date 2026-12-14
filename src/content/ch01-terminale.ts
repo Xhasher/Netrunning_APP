@@ -11,6 +11,7 @@
 //   automatico prima dell'esercizio: qui i compiti dicono cosa fare e perché, nella storia
 
 import type { Chapter } from '../game/types';
+import { studyLesson } from './metodo';
 import { CHAIN_CYBER, chainMission } from './chain';
 
 const isCmd = (name: string) => (ev: { type: string; name?: string; ok?: boolean }) =>
@@ -45,6 +46,7 @@ export const CH01: Chapter = {
 
 !! Tutto quello che fai in questo gioco è simulato: il deck, i file, la rete. Nessun comando esce dal tuo telefono. Puoi sbagliare quanto vuoi, ed è il modo giusto per imparare.`,
         },
+        studyLesson(32),
         {
           kind: 'task',
           lessonAfter: true,

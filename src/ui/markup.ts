@@ -77,6 +77,19 @@ export function renderMarkup(src: string): string {
       html.push(`<div class="callout warn"><span class="ico">⚠</span><div>${inline(trimmed.slice(3))}</div></div>`);
       continue;
     }
+    if (trimmed.startsWith('~~ ')) {
+      flush();
+      html.push(`<div class="callout analog"><span class="ico">🔦</span><div><b class="analog-h">In parole povere</b> ${inline(trimmed.slice(3))}</div></div>`);
+      continue;
+    }
+    if (trimmed.startsWith('?! ')) {
+      // "pensaci prima": una domanda, e la risposta che si apre solo dopo averci provato
+      flush();
+      const ans: string[] = [];
+      while (i + 1 < lines.length && lines[i + 1].trim().startsWith('?= ')) ans.push(lines[++i].trim().slice(3));
+      html.push(`<details class="think"><summary><span class="ico">🤔</span><span class="think-q">${inline(trimmed.slice(3))}</span><span class="think-tap">Pensaci, poi tocca per la risposta</span></summary><div class="think-a">${ans.map((a) => `<p>${inline(a)}</p>`).join('')}</div></details>`);
+      continue;
+    }
     if (trimmed.startsWith('?? ')) {
       flush();
       html.push(`<div class="callout tip"><span class="ico">◆</span><div>${inline(trimmed.slice(3))}</div></div>`);

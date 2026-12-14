@@ -38,6 +38,7 @@ import { NETDEF_MISSION } from './ch09-difese';
 import { addExtra } from './ex-extra';
 import { NETDIAG_MISSION, TEXTTOOLS_MISSION } from './ch-pratica';
 import { addSchede } from './schede';
+import { segmentLessons } from './segment';
 import { addExtraQuizzes, shuffleQuizOptions } from './quiz-extra';
 import { rebalanceQuizzes } from './quiz-fix';
 import { addMoreQuizzes } from './quiz-more';
@@ -107,6 +108,7 @@ for (const ch of ETHICAL)
 applyBriefs(CHAPTERS);
 rebalanceQuizzes(CHAPTERS);
 shuffleQuizOptions(CHAPTERS);
+segmentLessons(CHAPTERS);
 
 /** Capitoli futuri di ogni campagna, mostrati nella mappa come "in arrivo". */
 export const PLANNED_BY: Record<CampaignId, PlannedChapter[]> = { cyber: [], eh: PLANNED_EH };

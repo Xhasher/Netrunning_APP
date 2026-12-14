@@ -107,7 +107,7 @@ function build(): void {
     const lessons: { key: string; missionId: string; step: number; mi: number; terms: Set<string> }[] = [];
     ch.missions.forEach((m, mi) =>
       m.steps.forEach((s, si) => {
-        if (s.kind === 'lesson') lessons.push({ key: `${m.id}#${si}`, missionId: m.id, step: si, mi, terms: termsOf(s.body + '\n' + (m.title ?? '')) });
+        if (s.kind === 'lesson' && !s.auto) lessons.push({ key: `${m.id}#${si}`, missionId: m.id, step: si, mi, terms: termsOf(s.body + '\n' + (m.title ?? '')) });
       }),
     );
     if (!lessons.length) continue;

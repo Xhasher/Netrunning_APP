@@ -642,3 +642,15 @@ Le soluzioni delle missioni sono passate da `tests/walkthrough.test.ts` a `tests
 - **Il Manuale del Runner nelle lezioni non è più un riquadro da aprire**: è una sezione normale della lezione. La dispensa completa resta consultabile dal capitolo, dalla verifica e dal Manuale.
 - **Due lezioni nuove** all'inizio delle missioni che cominciavano con un esercizio: "Che cos'è un audit dei permessi" (03 · Chiavi e serrature) e "Quello che il sito dice senza volerlo" (07 · Quello che il sito racconta). I progressi salvati restano sullo stesso esercizio.
 - **Test**: ogni esercizio deve essere spiegato nella lezione che lo precede.
+
+## Aggiunto nella 1.59 (lezioni a piccoli pezzi e metodo di studio)
+
+Basato sulla ricerca sull'apprendimento: Dunlosky e colleghi (2013) su ripasso attivo e ripetizione distanziata, il principio di segmentazione di Mayer, gli esempi svolti di Sweller, le analogie e il pretesting.
+
+- **Lezioni spezzate.** Le lezioni più lunghe di circa 370 parole sono divise in due parti, "(1/2)" e "(2/2)", in un punto dove cambia argomento. Le lezioni sono passate da 433 a 668; la più lunga è passata da circa 1000 a circa 490 parole.
+- **"Cosa farai".** Quando la lezione prima di un esercizio è già piena, la spiegazione dell'esercizio (perché lo fai, cosa guardare, cosa deve insospettirti) ha una sua piccola lezione subito prima. Ogni lezione spiega al massimo un esercizio.
+- **🔦 In parole povere.** Ognuno dei 72 comandi spiegati ha un'immagine della vita di tutti i giorni (`grep` è l'evidenziatore, `|` è la catena di montaggio, `chmod` è il mazzo di chiavi).
+- **🤔 Pensaci, poi tocca.** Alcune risposte sono nascoste finché non provi a darle tu: a cosa serve l'esercizio, cosa ti farebbe sospettare un attacco, e alla fine di ogni comando "dillo con parole tue". La frase da ricordare compare solo lì.
+- **Come si studia in questo gioco.** Una lezione all'inizio della prima missione di ogni campagna spiega il metodo: provare a ricordare invece di rileggere, piccoli pezzi seguiti da pratica, immagini, chiedersi "perché?", spiegare a voce alta, ripasso distanziato con Memoria, verifiche che mescolano argomenti vecchi e nuovi.
+- **Progressi salvati.** Chi era a metà di una missione riprende dallo stesso esercizio.
+- **Test**: ogni esercizio con spiegazione ha subito prima la sua lezione; meno del 3% delle lezioni supera la lunghezza massima; ogni comando ha la sua immagine.

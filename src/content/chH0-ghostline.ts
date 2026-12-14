@@ -5,6 +5,7 @@
 // del terminale (whoami, ls, cat, cd, pwd) si imparano qui, dal lato di chi esplora.
 
 import type { ShellEvent } from '../engine/types';
+import { studyLesson } from './metodo';
 import type { Shell } from '../engine/shell';
 import type { Chapter, PlannedChapter } from '../game/types';
 
@@ -89,6 +90,7 @@ La parte nera in basso si chiama **terminale**: lì scrivi un **comando**, premi
 
 !! Tutto quello che succede in questo gioco è simulato: il deck, i file, le reti, i bersagli. Nessun comando esce dal tuo telefono. Puoi sbagliare quanto vuoi.`,
         },
+        studyLesson(32),
         {
           kind: 'task',
           since: V,
