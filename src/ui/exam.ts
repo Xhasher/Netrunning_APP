@@ -72,7 +72,7 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
     const e = EXAMS[k];
     return `
       <button class="opcard exam-card ${enabled ? '' : 'locked'}" data-exam="${k}" ${enabled ? '' : 'disabled'}>
-        <span class="op-top"><span class="op-code">${k === 'pratico' ? `${e.count} SFIDE` : `${e.count} DOMANDE`} · ${e.minutes} MIN · SOGLIA ${e.pass}%</span></span>
+        <span class="op-top"><span class="op-code">${k === 'pratico' ? `${e.count} sfide` : `${e.count} domande`} · ${e.minutes} min · soglia ${e.pass}%</span></span>
         <span class="op-title">${e.title}</span>
         <span class="op-client">${e.blurb}${note ? ` <em>${note}</em>` : ''}</span>
         <span class="ex-hist">${historyHtml(save, k)}</span>
@@ -93,7 +93,7 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
         .map((k) => {
           const e = EXAMS[k];
           return `<div class="opcard exam-card cert-card">
-            <span class="op-top"><span class="op-code">${e.count} DOMANDE · ${e.minutes} MIN · ${e.scale ? `SOGLIA ${e.scale[2]}/${e.scale[1]}` : `SOGLIA ${e.pass}%`}</span></span>
+            <span class="op-top"><span class="op-code">${e.count} domande · ${e.minutes} min · ${e.scale ? `soglia ${e.scale[2]}/${e.scale[1]}` : `soglia ${e.pass}%`}</span></span>
             <span class="op-title">${e.title}</span>
             <span class="op-client">${e.blurb}</span>
             <span class="ex-hist">${historyHtml(save, k)}</span>
@@ -267,6 +267,10 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
       </div>`;
     if (isP) mountPbq(box, pst[cur], updCount);
     box.scrollIntoView({ block: 'start' });
+    // sul telefono la griglia è una riga che scorre: tiene in vista la domanda corrente
+    const grid = box.querySelector<HTMLElement>('.ex-grid');
+    const curBtn = grid?.querySelector<HTMLElement>('.ex-n.cur');
+    if (grid && curBtn && grid.scrollWidth > grid.clientWidth) grid.scrollLeft = curBtn.offsetLeft - grid.offsetLeft - grid.clientWidth / 2 + curBtn.offsetWidth / 2;
   };
 
   const finish = (timeUp: boolean) => {

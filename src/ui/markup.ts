@@ -2,13 +2,13 @@ import { portraitSvg } from './portraits';
 // Trasforma il mini-markdown delle lezioni in HTML (vedi game/types.ts).
 
 const SPEAKERS: Record<string, { name: string; cls: string }> = {
-  nyx: { name: 'NYX', cls: 'nyx' },
-  rook: { name: 'ROOK', cls: 'rook' },
-  mama: { name: 'MAMA', cls: 'mama' },
-  luca: { name: 'LUCA', cls: 'luca' },
-  vex: { name: 'VEX', cls: 'vex' },
-  juno: { name: 'JUNO', cls: 'juno' },
-  sato: { name: 'AVV. SATO', cls: 'sato' },
+  nyx: { name: 'Nyx', cls: 'nyx' },
+  rook: { name: 'Rook', cls: 'rook' },
+  mama: { name: 'Mama', cls: 'mama' },
+  luca: { name: 'Luca', cls: 'luca' },
+  vex: { name: 'Vex', cls: 'vex' },
+  juno: { name: 'Juno', cls: 'juno' },
+  sato: { name: 'Avv. Sato', cls: 'sato' },
 };
 
 function escapeHtml(s: string): string {

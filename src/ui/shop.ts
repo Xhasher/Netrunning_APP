@@ -33,11 +33,9 @@ function left(p: Period): string {
 export function contractsStrip(s: SaveData): string {
   const list = activeContracts(s, 'd');
   const done = list.filter((d) => isDone(s, d)).length;
-  return `<button class="cstrip" data-act="contracts">
-      <span class="cs-k">INCARICHI DI OGGI</span>
-      <span class="cs-dots">${list.map((d) => `<i class="${isDone(s, d) ? 'on' : ''}"></i>`).join('')}</span>
-      <span class="cs-n">${done}/${list.length}</span>
-      <span class="cs-cr">${cr(balance(s))}</span>
+  return `<button class="cstrip" data-act="contracts" aria-label="Incarichi di oggi: ${done} su ${list.length}. ${balance(s)} crediti">
+      <span class="cs-dots" aria-hidden="true">${list.map((d) => `<i class="${isDone(s, d) ? 'on' : ''}"></i>`).join('')}</span>
+      <span><b>Incarichi ${done}/${list.length}</b><small>${cr(balance(s))}</small></span>
     </button>`;
 }
 
@@ -69,7 +67,7 @@ export function renderContracts(box: HTMLElement, host: ShopHost): void {
   };
   box.innerHTML = `
     <div class="wallet">
-      <div><span class="w-k">CREDITI</span><span class="w-n">${cr(balance(s))}</span></div>
+      <div><span class="w-k">Crediti</span><span class="w-n">${cr(balance(s))}</span></div>
       <button class="next" data-go="shop">Negozio ▸</button>
     </div>
     ${section('d')}${section('w')}${section('m')}
@@ -155,7 +153,7 @@ export function renderShop(box: HTMLElement, host: ShopHost, dept: Dept = 'aspet
   }
   box.innerHTML = `
     <div class="wallet">
-      <div><span class="w-k">CREDITI</span><span class="w-n">${cr(balance(s))}</span></div>
+      <div><span class="w-k">Crediti</span><span class="w-n">${cr(balance(s))}</span></div>
       <button class="ghost" data-go="contracts">Incarichi ▸</button>
     </div>
     <div class="tabs shop-tabs">${DEPTS.map(([d, n]) => `<button class="${d === dept ? 'on' : ''}" data-dept="${d}">${n}</button>`).join('')}</div>

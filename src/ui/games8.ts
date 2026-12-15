@@ -22,7 +22,7 @@ export interface IncidentOpts {
 
 function reportHtml(r: IncReport): string {
   return `<div class="inc-report">
-    <div class="ex-verdict ${r.grade === 'A' || r.grade === 'B' ? 'ok' : 'ko'}">VOTO ${r.grade} · ${r.score}/100</div>
+    <div class="ex-verdict ${r.grade === 'A' || r.grade === 'B' ? 'ok' : 'ko'}">Voto ${r.grade} · ${r.score}/100</div>
     <p>${r.closed ? 'Incidente chiuso.' : 'Incidente non chiuso del tutto.'} Danno finale: ${r.damage}%.</p>
     <ol class="findings">${r.lines.map((l) => `<li class="finding ${l.ok ? 'ok' : ''}"><span class="f-mark">${l.ok ? '✔' : '✘'}</span><div class="f-body">${esc(l.text)}</div></li>`).join('')}</ol>
     <p class="small muted">Nel mondo reale l'ordine tipico è: contenere (isolare, segmentare, chiudere gli accessi), conservare le prove, eradicare, ripristinare, imparare. La notifica alle autorità corre in parallelo.</p>

@@ -49,7 +49,7 @@ export const CAMPAIGNS: Record<CampaignId, { id: CampaignId; name: string; short
   cyber: {
     id: 'cyber',
     name: 'Cyber security',
-    short: 'CYBER SECURITY',
+    short: 'Cyber security',
     tagline: 'Difendere, indagare, mettere in sicurezza. E il pentest visto da chi lavora in azienda.',
     who: 'Con Nyx, Rook e Mama, dal bar Lo Scantinato fino al SOC di Militech.',
     topics: 'Linux, reti, log, SOC, crittografia, web, Windows, analisi forense, pentest guidato, cloud',
@@ -57,7 +57,7 @@ export const CAMPAIGNS: Record<CampaignId, { id: CampaignId; name: string; short
   eh: {
     id: 'eh',
     name: 'Ethical hacking',
-    short: 'ETHICAL HACKING',
+    short: 'Ethical hacking',
     tagline: 'Contro chi abusa del potere: portare alla luce gli inganni di corporazioni e governi, con prove che reggono.',
     who: 'Con il Collettivo Ghostline: Vex, Juno e l\'avvocata Sato, contro MedNet, la banda di Ghiaccio Nero e chi la paga.',
     topics: 'CTF, OSINT d\'inchiesta, smontare i prodotti delle corporazioni, web hacking, privilege escalation, spyware, divulgazione',

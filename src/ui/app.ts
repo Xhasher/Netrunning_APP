@@ -75,8 +75,9 @@ import { dueCount, renderMemoryHome } from './memory';
 import { inline, renderMarkup } from './markup';
 import { TerminalView, termLook, type PromptStyle } from './terminal';
 import { onAwards, setExtraDaily, setSwapsPerDay, track } from '../game/contracts';
-import { badges, itemById, lookOf, owns, type Dept } from '../game/shop';
+import { badges, balance, itemById, lookOf, owns, type Dept } from '../game/shop';
 import { contractsStrip, renderContracts, renderShop, type ShopHost } from './shop';
+import { ICONS, hubItemHtml, isHub, navHtml, tabOf, type HubItem, type Tab } from './nav';
 /** Titoli in ordine per i lettori di schermo: sotto l'h1 della barra, i titoli di sezione valgono come livello 2. */
 function fixHeadings(root: HTMLElement): void {
   if (root.querySelector('.page-body h2, .page-body > h2')) return;
@@ -495,8 +496,105 @@ export class App {
     this.timers = [];
     this.screen = screen;
     if (this.fxOn()) node.classList.add('fx-enter');
+    const tab = tabOf(screen);
+    if (tab) {
+      node.classList.add('with-nav');
+      const due = dueCount(this.save);
+      node.insertAdjacentHTML('beforeend', navHtml(tab, { studio: due }));
+      node.querySelector('.appnav')!.addEventListener('click', (e) => {
+        const t = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]')?.dataset.tab as Tab | undefined;
+        if (t) this.showTab(t);
+      });
+    }
     this.root.replaceChildren(node);
     this.root.scrollTop = 0;
+  }
+
+  /** Toglie la barra delle sezioni mentre si fa un esercizio a tutto schermo (ripasso, esame). */
+  private hideNav(): void {
+    this.root.querySelector('.appnav')?.remove();
+    this.root.querySelector('.with-nav')?.classList.remove('with-nav');
+  }
+
+  private showTab(tab: Tab): void {
+    if (tab === 'missioni') return this.showMap();
+    if (tab === 'esami') return this.showExams();
+    this.showHub(tab);
+  }
+
+  /** Pagina-indice di una sezione: ogni voce con una riga che dice cosa c'è dentro. */
+  private showHub(tab: 'studio' | 'pratica' | 'profilo'): void {
+    const s = this.save;
+    const due = dueCount(s);
+    const rank = rankFor(s.xp);
+    const pct = rank.next ? Math.round(((s.xp - rank.floor) / (rank.next - rank.floor)) * 100) : 100;
+    const groups: Record<typeof tab, { title: string; lead: string; items: HubItem[] }> = {
+      studio: {
+        title: 'Studio',
+        lead: 'Teoria da consultare e ripasso per non dimenticare.',
+        items: [
+          { act: 'manual', icon: 'manual', name: 'Manuale', desc: 'Schede dei comandi, teoria di ogni capitolo, glossario.' },
+          { act: 'memory', icon: 'memory', name: 'Memoria', desc: due ? `${due} carte da ripassare oggi. Pochi minuti al giorno, a intervalli che si allungano.` : 'Ripasso a intervalli che si allungano: oggi sei in pari.', badge: due ? String(due) : undefined },
+          { act: 'skills', icon: 'skills', name: 'Competenze', desc: 'Cosa sai fare davvero, comando per comando, e cosa ripassare.' },
+          { act: 'palestra', icon: 'palestra', name: 'Palestra dei comandi', desc: 'Esercizi senza aiuti sui comandi che hai già incontrato.' },
+          { act: 'codex', icon: 'codex', name: 'Codex', desc: 'Il glossario completo e i riepiloghi delle missioni.' },
+        ],
+      },
+      pratica: {
+        title: 'Pratica',
+        lead: 'Mettere le mani sul terminale, fuori dalle lezioni.',
+        items: [
+          { act: 'sandbox', icon: 'sandbox', name: 'Terminale libero', desc: 'Il deck tutto per te: prova i comandi senza obiettivi né tempo.' },
+          { act: 'ops', icon: 'ops', name: 'Operazioni', desc: 'Contratti sul campo senza guida: entri nei server del cliente e segnali i problemi.' },
+          { act: 'games', icon: 'games', name: 'Giochi e laboratori', desc: 'Minigiochi, laboratori visivi, incidenti in diretta, sfida della settimana.' },
+          { act: 'contracts', icon: 'contracts', name: 'Incarichi di oggi', desc: 'Tre obiettivi al giorno che fanno guadagnare crediti.' },
+        ],
+      },
+      profilo: {
+        title: 'Profilo',
+        lead: 'Il tuo percorso, il lavoro dopo il corso e le impostazioni.',
+        items: [
+          { act: 'campaigns', icon: 'campaigns', name: 'Percorso', desc: `Stai seguendo ${CAMPAIGNS[this.camp].name}. Qui lo cambi.` },
+          { act: 'orient', icon: 'orient', name: 'Orientamento', desc: 'Quale ruolo della sicurezza fa per te, con un test e le prove pratiche.' },
+          { act: 'career', icon: 'career', name: 'Carriera', desc: 'Dal gioco al lavoro: tappe, ruoli e trucchi del mestiere.' },
+          { act: 'shop', icon: 'shop', name: 'Negozio', desc: 'Spendi i crediti: aspetto del deck, strumenti, collezione.' },
+          { act: 'settings', icon: 'settings', name: 'Opzioni', desc: 'Testo, effetti, assistenza, backup e sincronizzazione.' },
+        ],
+      },
+    };
+    const g = groups[tab];
+    const node = el(html`
+      <div class="screen page hub">
+        <header class="topbar"><div class="tb-title"><h1 class="tb-name">${g.title}</h1><p class="tb-sub">${g.lead}</p></div></header>
+        <div class="page-body">
+          ${tab === 'profilo'
+            ? `<section class="id-card"><div class="id-name">${s.handle}${badges(s) ? ` <span class="badges">${badges(s)}</span>` : ''}</div><div class="id-rank">${rank.name} <span>${s.xp} XP</span></div><div class="xpbar" role="progressbar" aria-label="Avanzamento di grado" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div><div class="id-meta"><span>${s.completed.length} missioni completate</span><span>${balance(s)} crediti</span></div></section>`
+            : ''}
+          <div class="hub-list">${g.items.map(hubItemHtml).join('')}</div>
+        </div>
+      </div>`);
+    node.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>('.hub-item')?.dataset.act;
+      if (!a) return;
+      const go: Record<string, () => void> = {
+        manual: () => openManual(),
+        memory: () => this.showMemory(),
+        skills: () => this.showSkills(),
+        palestra: () => this.showPalestra(),
+        codex: () => this.showCodex(),
+        sandbox: () => this.showSandbox(),
+        ops: () => this.showOps(),
+        games: () => this.showGames(),
+        contracts: () => this.showContracts(),
+        campaigns: () => this.showCampaigns(),
+        orient: () => this.showOrientation(),
+        career: () => this.showCareer(),
+        shop: () => this.showShop(),
+        settings: () => this.showSettings(),
+      };
+      go[a]?.();
+    });
+    this.mount(`hub-${tab}`, node);
   }
 
   private ensureShell(): Shell {
@@ -530,13 +628,13 @@ export class App {
         <video class="bg" autoplay muted loop playsinline preload="auto" src="nightcity-bg.webm"></video>
         <div class="bg-shade"></div>
         <div class="title-inner">
-          <div class="kicker">// corso di ethical hacking</div>
+          <div class="kicker">Corso di ethical hacking e cyber defense</div>
           <h1 class="logo" aria-label="Night City Netrunning">
             <span class="l1" data-text="NIGHT CITY">NIGHT CITY</span>
             <span class="l2">NETRUNNING</span>
           </h1>
           <p class="tagline">Impara il penetration testing e la cyber defense partendo da zero, un comando alla volta.</p>
-          <button class="cta" type="button">${this.save.handle ? 'CONTINUA' : 'JACK IN'}</button>
+          <button class="cta" type="button">${this.save.handle ? 'Continua' : 'Jack in'}</button>
           ${this.save.handle ? `<div class="whoami">collegato come <b>${this.save.handle}</b></div>` : ''}
           <p class="disclaimer">Ogni sistema nel gioco è simulato. Usa ciò che impari solo dove hai un'autorizzazione esplicita.</p>
         </div>
@@ -552,14 +650,14 @@ export class App {
     const node = el(html`
       <div class="screen handle">
         <div class="panel">
-          <div class="kicker">// registrazione runner</div>
+          <div class="kicker">Registrazione</div>
           <h2>Scegli il tuo nome in codice</h2>
           <p>Ogni runner di Night City ha un <b>handle</b>, un soprannome. Sarà anche il tuo <b>nome utente</b> nel computer Linux del gioco.</p>
           <p class="small">Linux ha regole precise per i nomi utente: solo lettere <b>minuscole</b>, numeri, <code>-</code> e <code>_</code>, deve iniziare con una lettera, da 2 a 16 caratteri.</p>
           <form class="handle-form" autocomplete="off">
             <input name="h" maxlength="16" placeholder="es. edge" autocapitalize="off" autocorrect="off" spellcheck="false" />
             <div class="err" aria-live="polite"></div>
-            <button class="cta" type="submit">CONFERMA</button>
+            <button class="cta" type="submit">Conferma</button>
           </form>
         </div>
       </div>`);
@@ -603,19 +701,19 @@ export class App {
       const state = !done ? 'Inizia da zero' : nextInfo ? `Riprendi da ${nextInfo.chapter.code}.${nextInfo.index + 1} · ${nextInfo.mission.title}` : 'Completata: rigioca quando vuoi';
       return html`
         <button class="camp-card camp-${id} ${s.campaign === id ? 'current' : ''}" data-camp="${id}">
-          <span class="cc-k">${s.campaign === id ? 'IN CORSO · ' : ''}${c.short}</span>
+          <span class="cc-k">${s.campaign === id ? 'In corso · ' : ''}${c.short}</span>
           <span class="cc-tag">${c.tagline}</span>
           <span class="cc-who">${c.who}</span>
           <span class="cc-topics">${c.topics}</span>
           <span class="cc-bar"><span style="width:${ms.length ? Math.round((done / ms.length) * 100) : 0}%"></span></span>
-          <span class="cc-state">${done}/${ms.length} missioni · ${state} ▸</span>
+          <span class="cc-state">${done} di ${ms.length} missioni · ${state}</span>
         </button>`;
     };
     const node = el(html`
       <div class="screen campaigns">
         <div class="panel">
-          ${s.campaign ? `<button class="iconbtn" data-act="back" aria-label="Torna alla mappa">◂</button>` : ''}
-          <div class="kicker">// scegli il percorso</div>
+          ${s.campaign ? `<button class="iconbtn" data-act="back" aria-label="Torna alla mappa">${ICONS.back}</button>` : ''}
+          <div class="kicker">Scegli il percorso</div>
           <h2>Che strada vuoi prendere?</h2>
           <p class="small">Puoi cambiare percorso quando vuoi, dalla mappa: ognuno riprende esattamente da dove l'avevi lasciato. Le competenze, la Memoria e i giochi sono in comune: ciò che impari in un percorso vale anche nell'altro.</p>
           ${card('cyber')}
@@ -657,64 +755,55 @@ export class App {
     const tip = randomTip();
     const due = dueCount(s);
 
+    const daily = contractsStrip(s);
     const node = el(html`
       <div class="screen map">
         <h1 class="sr-only">Mappa delle missioni</h1>
         <header class="maphead">
-          <button class="iconbtn" data-act="title" aria-label="Schermata iniziale">◂</button>
           <div class="who">
             <div class="handle-name">${s.handle}${badges(s) ? ` <span class="badges">${badges(s)}</span>` : ''}</div>
-            ${lookOf(s, 'title') !== 'title-nessuno' ? `<div class="handle-title">${itemById(lookOf(s, 'title'))?.name ?? ''}</div>` : ''}
-            <div class="rank">${rank.name} · ${s.xp} XP</div>
-            <div class="xpbar"><span style="width:${pct}%"></span></div>
+            <div class="rank">${lookOf(s, 'title') !== 'title-nessuno' ? `${itemById(lookOf(s, 'title'))?.name ?? ''} · ` : ''}${rank.name}<span class="rank-xp">${s.xp} XP</span></div>
+            <div class="xpbar" role="progressbar" aria-label="Avanzamento di grado" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
           </div>
         </header>
-        <button class="camp-bar camp-${camp}" data-act="campaigns">
-          <span class="cb-k">PERCORSO</span>
+        <button class="camp-bar camp-${camp}" data-act="campaigns" aria-label="Percorso ${CAMPAIGNS[camp].name}, ${doneHere} missioni su ${total}. Cambia percorso">
           <span class="cb-name">${CAMPAIGNS[camp].name}</span>
-          <span class="cb-count">${doneHere}/${total}</span>
-          <span class="cb-switch">Cambia: ${CAMPAIGNS[other].name} ▸</span>
+          <span class="cb-count">${doneHere} di ${total} missioni</span>
+          <span class="cb-bar"><span style="width:${Math.round((doneHere / Math.max(total, 1)) * 100)}%"></span></span>
+          <span class="cb-switch">Cambia percorso: ${CAMPAIGNS[other].name}</span>
         </button>
-        ${s.completed.length || s.contracts ? contractsStrip(s) : ''}
-        <nav class="mapnav" aria-label="Sezioni dell'app">
-          <button data-act="contracts">Incarichi</button>
-          <button data-act="shop">Negozio</button>
-          <button data-act="memory" class="${due ? 'has-due' : ''}">Memoria${due ? `<b class="badge">${due}</b>` : ''}</button>
-          <button data-act="ops">Operazioni</button>
-          <button data-act="manual">Manuale</button>
-          <button data-act="sandbox">Terminale</button>
-          <button data-act="games">Giochi</button>
-          <button data-act="exams">Esami</button>
-          <button data-act="skills">Competenze</button>
-          <button data-act="codex">Codex</button>
-          <button data-act="orient">Orientamento</button>
-          <button data-act="career">Carriera</button>
-          <button data-act="settings">Opzioni</button>
-        </nav>
         ${nextInfo && blockedByTest(s, nextInfo.mission.id)
           ? (() => {
               const g = CHAPTERS.find((c) => c.id === blockedByTest(s, nextInfo.mission.id))!;
               return `<button class="continue chtest-go" data-chtest="${g.id}">
-              <span class="c-kicker">PRIMA DI PASSARE AL CAPITOLO ${nextInfo.chapter.code}</span>
-              <span class="c-title">Verifica del capitolo ${g.code} ▸</span>
+              <span class="c-kicker">Prima del capitolo ${nextInfo.chapter.code}</span>
+              <span class="c-title">Verifica del capitolo ${g.code}</span>
               <span class="c-tag">${this.gateText(g.id)}</span>
+              <span class="c-go">Fai la verifica</span>
             </button>`;
             })()
           : nextInfo
           ? `<button class="continue" data-mission="${nextInfo.mission.id}">
-              <span class="c-kicker">${s.completed.length ? 'CONTINUA' : 'INIZIA'} · CAP ${nextInfo.chapter.code}</span>
+              <span class="c-kicker">Capitolo ${nextInfo.chapter.code} · ${nextInfo.chapter.title}</span>
               <span class="c-title">${nextInfo.mission.title}</span>
               <span class="c-tag">${inline(nextInfo.mission.tagline)}</span>
+              <span class="c-go">${s.completed.length ? 'Continua' : 'Inizia'}</span>
             </button>`
-          : `<div class="continue done"><span class="c-kicker">${doneHere}/${total} MISSIONI</span>
-              <span class="c-title">Hai completato tutte le missioni disponibili!</span>
-              <span class="c-tag">Nuovi capitoli sono in arrivo. Intanto prova i laboratori nella sezione Carriera.</span></div>`}
-        ${this.save.orient?.choice ? this.mentorCardHtml() : ''}
-        <div class="tip" data-act="tip">
-          <span class="tip-k">TRUCCO DEL MESTIERE · ${tip.area.toUpperCase()}</span>
-          <span class="tip-t">${inline(tip.text)}</span>
+          : `<div class="continue done"><span class="c-kicker">${doneHere} di ${total} missioni</span>
+              <span class="c-title">Hai completato tutte le missioni disponibili</span>
+              <span class="c-tag">Nuovi capitoli sono in arrivo. Intanto: Pratica → Operazioni, o un esame simulato.</span></div>`}
+        <div class="today">
+          <button class="today-t${due ? ' due' : ''}" data-act="memory">${ICONS.memory}<span><b>${due ? `${due} da ripassare` : 'Ripasso in pari'}</b><small>Memoria</small></span></button>
+          ${s.completed.length || s.contracts ? daily.replace('class="cstrip"', 'class="cstrip today-t"') : `<button class="today-t" data-act="sandbox">${ICONS.sandbox}<span><b>Terminale libero</b><small>Prova i comandi</small></span></button>`}
         </div>
-        <div class="citymap-holder"></div>
+        ${this.save.orient?.choice ? this.mentorCardHtml() : ''}
+        <button class="tip" data-act="tip" aria-label="Trucco del mestiere: tocca per un altro">
+          <span class="tip-k">Trucco del mestiere · ${tip.area}</span>
+          <span class="tip-t">${inline(tip.text)}</span>
+        </button>
+        <section class="map-section" aria-label="Mappa della città">
+          <div class="citymap-holder"></div>
+        </section>
         <div class="chapters"></div>
       </div>`);
 
@@ -756,7 +845,7 @@ export class App {
             const g = blockedByTest(s, ch.missions[0].id);
             return g ? `<p class="ch-gate">🔒 Si apre quando chiudi il capitolo ${CHAPTERS.find((c) => c.id === g)!.code}: ${this.gateText(g)}</p>` : '';
           })()}
-          ${THEORY[ch.id] ? `<button class="ch-theory" data-theory="${ch.id}"><span>📖</span><span><b>Teoria del capitolo</b><small>dal Manuale del Runner · da leggere prima della verifica</small></span><span>▸</span></button>` : ''}
+          ${THEORY[ch.id] ? `<button class="ch-theory" data-theory="${ch.id}"><span class="cht-ico">${ICONS.book}</span><span><b>Teoria del capitolo</b><small>Dal Manuale del Runner, da leggere prima della verifica</small></span><span class="cht-go">${ICONS.chevron}</span></button>` : ''}
           <ol class="missions"></ol>
           ${this.canSkip(ch) ? `<button class="ch-test skip" data-chtest="${ch.id}"><span class="ct-stars">⇥</span><span class="ct-name">Hai già queste basi</span><span class="ct-state">supera il capitolo con la verifica</span></button>` : ''}
           ${doneCount === ch.missions.length ? this.chapterTestButton(ch.id) + (GENERATORS[ch.id]?.length ? this.bossButton(ch.id) : '') + `<button class="ch-debrief" data-debrief="${ch.id}">Debriefing del capitolo ▸</button>` : ''}
@@ -766,13 +855,13 @@ export class App {
         const done = s.completed.includes(m.id);
         const open = isUnlocked(s, m.id);
         const state = done ? 'done' : open ? 'open' : 'locked';
-        const icon = done ? '✔' : open ? '▶' : '🔒';
+        const icon = done ? ICONS.check : open ? ICONS.play : ICONS.lock;
         const li = el(html`
           <li>
             <button class="mbtn ${state}" ${open ? '' : 'disabled'} data-mission="${m.id}">
               <span class="m-icon">${icon}</span>
               <span class="m-body">
-                <span class="m-title">${ch.code}.${i + 1} ${m.title}</span>
+                <span class="m-title"><span class="m-num">${ch.code}.${i + 1}</span> ${m.title}</span>
                 <span class="m-tag">${inline(m.tagline)}</span>
               </span>
               <span class="m-xp">${m.xp} XP</span>
@@ -792,7 +881,7 @@ export class App {
                 <h2>${p.title}</h2>
                 <p>${p.subtitle}</p>
               </div>
-              <span class="ch-soon">IN ARRIVO</span>
+              <span class="ch-soon">In arrivo</span>
             </div>
             <details>
               <summary>Argomenti</summary>
@@ -829,7 +918,7 @@ export class App {
       else if (t.dataset.act === 'title') this.showTitle();
       else if (t.dataset.act === 'tip') {
         const n = randomTip();
-        t.querySelector('.tip-k')!.textContent = `TRUCCO DEL MESTIERE · ${n.area.toUpperCase()}`;
+        t.querySelector('.tip-k')!.textContent = `Trucco del mestiere · ${n.area}`;
         t.querySelector('.tip-t')!.innerHTML = inline(n.text);
       }
     });
@@ -851,7 +940,7 @@ export class App {
         <button class="opcard ${state}" data-op="${op.id}" ${open ? '' : 'disabled'}>
           <span class="op-top">
             <span class="op-code">${op.code}</span>
-            <span class="op-kind ${op.kind}">${op.kind === 'audit' ? 'AUDIT' : op.kind === 'scena' ? 'SCENA' : 'INCIDENT RESPONSE'}</span>
+            <span class="op-kind ${op.kind}">${op.kind === 'audit' ? 'Audit' : op.kind === 'scena' ? 'Scena' : 'Incident response'}</span>
             <span class="op-xp">${op.kind === 'scena' && open ? `${this.save.best[`scene:${op.id}`] ?? 0}/${this.sceneOpen(op).length} indizi` : done ? '✔ completata' : `${op.xp} XP`}</span>
           </span>
           <span class="op-title">${op.title}</span>
@@ -886,7 +975,7 @@ export class App {
     const node = el(html`
       <div class="screen mission mode-task operation">
         <header class="topbar">
-          <button class="iconbtn" data-act="back" aria-label="Torna alle operazioni">◂</button>
+          <button class="iconbtn" data-act="back" aria-label="Torna alle operazioni">${ICONS.back}</button>
           <div class="tb-title">
             <div class="tb-kicker">${op.code} · ${op.kind === 'audit' ? 'AUDIT' : op.kind === 'scena' ? 'SCENA DEL CRIMINE' : 'INCIDENT RESPONSE'}</div>
             <h1 class="tb-name">${op.title}</h1>
@@ -935,14 +1024,14 @@ export class App {
       .join('');
     panel.innerHTML = html`
       <div class="step-head">
-        <span class="step-kind k-task">CONTRATTO</span>
+        <span class="step-kind k-task">Contratto</span>
         <span class="step-num">${o.found.size}/${total} problemi</span>
         <button class="iconbtn small" data-act="minimize" aria-label="Riduci pannello">${o.minimized ? '▾' : '▴'}</button>
       </div>
       <div class="op-brief">
         ${renderMarkup(o.op.brief)}
         <div class="objective">
-          <span class="o-label">SCOPE AUTORIZZATO</span>
+          <span class="o-label">Scope autorizzato</span>
           ${o.op.scope.map((sc) => `<span class="o-text">${inline(sc)}</span>`).join('')}
         </div>
       </div>
@@ -984,7 +1073,7 @@ export class App {
     const panel = screen.querySelector<HTMLElement>('.lesson')!;
     const head = html`
       <div class="step-head">
-        <span class="step-kind k-task">INDAGINE</span>
+        <span class="step-kind k-task">Indagine</span>
         <span class="step-num">${found}/${open.length} indizi</span>
         <button class="iconbtn small" data-act="minimize" aria-label="Riduci pannello">${o.minimized ? '▾' : '▴'}</button>
       </div>`;
@@ -1022,11 +1111,11 @@ export class App {
         .join('');
       body = html`
         <div class="objective">
-          <span class="o-label">LA TUA IPOTESI INIZIALE</span>
+          <span class="o-label">La tua ipotesi iniziale</span>
           <span class="o-text">${esc(sc.hypotheses[o.hyp ?? 0])}</span>
         </div>
         <div class="objective">
-          <span class="o-label">COPIA DEL DISCO</span>
+          <span class="o-label">Copia del disco</span>
           ${o.op.scope.map((x) => `<span class="o-text">${inline(x)}</span>`).join('')}
         </div>
         <h3 class="op-h">Indizi da segnalare con <code>report</code></h3>
@@ -1224,7 +1313,7 @@ export class App {
     const node = el(html`
       <div class="screen complete">
         <div class="panel">
-          <div class="kicker">// ${o.op.code} · rapporto consegnato</div>
+          <div class="kicker">${o.op.code} · rapporto consegnato</div>
           <h2>${o.op.title}</h2>
           ${first ? `<div class="xp-gain">+${gained} XP</div>` : '<div class="xp-gain replay">operazione ripetuta</div>'}
           <div class="rank-now">Rango: <b>${rank.name}</b> · ${this.save.xp} XP</div>
@@ -1258,9 +1347,9 @@ export class App {
     const node = el(html`
       <div class="screen mission sandbox">
         <header class="topbar">
-          <button class="iconbtn" data-act="map" aria-label="Torna alla mappa">◂</button>
+          <button class="iconbtn" data-act="map" aria-label="Torna alla mappa">${ICONS.back}</button>
           <div class="tb-title">
-            <div class="tb-kicker">DECK · ${shell.user}@${shell.host}</div>
+            <div class="tb-kicker">Deck · ${shell.user}@${shell.host}</div>
             <h1 class="tb-name">Terminale libero</h1>
           </div>
         </header>
@@ -1385,9 +1474,9 @@ export class App {
     const node = el(html`
       <div class="screen mission">
         <header class="topbar">
-          <button class="iconbtn" data-act="map" aria-label="Torna alla mappa">◂</button>
+          <button class="iconbtn" data-act="map" aria-label="Torna alla mappa">${ICONS.back}</button>
           <div class="tb-title">
-            <div class="tb-kicker">CAP ${found.chapter.code} · MISSIONE ${found.index + 1}</div>
+            <div class="tb-kicker">Capitolo ${found.chapter.code} · Missione ${found.index + 1}</div>
             <h1 class="tb-name">${found.mission.title}</h1>
           </div>
           <div class="tb-xp">${replay ? 'REPLAY' : `+${found.mission.xp} XP`}</div>
@@ -1426,7 +1515,7 @@ export class App {
     screen.classList.toggle('mode-read', step.kind !== 'task');
     screen.classList.toggle('minimized', r.minimized && step.kind === 'task' && !done);
 
-    const kindLabel = step.kind === 'lesson' ? 'LEZIONE' : step.kind === 'quiz' ? 'QUIZ' : 'OBIETTIVO';
+    const kindLabel = step.kind === 'lesson' ? 'Lezione' : step.kind === 'quiz' ? 'Domanda' : 'Esercizio';
     let body = '';
     let actions = '';
 
@@ -1444,7 +1533,7 @@ export class App {
       body = html`
         ${renderMarkup(step.body)}
         <div class="objective ${done ? 'complete' : ''}">
-          <span class="o-label">${done ? '✔ COMPLETATO' : '▶ OBIETTIVO'}</span>
+          <span class="o-label">${done ? 'Completato' : 'Obiettivo'}</span>
           <span class="o-text">${inline(step.objective)}</span>
         </div>
         ${hints.length && !done
@@ -1489,7 +1578,7 @@ export class App {
       <h2 class="step-title">${step.title}</h2>
       <div class="step-body">${body}</div>
       <div class="step-actions">
-        ${r.step > 0 ? `<button class="ghost" data-act="prev">◂</button>` : ''}
+        ${r.step > 0 ? `<button class="ghost" data-act="prev" aria-label="Passo precedente">◂</button>` : ''}
         ${actions}
       </div>`;
     panel.classList.toggle('step-new', this.lastStepKey !== `${r.mission.id}:${r.step}`);
@@ -1759,7 +1848,7 @@ export class App {
     const b = document.createElement('button');
     b.className = 'iconbtn';
     b.setAttribute('aria-label', 'Apri il manuale');
-    b.textContent = '📖';
+    b.innerHTML = ICONS.manual;
     b.addEventListener('click', () => openManual());
     bar.appendChild(b);
   }
@@ -1986,18 +2075,18 @@ export class App {
     const node = el(html`
       <div class="screen complete">
         <div class="panel">
-          <div class="kicker">${lastOfChapter ? `// capitolo ${ch.code} completato` : '// missione completata'}</div>
+          <div class="kicker">${lastOfChapter ? `Capitolo ${ch.code} completato` : 'Missione completata'}</div>
           <h2>${m.title}</h2>
           ${first ? `<div class="xp-gain">+${m.xp} XP</div>` : '<div class="xp-gain replay">ripasso completato</div>'}
-          ${first && this.rankBefore && this.rankBefore !== rank.name ? `<div class="rank-up"><span>NUOVO RANGO</span><b>${rank.name}</b></div>` : ''}
+          ${first && this.rankBefore && this.rankBefore !== rank.name ? `<div class="rank-up"><span>Nuovo rango</span><b>${rank.name}</b></div>` : ''}
           <div class="rank-now">Rango: <b>${rank.name}</b> · ${this.save.xp} XP</div>
           <h3>Cosa hai imparato</h3>
           <dl class="recap">
             ${m.recap.map(([k, v]) => `<div><dt>${inline(k)}</dt><dd>${inline(v)}</dd></div>`).join('')}
           </dl>
           ${coach ? `<h3>Il parere di Nyx sul tuo lavoro</h3><div class="coach">${this.coachHtml(coach, 3)}</div>` : ''}
-          ${lastOfChapter ? `<button class="continue chtest-go" data-act="chtest"><span class="c-kicker">FISSA IL CAPITOLO ${ch.code}</span><span class="c-title">Verifica di capitolo ▸</span><span class="c-tag">${this.gateText(ch.id)}</span></button>` : ''}
-          ${lastOfChapter ? `<button class="continue debrief-go" data-act="debrief"><span class="c-kicker">FINE CAPITOLO ${ch.code}</span><span class="c-title">Debriefing del capitolo ▸</span><span class="c-tag">L'analisi completa di come hai lavorato: statistiche, abitudini da tenere e da correggere.</span></button>` : ''}
+          ${lastOfChapter ? `<button class="continue chtest-go" data-act="chtest"><span class="c-kicker">Fissa il capitolo ${ch.code}</span><span class="c-title">Verifica di capitolo ▸</span><span class="c-tag">${this.gateText(ch.id)}</span></button>` : ''}
+          ${lastOfChapter ? `<button class="continue debrief-go" data-act="debrief"><span class="c-kicker">Fine del capitolo ${ch.code}</span><span class="c-title">Debriefing del capitolo ▸</span><span class="c-tag">L'analisi completa di come hai lavorato: statistiche, abitudini da tenere e da correggere.</span></button>` : ''}
           <div class="step-actions">
             <button class="ghost" data-act="map">Mappa</button>
             ${nextInfo && blockedByTest(this.save, nextInfo.mission.id) ? `<button class="next" data-act="chtest">Verifica del capitolo ${ch.code} ▸</button>` : nextInfo ? `<button class="next" data-act="next">Prossima: ${nextInfo.mission.title} ▸</button>` : ''}
@@ -2019,15 +2108,19 @@ export class App {
   // ------------------------------------------------------------- pagine
 
   private page(screen: string, title: string, kicker: string, content: string): HTMLElement {
+    // il sottotitolo è una frase normale, non un'etichetta da terminale
+    const sub = kicker.replace(/^\/\/\s*/, '').replace(/^./, (c) => c.toUpperCase());
+    const tab = tabOf(screen);
+    const back = tab && tab !== 'missioni' ? { studio: 'Studio', pratica: 'Pratica', esami: 'Esami', profilo: 'Profilo' }[tab] : '';
     const node = el(html`
       <div class="screen page">
         <header class="topbar">
-          <button class="iconbtn" data-act="map" aria-label="Torna alla mappa">◂</button>
-          <div class="tb-title"><div class="tb-kicker">${kicker}</div><h1 class="tb-name">${title}</h1></div>
+          ${isHub(screen) ? '' : `<button class="iconbtn" data-act="map" aria-label="${back ? `Torna a ${back}` : 'Torna alla mappa'}">${ICONS.back}</button>`}
+          <div class="tb-title"><h1 class="tb-name">${title}</h1><p class="tb-sub">${sub}</p></div>
         </header>
         <div class="page-body">${content}</div>
       </div>`);
-    node.querySelector('[data-act="map"]')!.addEventListener('click', () => this.showMap());
+    node.querySelector('[data-act="map"]')?.addEventListener('click', () => (tab && tab !== 'missioni' ? this.showTab(tab) : this.showMap()));
     fixHeadings(node);
     this.mount(screen, node);
     return node;
@@ -2104,9 +2197,9 @@ export class App {
           )}
         </div>
         <div class="ct-box">
-          <div class="ct-row"><span class="ct-k">RIPASSO</span><span class="ct-v">${r ? `${r.passed ? '★ superata' : 'non ancora superata'} · record ${r.best}% · ${r.tries} ${r.tries === 1 ? 'tentativo' : 'tentativi'}` : 'mai tentata'}</span></div>
-          ${hasPrat ? `<div class="ct-row"><span class="ct-k">SIMULAZIONI</span><span class="ct-v">${r?.prat ? `${pratPassed(r) ? '★ superate' : 'non ancora superate'} · ${r.prat[0]}/${r.prat[1]} senza suggerimenti` : 'mai tentate'}</span></div>` : ''}
-          <div class="ct-row"><span class="ct-k">CAPITOLO</span><span class="ct-v">${chapterCleared(chId, this.save.chTests) ? '★ chiuso: il prossimo è aperto' : 'da chiudere per aprire il prossimo'}</span></div>
+          <div class="ct-row"><span class="ct-k">Ripasso</span><span class="ct-v">${r ? `${r.passed ? '★ superata' : 'non ancora superata'} · record ${r.best}% · ${r.tries} ${r.tries === 1 ? 'tentativo' : 'tentativi'}` : 'mai tentata'}</span></div>
+          ${hasPrat ? `<div class="ct-row"><span class="ct-k">Simulazioni</span><span class="ct-v">${r?.prat ? `${pratPassed(r) ? '★ superate' : 'non ancora superate'} · ${r.prat[0]}/${r.prat[1]} senza suggerimenti` : 'mai tentate'}</span></div>` : ''}
+          <div class="ct-row"><span class="ct-k">Capitolo</span><span class="ct-v">${chapterCleared(chId, this.save.chTests) ? '★ chiuso: il prossimo è aperto' : 'da chiudere per aprire il prossimo'}</span></div>
         </div>
         ${ready ? '' : this.canSkip(CHAPTERS.find((c) => c.id === chId)!) ? '<p class="small"><b>Hai già fatto queste basi nell\'altro percorso.</b> Se superi la verifica, le missioni del capitolo si considerano fatte (e restano sempre giocabili, per la storia).</p>' : '<p class="small">Non hai ancora completato tutte le missioni di questo capitolo: la verifica contiene anche argomenti che non hai visto.</p>'}
         ${THEORY[chId] ? `<button class="ch-theory" data-ct="theory"><span>📖</span><span><b>Rileggi la teoria del capitolo</b><small>Manuale del Runner: spiegazioni, errori comuni e cosa ricordare</small></span><span>▸</span></button>` : ''}
@@ -2209,62 +2302,62 @@ export class App {
       this.save.best[id] !== undefined ? `<span class="op-xp">record: ${this.save.best[id]}/${total}</span>` : '';
     const cards = html`
       <button class="opcard sim-card" data-g="palestra">
-        <span class="op-top"><span class="op-code">UN COMANDO ALLA VOLTA</span></span>
+        <span class="op-top"><span class="op-code">Un comando alla volta</span></span>
         <span class="op-title">Palestra dei comandi</span>
         <span class="op-client">Esercizi brevi e sempre diversi sui comandi che hai incontrato, in tre livelli. È qui che i comandi diventano automatici.</span>
       </button>
       <button class="opcard sim-card" data-g="sim">
-        <span class="op-top"><span class="op-code">SEMPRE DIVERSE</span></span>
+        <span class="op-top"><span class="op-code">Sempre diverse</span></span>
         <span class="op-title">Simulazioni</span>
         <span class="op-client">Sfide pratiche generate a caso sui capitoli che scegli, con tre livelli di difficoltà. Ogni partita ha dati nuovi.</span>
       </button>
       <button class="opcard sim-card" data-g="repair">
-        <span class="op-top"><span class="op-code">SYSTEM REPAIR</span>${this.save.best.repair !== undefined ? `<span class="op-xp">record: ${this.save.best.repair}/3</span>` : ''}</span>
+        <span class="op-top"><span class="op-code">System repair</span>${this.save.best.repair !== undefined ? `<span class="op-xp">record: ${this.save.best.repair}/3</span>` : ''}</span>
         <span class="op-title">Riparazioni</span>
         <span class="op-client">Tre sistemi rotti, ogni volta in modo diverso: leggi l'errore, trova la causa, ripara. Solo guasti che sai già affrontare.</span>
       </button>
       <button class="opcard sim-card" data-g="arch">
-        <span class="op-top"><span class="op-code">NETWORK ARCHITECT</span><span class="op-xp">${ARCH_LEVELS.filter((l) => this.save.best[`arch:${l.level}`]).length}/3 livelli</span></span>
+        <span class="op-top"><span class="op-code">Network architect</span><span class="op-xp">${ARCH_LEVELS.filter((l) => this.save.best[`arch:${l.level}`]).length}/3 livelli</span></span>
         <span class="op-title">Architetto di rete</span>
         <span class="op-client">Progetta la rete del bar: indirizzi e gateway, poi sottoreti separate, poi le regole del firewall. Si apre con i capitoli sulle reti.</span>
       </button>
       <button class="opcard sim-card" data-g="weekly">
-        <span class="op-top"><span class="op-code">SFIDA DELLA SETTIMANA · ${weekKey(new Date())}</span>${this.save.best[`week:${weekKey(new Date())}`] !== undefined ? `<span class="op-xp">${this.save.best[`week:${weekKey(new Date())}`]}/${WEEKLY_MAX}</span>` : ''}</span>
+        <span class="op-top"><span class="op-code">Sfida della settimana · ${weekKey(new Date())}</span>${this.save.best[`week:${weekKey(new Date())}`] !== undefined ? `<span class="op-xp">${this.save.best[`week:${weekKey(new Date())}`]}/${WEEKLY_MAX}</span>` : ''}</span>
         <span class="op-title">Sfida della settimana</span>
         <span class="op-client">Una cattura, un caso SIEM e un incidente in diretta, con gli stessi dati per tutti fino a domenica.</span>
       </button>
       <button class="opcard sim-card" data-g="ctf">
-        <span class="op-top"><span class="op-code">CTF · ${CTF_MIN} MINUTI</span>${this.save.best.ctf !== undefined ? `<span class="op-xp">record ${this.save.best.ctf} punti</span>` : ''}</span>
+        <span class="op-top"><span class="op-code">CTF · ${CTF_MIN} minuti</span>${this.save.best.ctf !== undefined ? `<span class="op-xp">record ${this.save.best.ctf} punti</span>` : ''}</span>
         <span class="op-title">Caccia alle flag a tempo</span>
         <span class="op-client">Sfide nel terminale sui capitoli che hai fatto: facili da 100 punti, medie da 200, difficili da 300. Un suggerimento dimezza i punti. Vince chi ne prende di più prima dello scadere.</span>
       </button>
       <button class="opcard sim-card" data-g="incident">
-        <span class="op-top"><span class="op-code">IN DIRETTA</span></span>
+        <span class="op-top"><span class="op-code">In diretta</span></span>
         <span class="op-title">Incidente in diretta</span>
         <span class="op-client">Gli allarmi arrivano mentre il tempo scorre: isola, blocca, conserva le prove, avvisa. Ogni minuto perso è danno; ogni mossa sbagliata pesa.</span>
       </button>
       <button class="opcard sim-card" data-g="redblue">
-        <span class="op-top"><span class="op-code">RED CONTRO BLUE</span>${this.save.best.redblue !== undefined ? `<span class="op-xp">record ${this.save.best.redblue}</span>` : ''}</span>
+        <span class="op-top"><span class="op-code">Red contro Blue</span>${this.save.best.redblue !== undefined ? `<span class="op-xp">record ${this.save.best.redblue}</span>` : ''}</span>
         <span class="op-title">Red contro Blue</span>
         <span class="op-client">Prima attacchi un laboratorio scegliendo quanto essere silenzioso, poi indaghi nel SIEM sulle tracce che hai lasciato. Impari quale ricerca scopre ogni tecnica.</span>
       </button>
       <button class="opcard sim-card" data-g="labs">
-        <span class="op-top"><span class="op-code">TRAFFICO · SIEM · FIREWALL</span><span class="op-xp">${LAB_LIST.filter((l) => this.save.best[`lab:${l.kind}:${l.id}`]).length}/${LAB_LIST.length}</span></span>
+        <span class="op-top"><span class="op-code">Traffico · SIEM · firewall</span><span class="op-xp">${LAB_LIST.filter((l) => this.save.best[`lab:${l.kind}:${l.id}`]).length}/${LAB_LIST.length}</span></span>
         <span class="op-title">Laboratori visivi</span>
         <span class="op-client">Gli strumenti veri dell'analista, in versione da allenamento: filtra una cattura di rete, interroga un SIEM con grafici, costruisci le regole di un firewall e guarda cosa raggiunge cosa.</span>
       </button>
       <button class="opcard sim-card" data-g="exams">
-        <span class="op-top"><span class="op-code">A TEMPO · STILE CERTIFICAZIONE</span></span>
+        <span class="op-top"><span class="op-code">A tempo · stile certificazione</span></span>
         <span class="op-title">Esami simulati</span>
         <span class="op-client">Teorico sui capitoli completati, finale su tutto il corso, prova pratica nel terminale. Punteggio, soglia di superamento e analisi degli errori.</span>
       </button>
       <button class="opcard" data-g="memory">
-        <span class="op-top"><span class="op-code">OGNI GIORNO · 5 MINUTI</span></span>
+        <span class="op-top"><span class="op-code">Ogni giorno · 5 minuti</span></span>
         <span class="op-title">Memoria</span>
         <span class="op-client">Esercizi brevi per fissare comandi, opzioni e codici: scegli, ricomponi, scrivi. Le carte tornano poco prima che tu le dimentichi.</span>
       </button>
       <button class="opcard" data-g="train">
-        <span class="op-top"><span class="op-code">RIPASSO</span></span>
+        <span class="op-top"><span class="op-code">Ripasso</span></span>
         <span class="op-title">Allenamento</span>
         <span class="op-client">10 domande a caso dalle missioni che hai completato.</span>
       </button>
@@ -2387,7 +2480,7 @@ export class App {
       const speed = incSpeed();
       const cards = INCIDENTS.map((i) => {
         const b = this.save.best[`inc:${i.id}`];
-        return `<button class="opcard" data-inc-id="${i.id}"><span class="op-top"><span class="op-code">INCIDENTE</span><span class="op-xp">${b !== undefined ? `record ${b}/100` : ''}</span></span><span class="op-title">${esc(i.title)}</span><span class="op-client">${esc(i.what)}</span></button>`;
+        return `<button class="opcard" data-inc-id="${i.id}"><span class="op-top"><span class="op-code">Incidente</span><span class="op-xp">${b !== undefined ? `record ${b}/100` : ''}</span></span><span class="op-title">${esc(i.title)}</span><span class="op-client">${esc(i.what)}</span></button>`;
       }).join('');
       const node = this.gamePage('incidents', 'Incidente in diretta', '// il tempo scorre', `<div class="prose"><p>Sei di turno quando arriva l'allarme. Il registro si riempie mentre decidi: ogni minuto di gioco la minaccia fa danno, alcune mosse la fermano, altre distruggono le prove o peggiorano le cose. Alla fine ricevi un voto e la spiegazione di ogni scelta.</p></div>
         <fieldset class="rb-step"><legend>Velocità</legend>${[[6, 'Calma: un minuto ogni 6 secondi'], [4, 'Normale: ogni 4 secondi'], [2, 'Turno di notte: ogni 2 secondi'], [0, 'A turni: avanzi tu']].map(([v, l]) => `<label class="rb-opt ${speed === v ? 'on' : ''}"><input type="radio" name="inc-speed" value="${v}" ${speed === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</fieldset>
@@ -2443,7 +2536,7 @@ export class App {
       const cards = ARCH_LEVELS.map((l) => {
         const open = done.has(l.after);
         const fm = findMission(l.after);
-        return `<button class="opcard ${open ? '' : 'locked'}" data-lv="${l.level}" ${open ? '' : 'disabled'}><span class="op-top"><span class="op-code">LIVELLO ${l.level}</span><span class="op-xp">${this.save.best[`arch:${l.level}`] ? '✔ superato' : ''}</span></span><span class="op-title">${esc(l.title)}</span><span class="op-client">${esc(l.what)}</span>${open ? '' : `<span class="op-lock">🔒 Dopo la missione ${fm ? `${fm.chapter.code}.${fm.index + 1} "${esc(fm.mission.title)}"` : l.after}</span>`}</button>`;
+        return `<button class="opcard ${open ? '' : 'locked'}" data-lv="${l.level}" ${open ? '' : 'disabled'}><span class="op-top"><span class="op-code">Livello ${l.level}</span><span class="op-xp">${this.save.best[`arch:${l.level}`] ? '✔ superato' : ''}</span></span><span class="op-title">${esc(l.title)}</span><span class="op-client">${esc(l.what)}</span>${open ? '' : `<span class="op-lock">🔒 Dopo la missione ${fm ? `${fm.chapter.code}.${fm.index + 1} "${esc(fm.mission.title)}"` : l.after}</span>`}</button>`;
       }).join('');
       const node = this.page('arch', 'Architetto di rete', '// progettare, non solo leggere', `<div class="prose"><p>Mama apre un secondo locale e vuole la rete fatta bene da subito. Tu la progetti. Ogni partita ha indirizzi e richieste diversi; dopo ogni controllo ti spiego cosa non va.</p></div><div class="oplist">${cards}</div>`);
       node.addEventListener('click', (e) => {
@@ -2689,7 +2782,7 @@ export class App {
     const exam = this.save.exams[this.save.exams.length - 1];
     return html`
       <section class="dash">
-        <div class="dash-head"><span class="kicker">// capitolo raggiunto</span><b>${ch ? `${esc(ch.code)} · ${esc(ch.title)}` : 'Corso completato'}</b>${ch ? `<span class="small">${done}/${ch.missions.length} missioni</span>` : ''}</div>
+        <div class="dash-head"><span class="kicker">Capitolo raggiunto</span><b>${ch ? `${esc(ch.code)} · ${esc(ch.title)}` : 'Corso completato'}</b>${ch ? `<span class="small">${done}/${ch.missions.length} missioni</span>` : ''}</div>
         <h3>Come stai andando</h3>
         <ul class="dims">${(Object.keys(DIMENSION_NAMES) as (keyof Dimensions)[]).map(dimRow).join('')}</ul>
         <p class="small">Sei misure separate. <b>Conoscenza</b>: domande di teoria. <b>Memoria</b>: prove riuscite senza aiuti dopo almeno tre giorni. <b>Precisione</b>: tentativi riusciti. <b>Autonomia</b>: riusciti senza suggerimenti. <b>Trasferimento</b>: competenze usate da sole in tipi di attività diversi. <b>Ragionamento</b>: domande sul perché.</p>
@@ -2768,6 +2861,9 @@ export class App {
       timer: (id) => this.timers.push(id),
       enter: () => {
         this.screen = 'exam-run';
+        // durante l'esame: niente barra delle sezioni né intestazione della pagina, solo la prova
+        this.hideNav();
+        node.classList.add('exam-running');
         this.root.scrollTop = 0;
       },
     });
@@ -2834,6 +2930,7 @@ export class App {
       persist: () => this.persist(),
       home: () => this.showMemory(),
       enter: () => {
+        this.hideNav();
         this.screen = 'memory-run';
         this.root.scrollTop = 0;
       },
@@ -3029,7 +3126,7 @@ export class App {
     const term = new TerminalView(shell, (ev) => this.onSimEvents(ev));
     const isCtf = special?.kind === 'ctf';
     this.sim = { drills, idx: 0, started: Date.now(), special, level: special?.kind === 'boss' ? 3 : special ? 2 : level, chapters, results: [], hinted: drills.map(() => false), hintLevel: 0, term, shell, minimized: false, solvedNow: false, log: [], pal, ctest, exam: exam || isCtf ? { started: Date.now(), deadline: Date.now() + (isCtf ? CTF_MIN : EXAMS.pratico.minutes) * 60_000 } : null, ctfLv: isCtf ? ctfLv : undefined };
-    const palName = ctest ? 'VERIFICA · PARTE PRATICA' : pal ? (pal.skill ? `PALESTRA · ${pal.skill}` : 'PALESTRA · ALLENAMENTO MISTO') : '';
+    const palName = ctest ? 'Verifica · parte pratica' : pal ? (pal.skill ? `Palestra · ${pal.skill}` : 'Palestra · allenamento misto') : '';
     if (pal) {
       term.system(`── ${palName} · ${drills.length} esercizi ──`, 'banner');
       term.system(`I file degli esercizi sono nelle cartelle pal/${ctest ? ' e sim/' : ''}. Le risposte si inviano con "flag".`, 'info');
@@ -3047,9 +3144,9 @@ export class App {
     const node = el(html`
       <div class="screen mission mode-task operation sim">
         <header class="topbar">
-          <button class="iconbtn" data-act="back" aria-label="Esci dalla simulazione">◂</button>
+          <button class="iconbtn" data-act="back" aria-label="Esci dalla simulazione">${ICONS.back}</button>
           <div class="tb-title">
-            <div class="tb-kicker">${special?.kind === 'boss' ? 'SFIDA FINALE · NESSUN SUGGERIMENTO' : special?.kind === 'ctf' ? `CTF · ${CTF_MIN} MINUTI` : special ? 'RIPARAZIONI' : pal ? palName : exam ? 'ESAME · PROVA PRATICA' : `SIMULAZIONE · ${LEVELS[level].name.toUpperCase()}`}</div>
+            <div class="tb-kicker">${special?.kind === 'boss' ? 'Sfida finale · nessun suggerimento' : special?.kind === 'ctf' ? `CTF · ${CTF_MIN} minuti` : special ? 'Riparazioni' : pal ? palName : exam ? 'Esame · prova pratica' : `Simulazione · ${LEVELS[level].name}`}</div>
             <h1 class="tb-name">${special?.kind === 'boss' ? (CHAPTERS.find((c) => c.id === special.chapter)?.title ?? '') : special?.kind === 'ctf' ? 'Caccia alle flag a tempo' : special ? 'Leggi l\'errore, trova la causa, ripara' : pal ? 'Esercizi brevi, dati sempre nuovi' : exam ? `${EXAMS.pratico.count} sfide, ${EXAMS.pratico.minutes} minuti` : 'Sfide sempre diverse'}</h1>
           </div>
           <div class="tb-xp sim-score"></div>
@@ -3101,7 +3198,7 @@ export class App {
     const panel = screen.querySelector<HTMLElement>('.lesson')!;
     panel.innerHTML = html`
       <div class="step-head">
-        <span class="step-kind k-task">${s.pal ? 'ESERCIZIO' : 'SFIDA'} ${s.idx + 1}/${total}</span>
+        <span class="step-kind k-task">${s.pal ? 'Esercizio' : 'Sfida'} ${s.idx + 1}/${total}</span>
         <span class="step-num">${s.pal && d.skill ? `${d.skill} · livello ${d.lv}` : chapter ? `cap ${chapter.code} · ${chapter.title}` : d.chapter === 'rip' ? 'riparazione' : ''}</span>
         <button class="iconbtn small" data-act="minimize" aria-label="Riduci pannello">${s.minimized ? '▾' : '▴'}</button>
       </div>
@@ -3109,7 +3206,7 @@ export class App {
       <div class="step-body">
         ${d.story ? `<div class="prose sim-story">${renderMarkup(d.story)}</div>` : ''}
         <div class="objective ${s.solvedNow ? 'complete' : ''}">
-          <span class="o-label">${s.solvedNow ? '✔ RISOLTA' : '▶ OBIETTIVO'}</span>
+          <span class="o-label">${s.solvedNow ? 'Risolta' : 'Obiettivo'}</span>
           <span class="o-text">${renderMarkup(d.prompt)}</span>
         </div>
         ${shown.length ? `<ol class="hints">${shown.map((h) => `<li>${inline(h)}</li>`).join('')}</ol>` : ''}
@@ -3247,7 +3344,7 @@ export class App {
     s.solvedNow = false;
     s.minimized = false;
     if (s.idx >= s.drills.length) return this.finishSim();
-    s.term.system(`── ${s.pal ? 'ESERCIZIO' : 'SFIDA'} ${s.idx + 1}/${s.drills.length}: ${s.drills[s.idx].title.toUpperCase()} ──`, 'banner');
+    s.term.system(`── ${s.pal ? 'Esercizio' : 'Sfida'} ${s.idx + 1}/${s.drills.length}: ${s.drills[s.idx].title.toUpperCase()} ──`, 'banner');
     this.renderSim();
   }
 
@@ -3475,7 +3572,7 @@ export class App {
     const done = new Set(this.save.completed);
     const tasteRows = TRACKS.map((t) => {
       const r = o.tastes[t.id];
-      return `<button class="opcard" data-taste="${t.id}"><span class="op-top"><span class="op-code">ASSAGGIO · ESPLORAZIONE</span><span class="op-xp">${r ? ['', 'non mi è piaciuto', 'così così', 'mi è piaciuto'][r[1]] : '3 domande'}</span></span><span class="op-title">${esc(t.name)}</span><span class="op-client">${esc(TASTES[t.id].title)}: ${esc(t.short)}</span></button>`;
+      return `<button class="opcard" data-taste="${t.id}"><span class="op-top"><span class="op-code">Assaggio · esplorazione</span><span class="op-xp">${r ? ['', 'non mi è piaciuto', 'così così', 'mi è piaciuto'][r[1]] : '3 domande'}</span></span><span class="op-title">${esc(t.name)}</span><span class="op-client">${esc(TASTES[t.id].title)}: ${esc(t.short)}</span></button>`;
     }).join('');
     const profile = !ready
       ? '<p class="small">Il profilo compare dopo il test degli interessi.</p>'
@@ -3574,7 +3671,7 @@ export class App {
   private mentorCardHtml(): string {
     const m = this.mentorAdvice();
     const first = m.today[0];
-    return html`<button class="tip mentor-card" data-act="mentor"><span class="tip-k">${m.name.toUpperCase()} · OGGI</span><span class="tip-t">${first ? inline(first.text) : 'Niente di urgente: prosegui il corso.'}</span></button>`;
+    return html`<button class="tip mentor-card" data-act="mentor"><span class="tip-k">${m.name} · oggi</span><span class="tip-t">${first ? inline(first.text) : 'Niente di urgente: prosegui il corso.'}</span></button>`;
   }
 
   private runAdvice(a: Advice): void {

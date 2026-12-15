@@ -1,5 +1,6 @@
 // Il Manuale in app: elenco per categoria con ricerca, e scheda dettagliata di ogni comando.
 
+import { ICONS } from './nav';
 import '../engine/manual';
 import { MANPAGES, type ManPage } from '../engine/manpages';
 import { inline } from './markup';
@@ -69,8 +70,8 @@ export function openManual(start?: string, theory?: string): void {
   ov.setAttribute('aria-label', 'Manuale');
   ov.innerHTML = `
     <header class="topbar">
-      <button class="iconbtn" data-m="back" aria-label="Indietro">◂</button>
-      <div class="tb-title"><div class="tb-kicker">// consulta</div><div class="tb-name man-head">Manuale</div></div>
+      <button class="iconbtn" data-m="back" aria-label="Indietro">${ICONS.back}</button>
+      <div class="tb-title"><div class="tb-kicker">Consulta</div><div class="tb-name man-head">Manuale</div></div>
       <button class="iconbtn" data-m="close" aria-label="Chiudi il manuale">✕</button>
     </header>
     <div class="man-search"><input type="search" placeholder="Cerca un comando o un argomento…" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Cerca nel manuale" /></div>

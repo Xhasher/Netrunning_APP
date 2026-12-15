@@ -5,9 +5,9 @@ const config: CapacitorConfig = {
   appId: 'it.nightcity.netrunningapp',
   appName: 'Night City Netrunning',
   webDir: 'dist',
-  backgroundColor: '#07070c',
+  backgroundColor: '#0e1118',
   android: {
-    backgroundColor: '#07070c',
+    backgroundColor: '#0e1118',
   },
 };
 

@@ -157,7 +157,7 @@ export function renderMemoryHome(box: HTMLElement, host: MemoryHost): void {
       </div>
     </div>
     <button class="continue mem-go" data-m="start">
-      <span class="c-kicker">${early ? 'RIPASSO ANTICIPATO' : doneToday ? 'UN\'ALTRA SESSIONE' : 'ALLENAMENTO DI OGGI'} · ${plan.length} ESERCIZI · 3-5 MINUTI</span>
+      <span class="c-kicker">${early ? 'Ripasso anticipato' : doneToday ? 'Un\'altra sessione' : 'Allenamento di oggi'} · ${plan.length} esercizi · 3-5 minuti</span>
       <span class="c-title">${early ? 'Nessuna carta in scadenza: ripassa le più deboli' : 'Inizia ▸'}</span>
       <span class="c-tag">${early ? 'Le carte torneranno da sole nel giorno giusto. Un ripasso in più non fa male.' : 'Prima le carte che stai per dimenticare, poi qualche carta nuova.'}</span>
     </button>
@@ -277,7 +277,7 @@ export function runItems(
     const left = queue.length - total;
     const head = `
       <div class="mem-prog"><i style="width:${(Math.min(pos, total) / total) * 100}%"></i></div>
-      <div class="train-head"><span>${esc(item.tag ?? item.card?.deck ?? '')}</span><span>${retry ? `DA RIVEDERE${left > 1 ? ` · ${queue.length - pos} rimaste` : ''}` : item.quiz ? `${pos + 1}/${total}` : item.isNew ? 'NUOVA' : (ex.type === 'build' ? 'Ricomponi' : ex.type === 'type' ? 'Scrivi' : 'Riconosci').toUpperCase()}</span></div>
+      <div class="train-head"><span>${esc(item.tag ?? item.card?.deck ?? '')}</span><span>${retry ? `Da rivedere${left > 1 ? ` · ${queue.length - pos} rimaste` : ''}` : item.quiz ? `${pos + 1}/${total}` : item.isNew ? 'Nuova' : ex.type === 'build' ? 'Ricomponi' : ex.type === 'type' ? 'Scrivi' : 'Riconosci'}</span></div>
       <div class="question mem-q">${item.quiz ? renderMarkup(ex.prompt) : `<p>${inline(ex.prompt)}</p>`}</div>`;
     let body = '';
     if (ex.type === 'choice') {
@@ -313,7 +313,7 @@ export function runItems(
     ps = newPbqState(item.pbq!);
     box.innerHTML = `
       <div class="mem-prog"><i style="width:${(Math.min(pos, total) / total) * 100}%"></i></div>
-      <div class="train-head"><span>${esc(item.tag ?? '')}</span><span>${retry ? 'DA RIVEDERE' : `${pos + 1}/${total} · PRATICA`}</span></div>
+      <div class="train-head"><span>${esc(item.tag ?? '')}</span><span>${retry ? 'Da rivedere' : `${pos + 1}/${total} · pratica`}</span></div>
       <div class="pbq-holder"></div>
       <div class="step-actions"><button class="next" data-m="pcheck">Verifica</button></div>
       <div class="train-explain"></div>`;
@@ -401,8 +401,8 @@ export function runItems(
     box.querySelector('.train-explain')!.innerHTML = `
       <div class="feedback mem-self">
         <p>Non coincide con la soluzione attesa. Un comando si può scrivere in più modi: confronta e giudica tu, con onestà.</p>
-        <p class="mem-k">LA TUA</p><pre class="mem-code">${esc(given)}</pre>
-        <p class="mem-k">ATTESA</p><pre class="mem-code">${esc(card.answer)}</pre>
+        <p class="mem-k">La tua</p><pre class="mem-code">${esc(given)}</pre>
+        <p class="mem-k">Attesa</p><pre class="mem-code">${esc(card.answer)}</pre>
       </div>
       <div class="step-actions">
         <button class="ghost" data-m="self-no">Era sbagliata</button>

@@ -662,3 +662,14 @@ Basato sulla ricerca sull'apprendimento: Dunlosky e colleghi (2013) su ripasso a
 - **Nel glossario**: la finestrella che si apre toccando una parola, e la pagina del glossario nel Manuale, mostrano la definizione e sotto l'immagine.
 - **I passi delle missioni non cambiano**: si aggiunge solo testo, quindi i progressi salvati restano dove sono.
 - **Test**: ogni analogia è legata a un termine del glossario, compare una volta per campagna e mai dentro il codice; la campagna principale ne tocca più dell'85%.
+
+## Aggiunto nella 1.61 (interfaccia ridisegnata)
+
+- **Un'identità sola**: fondo grafite freddo al posto del nero con quattro neon. Il giallo indica solo azione e avanzamento (pulsanti principali, barre di progresso), il ciano informazioni e collegamenti, il rosa la voce di Nyx, il viola la campagna Ethical hacking e i quiz. Niente più bagliori, linea di scansione a ogni cambio di schermata e logo che sfarfalla.
+- **Caratteri nuovi**: IBM Plex Sans per il testo, IBM Plex Mono per codice e terminale, Chakra Petch per i titoli. Etichette in maiuscolo/minuscolo normale, senza le barre `//`; icone a linea al posto delle emoji nei menu.
+- **Navigazione in cinque sezioni**: Missioni, Studio, Pratica, Esami e Profilo, in una barra in basso sul telefono e in una colonna a sinistra sul computer. Studio raccoglie Manuale, Memoria, Competenze, Palestra e Codex; Pratica Terminale libero, Operazioni, Giochi, Incarichi e laboratori; Profilo la scheda del runner, Percorso, Orientamento, Carriera, Negozio e Opzioni. Prima la mappa si apriva con tredici pulsanti tutti uguali.
+- **Mappa con una gerarchia chiara**: in alto grado ed esperienza, poi il percorso, poi una sola scheda grande con la prossima cosa da fare (missione o verifica di capitolo), poi Memoria e Incarichi, il consiglio del giorno e i capitoli. Sul computer la mappa si divide in due colonne: a sinistra cosa fare adesso, a destra i capitoli.
+- **Componenti uniformi**: pulsanti, schede, lezioni, obiettivi, domande, Manuale, dispense, esami, negozio e impostazioni usano gli stessi colori, raggi, spaziature e la stessa scala di caratteri. L'angolo tagliato in alto a destra è riservato alle azioni principali.
+- **Notifiche in basso** che non coprono più l'intestazione e lasciano passare i tocchi.
+- **Accessibilità**: il controllo automatico non trova violazioni né con le impostazioni normali né con alto contrasto, testo leggibile e movimento ridotto. Con alto contrasto i pulsanti gialli tornano visibili (prima perdevano lo sfondo).
+- **Tutte le funzioni restano**: cambia solo l'aspetto e dove si trovano le voci; progressi e salvataggi non cambiano.
