@@ -199,6 +199,10 @@ export const ANALOGIE_CONCETTI: Record<string, string> = {
   ticket: 'È il numerino del banco gastronomia, ma con una scheda attaccata: chi ha chiesto, cosa non va, chi ci sta lavorando e com\'è finita. Senza ticket, una richiesta si perde come un biglietto sul bancone.',
   'memory leak': 'È un rubinetto che gocciola nel lavandino della memoria: il programma prende spazio e non lo restituisce mai. Dopo giorni il lavandino trabocca e tutto il PC rallenta, finché non chiudi il rubinetto riavviando il programma.',
   driver: 'È l\'interprete tra Windows e un pezzo del computer, come la stampante o la scheda video. Se l\'interprete è vecchio o sbagliato, i due non si capiscono: la stampante non stampa o lo schermo sfarfalla.',
+  'servizio Windows': 'È il personale delle pulizie di un ufficio: lavora quando nessuno guarda, senza farsi vedere, e ti accorgi che esiste solo quando smette. Il tipo di avvio è il suo contratto: tutti i giorni, a chiamata, o licenziato.',
+  'carattere jolly': 'È il jolly delle carte: vale qualunque carta ti serva. *.pdf vuol dire "qualunque nome, purché finisca con .pdf", come una carta che può essere qualsiasi seme.',
+  alias: 'È un soprannome: in famiglia ti chiamano "Bea", all\'anagrafe sei Beatrice. Alla console va bene il soprannome; nei documenti ufficiali, cioè negli script, si scrive il nome intero.',
+  AppData: 'È lo sgabuzzino di ogni appartamento: ognuno ci mette quello che vuole senza chiedere al portinaio. Comodo per gli scatoloni di casa, e proprio per questo il posto dove qualcuno nasconde quello che non dovrebbe esserci.',
   build: 'È il numero di serie della ricetta: due torte con lo stesso nome possono avere ingredienti diversi. Il numero di build dice esattamente quale versione di Windows hai, con quali aggiornamenti dentro.',
 };
 

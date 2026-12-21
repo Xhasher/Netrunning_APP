@@ -333,22 +333,34 @@ function evalCond(src: string, it: Item): boolean {
 // ---------------------------------------------------------------- formattazione
 
 const DEFAULT_COLS = Symbol('cols');
-type Typed = PsObj & { [DEFAULT_COLS]?: string[] };
+const TYPE = Symbol('type');
+const VIEW = Symbol('view');
+type Typed = PsObj & { [DEFAULT_COLS]?: string[]; [TYPE]?: string; [VIEW]?: Record<string, Val> };
 
-function obj(o: Record<string, Val>, cols?: string[]): PsObj {
+/**
+ * Un oggetto di PowerShell. cols = le colonne della tabella predefinita; type = il nome del tipo
+ * (lo mostra Get-Member); view = colonne calcolate solo per la vista, come "WS(M)" di Get-Process.
+ */
+function obj(o: Record<string, Val>, cols?: string[], meta: { type?: string; view?: Record<string, Val> } = {}): PsObj {
   const x = { ...o } as Typed;
   if (cols) Object.defineProperty(x, DEFAULT_COLS, { value: cols, enumerable: false });
+  if (meta.type) Object.defineProperty(x, TYPE, { value: meta.type, enumerable: false });
+  if (meta.view) Object.defineProperty(x, VIEW, { value: meta.view, enumerable: false });
   return x as PsObj;
 }
 
 const colsOf = (o: PsObj) => (o as Typed)[DEFAULT_COLS] ?? Object.keys(o);
+const cellOf = (it: PsObj, k: string): Val => {
+  const v = (it as Typed)[VIEW];
+  return v && k in v ? v[k] : getProp(it, k);
+};
 const show = (v: Val) => (v === null ? '' : typeof v === 'boolean' ? (v ? 'True' : 'False') : String(v));
 
 function formatTable(o: Out, items: PsObj[], cols?: string[]): void {
   if (!items.length) return;
   const c = cols ?? colsOf(items[0]);
-  const w = c.map((k) => Math.min(70, Math.max(k.length, ...items.map((it) => show(getProp(it, k)).length))));
-  const numeric = c.map((k) => items.every((it) => typeof getProp(it, k) === 'number'));
+  const w = c.map((k) => Math.min(70, Math.max(k.length, ...items.map((it) => show(cellOf(it, k)).length))));
+  const numeric = c.map((k) => items.every((it) => typeof cellOf(it, k) === 'number'));
   const cell = (s: string, i: number) => {
     const t = s.length > w[i] ? s.slice(0, w[i] - 1) + '…' : s;
     return numeric[i] ? t.padStart(w[i]) : t.padEnd(w[i]);
@@ -356,7 +368,7 @@ function formatTable(o: Out, items: PsObj[], cols?: string[]): void {
   print(o, '');
   print(o, c.map((k, i) => cell(k, i)).join(' ').trimEnd(), 'dim');
   print(o, c.map((k, i) => cell('-'.repeat(k.length), i)).join(' ').trimEnd(), 'dim');
-  for (const it of items) print(o, c.map((k, i) => cell(show(getProp(it, k)), i)).join(' ').trimEnd());
+  for (const it of items) print(o, c.map((k, i) => cell(show(cellOf(it, k)), i)).join(' ').trimEnd());
   print(o, '');
 }
 
@@ -452,14 +464,16 @@ const CMDLETS: Record<string, Cmdlet> = {
                 Name: name,
                 FullName: psPath(c.sh, full),
                 Directory: psPath(c.sh, dabs),
+                Extension: isDir ? '' : (/\.[^.]+$/.exec(name)?.[0] ?? ''),
               },
               ['Mode', 'LastWriteTime', 'Length', 'Name'],
+              { type: isDir ? 'System.IO.DirectoryInfo' : 'System.IO.FileInfo' },
             ),
           );
         if (isDir && a.switches.has('recurse') && !n.locked) walk(n, full);
       }
     };
-    if (node.type === 'file') out.push(obj({ Mode: '-a---', LastWriteTime: '13/11/2045 09:01', Length: c.sh.fs.size(node), Name: abs.split('/').pop()!, FullName: psPath(c.sh, abs), Directory: psPath(c.sh, abs.replace(/\/[^/]*$/, '') || '/') }, ['Mode', 'LastWriteTime', 'Length', 'Name']));
+    if (node.type === 'file') out.push(itemObj(c.sh, abs));
     else if (node.locked) throw new PsError(`Get-ChildItem: Access to the path '${psPath(c.sh, abs)}' is denied.`);
     else walk(node, abs);
     return out;
@@ -640,12 +654,27 @@ const CMDLETS: Record<string, Cmdlet> = {
         ];
     const sel = list.filter((p) => (!name || wildcard(name).test(p.Name)) && (!id || p.Id === Number(id)));
     if ((name || id) && !sel.length) throw new PsError(`Get-Process: Cannot find a process with the ${id ? 'process identifier ' + id : 'name "' + name + '"'}.`);
-    return sel.map((p) => obj({ ...p }, ['Id', 'Name', 'CPU', 'WS']));
+    return sel.map((p) =>
+      obj({ Name: p.Name, Id: p.Id, CPU: p.CPU, WS: p.WS * MB, Path: p.Path, Parent: p.Parent, CommandLine: p.CommandLine, Company: p.Company }, ['Id', 'Name', 'CPU', 'WS(M)'], {
+        type: 'System.Diagnostics.Process',
+        view: { 'WS(M)': p.WS },
+      }),
+    );
   },
 
   'stop-process'(c) {
     const w = needWin(c, 'Stop-Process');
     const a = parseArgs(c.toks, ['force']);
+    const byName = a.named.name;
+    if (byName) {
+      const hit = w.processes.filter((p) => wildcard(byName.replace(/\.exe$/i, '')).test(p.Name));
+      if (!hit.length) throw new PsError(`Stop-Process: Cannot find a process with the name "${byName}". Verify the process name and call the cmdlet again.`);
+      for (const p of hit) {
+        w.processes.splice(w.processes.indexOf(p), 1);
+        c.o.events.push({ type: 'command', name: 'ps:stop-process', args: [String(p.Id), p.Name], ok: true });
+      }
+      return [];
+    }
     const id = Number(a.named.id ?? (c.input[0] && typeof c.input[0] !== 'string' ? getProp(c.input[0], 'Id') : NaN));
     const i = w.processes.findIndex((p) => p.Id === id);
     if (i < 0) throw new PsError(`Stop-Process: Cannot find a process with the process identifier ${a.named.id ?? '?'}.`);
@@ -659,7 +688,9 @@ const CMDLETS: Record<string, Cmdlet> = {
     const w = needWin(c, 'Get-Service');
     const a = parseArgs(c.toks, []);
     const name = a.named.name ?? a.pos[0]?.t;
-    return w.services.filter((s) => !name || wildcard(name).test(s.Name)).map((s) => obj({ ...s }, ['Status', 'Name', 'DisplayName']));
+    const sel = w.services.filter((s) => !name || wildcard(name).test(s.Name) || wildcard(name).test(s.DisplayName));
+    if (name && !/[*?]/.test(name) && !sel.length) throw new PsError(`Get-Service: Cannot find any service with service name '${name}'.`);
+    return sel.map((s) => obj({ ...s }, ['Status', 'Name', 'DisplayName'], { type: 'System.ServiceProcess.ServiceController' }));
   },
 
   'get-scheduledtask'(c) {
@@ -757,20 +788,381 @@ const CMDLETS: Record<string, Cmdlet> = {
     return [];
   },
 
-  'get-command'() {
-    return Object.keys(CMDLETS)
-      .map((k) => NICE[k] ?? k)
-      .sort()
-      .map((n) => obj({ CommandType: 'Cmdlet', Name: n }, ['CommandType', 'Name']));
+  'get-command'(c) {
+    const a = parseArgs(c.toks, []);
+    const verb = a.named.verb;
+    const noun = a.named.noun;
+    const name = a.named.name ?? a.pos[0]?.t;
+    if (name && !/[*?]/.test(name) && ALIAS[name.toLowerCase()])
+      return [obj({ CommandType: 'Alias', Name: `${name} -> ${NICE[ALIAS[name.toLowerCase()]]}`, Source: '' }, ['CommandType', 'Name', 'Source'])];
+    const list = Object.entries(NICE)
+      .filter(([, n]) => {
+        const [v, ...rest] = n.split('-');
+        return (!verb || wildcard(verb).test(v)) && (!noun || wildcard(noun).test(rest.join('-'))) && (!name || wildcard(name).test(n));
+      })
+      .sort(([, x], [, y]) => x.localeCompare(y));
+    if (name && !/[*?]/.test(name) && !list.length)
+      throw new PsError(`Get-Command: The term '${name}' is not recognized as a name of a cmdlet, function, script file, or executable program.`);
+    return list.map(([k, n]) => obj({ CommandType: 'Cmdlet', Name: n, Source: sourceOf(k) }, ['CommandType', 'Name', 'Source']));
   },
 
   'get-help'(c) {
-    const n = (c.toks[0]?.t ?? '').toLowerCase();
+    const a = parseArgs(c.toks, ['examples', 'full', 'detailed', 'online']);
+    const n = (a.named.name ?? a.pos[0]?.t ?? '').toLowerCase();
     const k = ALIAS[n] ?? n;
-    if (!HELP[k]) return ['Get-Help NOME-CMDLET mostra una spiegazione breve. Get-Command elenca i cmdlet disponibili. La scheda completa è nel Manuale: man pwsh.'];
-    return [`${NICE[k]}: ${HELP[k]}`];
+    if (!HELP[k]) {
+      if (n) throw new PsError(`Get-Help: Get-Help could not find ${a.pos[0]?.t ?? n} in a help file in this session. Get-Command elenca i cmdlet che esistono.`);
+      return ['Get-Help NOME-CMDLET spiega un cmdlet; Get-Help NOME -Examples mostra gli esempi. Get-Command elenca i cmdlet disponibili. La scheda completa è nel Manuale: man pwsh.'];
+    }
+    const out: string[] = [];
+    if (a.switches.has('examples')) {
+      const ex = EXAMPLES[k] ?? [];
+      out.push('', 'NOME', `    ${NICE[k]}`, '', 'SINTESI', `    ${HELP[k]}`, '');
+      if (!ex.length) out.push('    (nessun esempio per questo cmdlet nel deck)');
+      ex.forEach(([cmd, what], i) => out.push(`    --------------------- Esempio ${i + 1} ---------------------`, '', `    PS C:\\> ${cmd}`, '', `    ${what}`, ''));
+      return out;
+    }
+    const params = (PARAMS[k] ?? []).map((p) => (SWITCHES.has(p) ? `[-${p}]` : `[-${p} <valore>]`)).join(' ');
+    out.push('', 'NOME', `    ${NICE[k]}`, '', 'SINTESI', `    ${HELP[k]}`, '', 'SINTASSI', `    ${NICE[k]}${params ? ' ' + params : ''}`, '');
+    if (ALIAS_OF(k).length) out.push('ALIAS', `    ${ALIAS_OF(k).join(', ')}`, '');
+    out.push('NOTE', `    Per gli esempi: Get-Help ${NICE[k]} -Examples`, '');
+    return out;
+  },
+
+  'get-alias'(c) {
+    const a = parseArgs(c.toks, []);
+    const name = a.named.name ?? a.pos[0]?.t;
+    const def = a.named.definition;
+    const list = Object.entries(ALIAS).filter(([al, k]) => (!name || wildcard(name).test(al)) && (!def || wildcard(def).test(NICE[k] ?? k)));
+    if (name && !list.length) throw new PsError(`Get-Alias: This command cannot find a matching alias because an alias with the name '${name}' does not exist.`);
+    return list.sort(([x], [y]) => x.localeCompare(y)).map(([al, k]) => obj({ CommandType: 'Alias', Name: `${al} -> ${NICE[k]}`, Definition: NICE[k] }, ['CommandType', 'Name']));
+  },
+
+  'get-member'(c) {
+    if (!c.input.length) throw new PsError('Get-Member: You must specify an object for the Get-Member cmdlet. Si usa in fondo a una pipeline: Get-Process | Get-Member');
+    const a = parseArgs(c.toks, []);
+    const kind = (a.named.membertype ?? '').toLowerCase();
+    const res: Item[] = [];
+    const seen = new Set<string>();
+    for (const it of c.input) {
+      const type = typeof it === 'string' ? 'System.String' : ((it as Typed)[TYPE] ?? 'System.Management.Automation.PSCustomObject');
+      if (seen.has(type)) continue;
+      seen.add(type);
+      const rows: PsObj[] = [];
+      if (!kind || kind === 'method') for (const [m, d] of METHODS[type] ?? []) rows.push(obj({ Name: m, MemberType: 'Method', Definition: d }, ['Name', 'MemberType', 'Definition']));
+      if (!kind || /^(property|properties)$/.test(kind)) {
+        const props: [string, Val][] = typeof it === 'string' ? [['Length', it.length]] : Object.entries(it);
+        for (const [pn, v] of props) rows.push(obj({ Name: pn, MemberType: 'Property', Definition: `${typeName(v, pn)} ${pn} {get;}` }, ['Name', 'MemberType', 'Definition']));
+      }
+      rows.sort((x, y) => String(x.MemberType).localeCompare(String(y.MemberType)) || String(x.Name).localeCompare(String(y.Name)));
+      res.push('', `   TypeName: ${type}`, ...rows);
+    }
+    return res;
+  },
+
+  'get-computerinfo'(c) {
+    const w = needWin(c, 'Get-ComputerInfo');
+    const sys = c.sh.system as WinSystem;
+    const os = (sys.os ?? {}) as Partial<{ edition: string; version: string; build: string; manufacturer: string; model: string; cpu: string; ramMb: number; ramFreeMb: number; boot: string; uptimeDays: number; domain: string; owner: string; bios: string; arch: string }>;
+    void w;
+    const a = parseArgs(c.toks, []);
+    const info = obj(
+      {
+        WindowsProductName: os.edition ?? 'Windows',
+        WindowsVersion: os.version ?? '',
+        OsBuildNumber: (os.build ?? '').split('.')[0],
+        OsArchitecture: os.arch ?? '64 bit',
+        OsLastBootUpTime: os.boot ?? '',
+        OsUptime: `${os.uptimeDays ?? 0}.00:00:00`,
+        CsName: sys.hostname,
+        CsDomain: os.domain ?? 'WORKGROUP',
+        CsManufacturer: os.manufacturer ?? '',
+        CsModel: os.model ?? '',
+        CsProcessors: os.cpu ?? '',
+        CsTotalPhysicalMemory: (os.ramMb ?? 0) * MB,
+        OsFreePhysicalMemory: (os.ramFreeMb ?? 0) * 1024,
+        BiosSMBIOSBIOSVersion: os.bios ?? '',
+        WindowsRegisteredOwner: os.owner ?? '',
+      },
+      undefined,
+      { type: 'Microsoft.PowerShell.Commands.ComputerInfo' },
+    );
+    const prop = a.named.property ?? a.pos[0]?.t;
+    if (prop) {
+      const want = prop.split(',').map((x) => wildcard(x.trim()));
+      return [obj(Object.fromEntries(Object.entries(info).filter(([k]) => want.some((re) => re.test(k)))), undefined, { type: 'Microsoft.PowerShell.Commands.ComputerInfo' })];
+    }
+    formatList(c.o, [info]);
+    return [];
+  },
+
+  'test-path'(c) {
+    const a = parseArgs(c.toks, []);
+    const p = a.named.path ?? a.pos[0]?.t;
+    if (!p) throw new PsError('Test-Path: manca il percorso (-Path).');
+    const abs = toAbs(c.sh, p);
+    return [show(!!c.sh.fs.get(abs) && !c.sh.blocked(abs))];
+  },
+
+  'new-item'(c) {
+    const a = parseArgs(c.toks, ['force', 'whatif']);
+    const p = a.named.path ?? a.pos[0]?.t;
+    const type = (a.named.itemtype ?? a.named.type ?? 'File').toLowerCase();
+    if (!p) throw new PsError('New-Item: manca il percorso (-Path).');
+    const abs = toAbs(c.sh, a.named.name ? `${p}/${a.named.name}` : p);
+    if (c.sh.fs.get(abs) && !a.switches.has('force')) throw new PsError(`New-Item: An item with the specified name ${psPath(c.sh, abs)} already exists.`);
+    if (a.switches.has('whatif')) return [`What if: Performing the operation "Create ${type === 'directory' ? 'Directory' : 'File'}" on target "Destination: ${psPath(c.sh, abs)}".`];
+    const owner = { owner: c.sh.user, group: c.sh.user };
+    if (type === 'directory') c.sh.fs.mkdirp(abs, owner);
+    else if (type === 'file') c.sh.fs.writeFile(abs, a.named.value ? a.named.value + '\n' : '', owner);
+    else throw new PsError(`New-Item: -ItemType vuole Directory o File (hai scritto ${a.named.itemtype}).`);
+    c.o.events.push({ type: 'command', name: 'ps:new-item', args: [abs, type], ok: true });
+    return [itemObj(c.sh, abs)];
+  },
+
+  'copy-item'(c) {
+    return moveCopy(c, 'Copy-Item', false);
+  },
+
+  'move-item'(c) {
+    return moveCopy(c, 'Move-Item', true);
+  },
+
+  'rename-item'(c) {
+    const a = parseArgs(c.toks, ['whatif']);
+    const p = a.named.path ?? a.pos[0]?.t;
+    const nn = a.named.newname ?? a.pos[1]?.t;
+    if (!p || !nn) throw new PsError('Rename-Item: servono il percorso e il nome nuovo: Rename-Item VECCHIO -NewName NUOVO');
+    const abs = toAbs(c.sh, p);
+    const node = c.sh.fs.get(abs);
+    if (!node || c.sh.blocked(abs)) throw new PsError(`Rename-Item: Cannot rename because item at '${psPath(c.sh, abs)}' does not exist.`);
+    const dst = abs.replace(/\/[^/]*$/, '') + '/' + nn;
+    if (a.switches.has('whatif')) return [`What if: Performing the operation "Rename File" on target "Item: ${psPath(c.sh, abs)} Destination: ${psPath(c.sh, dst)}".`];
+    const parent = c.sh.fs.get(abs.replace(/\/[^/]*$/, '') || '/');
+    if (parent?.type === 'dir') {
+      parent.children.delete(abs.split('/').pop()!);
+      parent.children.set(nn, node);
+    }
+    c.o.events.push({ type: 'command', name: 'ps:rename-item', args: [abs, dst], ok: true });
+    return [];
+  },
+
+  'remove-item'(c) {
+    const a = parseArgs(c.toks, ['recurse', 'force', 'whatif', 'confirm']);
+    const p = a.named.path ?? a.pos[0]?.t;
+    if (!p) throw new PsError('Remove-Item: manca il percorso (-Path).');
+    const targets = expandPath(c.sh, p);
+    if (!targets.length) throw new PsError(`Remove-Item: Cannot find path '${psPath(c.sh, toAbs(c.sh, p))}' because it does not exist.`);
+    const out: Item[] = [];
+    for (const abs of targets) {
+      const node = c.sh.fs.get(abs)!;
+      if (node.locked) throw new PsError(`Remove-Item: Access to the path '${psPath(c.sh, abs)}' is denied.`);
+      if (a.switches.has('whatif')) {
+        out.push(`What if: Performing the operation "Remove ${node.type === 'dir' ? 'Directory' : 'File'}" on target "${psPath(c.sh, abs)}".`);
+        continue;
+      }
+      if (node.type === 'dir' && node.children.size && !a.switches.has('recurse'))
+        throw new PsError(`Remove-Item: The item at ${psPath(c.sh, abs)} has children and the Recurse parameter was not specified. Nel deck: aggiungi -Recurse solo se sei sicuro.`);
+      c.sh.fs.removePaths([abs]);
+      c.o.events.push({ type: 'command', name: 'ps:remove-item', args: [abs], ok: true });
+    }
+    return out;
+  },
+
+  'start-service'(c) {
+    return serviceOp(c, 'Start-Service', 'Running');
+  },
+
+  'stop-service'(c) {
+    return serviceOp(c, 'Stop-Service', 'Stopped');
+  },
+
+  'restart-service'(c) {
+    return serviceOp(c, 'Restart-Service', 'Running');
+  },
+
+  'set-service'(c) {
+    const w = needWin(c, 'Set-Service');
+    const a = parseArgs(c.toks, ['whatif']);
+    const name = a.named.name ?? a.pos[0]?.t ?? '';
+    const s = w.services.find((x) => x.Name.toLowerCase() === name.toLowerCase());
+    if (!s) throw new PsError(`Set-Service: Service ${name} was not found on computer '.'.`);
+    const st = a.named.startuptype;
+    const ok = ['Automatic', 'Manual', 'Disabled', 'AutomaticDelayedStart'];
+    const real = ok.find((x) => x.toLowerCase() === (st ?? '').toLowerCase());
+    if (!real) throw new PsError(`Set-Service: -StartupType vuole uno di: ${ok.join(', ')}.`);
+    if (a.switches.has('whatif')) return [`What if: Performing the operation "Set-Service" on target "${s.DisplayName} (${s.Name})".`];
+    s.StartType = real;
+    c.o.events.push({ type: 'command', name: 'ps:set-service', args: [s.Name, real], ok: true });
+    return [];
+  },
+
+  'export-csv'(c) {
+    const a = parseArgs(c.toks, ['notypeinformation', 'append', 'force']);
+    const p = a.named.path ?? a.pos[0]?.t;
+    if (!p) throw new PsError('Export-Csv: manca il percorso del file (-Path).');
+    const objs = c.input.filter((x): x is PsObj => typeof x !== 'string');
+    if (!objs.length) throw new PsError('Export-Csv: non c\'è niente da esportare: mettilo in fondo a una pipeline, es. Get-Process | Export-Csv processi.csv');
+    const cols = Object.keys(objs[0]);
+    const q = (v: Val) => `"${show(v).replace(/"/g, '""')}"`;
+    const text = [cols.map((k) => `"${k}"`).join(','), ...objs.map((o) => cols.map((k) => q(getProp(o, k))).join(','))].join('\n') + '\n';
+    const abs = toAbs(c.sh, p);
+    const prev = c.sh.fs.get(abs);
+    const body = a.switches.has('append') && prev?.type === 'file' ? prev.content + text.split('\n').slice(1).join('\n') : text;
+    c.sh.fs.writeFile(abs, body, { owner: c.sh.user, group: c.sh.user });
+    c.o.events.push({ type: 'command', name: 'ps:export-csv', args: [abs, String(objs.length)], ok: true });
+    return [];
+  },
+
+  'out-file'(c) {
+    const a = parseArgs(c.toks, ['append', 'force']);
+    const p = a.named.filepath ?? a.named.path ?? a.pos[0]?.t;
+    if (!p) throw new PsError('Out-File: manca il percorso del file (-FilePath).');
+    const sink: Out = { lines: [], events: [] };
+    render(sink, c.input);
+    const text = sink.lines.map((l) => l.text).join('\n') + '\n';
+    const abs = toAbs(c.sh, p);
+    const prev = c.sh.fs.get(abs);
+    c.sh.fs.writeFile(abs, a.switches.has('append') && prev?.type === 'file' ? prev.content + text : text, { owner: c.sh.user, group: c.sh.user });
+    c.o.events.push({ type: 'command', name: 'ps:out-file', args: [abs], ok: true });
+    return [];
   },
 };
+
+const MB = 1024 * 1024;
+
+const LONG = new Set(['WS', 'Length', 'CsTotalPhysicalMemory', 'OsFreePhysicalMemory']);
+const typeName = (v: Val, name = '') => (typeof v === 'number' ? (LONG.has(name) ? 'long' : Number.isInteger(v) ? 'int' : 'double') : typeof v === 'boolean' ? 'bool' : 'string');
+
+/** Alcuni metodi per tipo, come li mostra Get-Member: servono a far vedere che un oggetto "sa fare" cose. */
+const METHODS: Record<string, [string, string][]> = {
+  'System.Diagnostics.Process': [
+    ['Kill', 'void Kill()'],
+    ['Refresh', 'void Refresh()'],
+    ['WaitForExit', 'bool WaitForExit(int milliseconds)'],
+  ],
+  'System.ServiceProcess.ServiceController': [
+    ['Start', 'void Start()'],
+    ['Stop', 'void Stop()'],
+    ['Refresh', 'void Refresh()'],
+  ],
+  'System.IO.FileInfo': [
+    ['CopyTo', 'System.IO.FileInfo CopyTo(string destFileName)'],
+    ['Delete', 'void Delete()'],
+    ['MoveTo', 'void MoveTo(string destFileName)'],
+  ],
+  'System.IO.DirectoryInfo': [
+    ['CreateSubdirectory', 'System.IO.DirectoryInfo CreateSubdirectory(string path)'],
+    ['Delete', 'void Delete()'],
+    ['GetFiles', 'System.IO.FileInfo[] GetFiles()'],
+  ],
+  'System.String': [
+    ['Contains', 'bool Contains(string value)'],
+    ['Replace', 'string Replace(string oldValue, string newValue)'],
+    ['Split', 'string[] Split(char separator)'],
+    ['ToUpper', 'string ToUpper()'],
+  ],
+};
+
+/** Il modulo da cui arriva un cmdlet, come lo mostra Get-Command nella colonna Source. */
+function sourceOf(k: string): string {
+  if (/localuser|localgroup/.test(k)) return 'Microsoft.PowerShell.LocalAccounts';
+  if (/scheduledtask/.test(k)) return 'ScheduledTasks';
+  if (/nettcp/.test(k)) return 'NetTCPIP';
+  if (/winevent/.test(k)) return 'Microsoft.PowerShell.Diagnostics';
+  if (/^(get-command|get-help|where-object|enter-pssession|exit-pssession)$/.test(k)) return 'Microsoft.PowerShell.Core';
+  if (/-object$|^(select-string|format-|write-output|get-member|get-alias|export-csv|get-filehash)/.test(k) || k === 'format-list' || k === 'format-table') return 'Microsoft.PowerShell.Utility';
+  return 'Microsoft.PowerShell.Management';
+}
+
+/** L'oggetto che Get-ChildItem mostrerebbe per un percorso. */
+function itemObj(sh: Shell, abs: string): PsObj {
+  const n = sh.fs.get(abs)!;
+  const isDir = n.type === 'dir';
+  const dir = abs.replace(/\/[^/]*$/, '') || '/';
+  return obj(
+    { Mode: isDir ? 'd----' : '-a---', LastWriteTime: '13/11/2045 09:01', Length: isDir ? null : sh.fs.size(n), Name: abs.split('/').pop()!, FullName: psPath(sh, abs), Directory: psPath(sh, dir), Extension: isDir ? '' : (/\.[^.]+$/.exec(abs)?.[0] ?? '') },
+    ['Mode', 'LastWriteTime', 'Length', 'Name'],
+    { type: isDir ? 'System.IO.DirectoryInfo' : 'System.IO.FileInfo' },
+  );
+}
+
+/** Un percorso con i caratteri jolly nell'ultima parte (es. Downloads\*.tmp) diventa la lista dei percorsi veri. */
+function expandPath(sh: Shell, p: string): string[] {
+  const abs = toAbs(sh, p);
+  const last = abs.split('/').pop() ?? '';
+  if (!/[*?]/.test(last)) return sh.fs.get(abs) && !sh.blocked(abs) ? [abs] : [];
+  const dir = abs.replace(/\/[^/]*$/, '') || '/';
+  const node = sh.fs.get(dir);
+  if (!node || node.type !== 'dir') return [];
+  const re = wildcard(last);
+  return [...node.children.keys()].filter((n) => re.test(n)).sort().map((n) => `${dir === '/' ? '' : dir}/${n}`);
+}
+
+function moveCopy(c: Ctx, cmd: string, move: boolean): Item[] {
+  const a = parseArgs(c.toks, ['recurse', 'force', 'whatif']);
+  const p = a.named.path ?? a.pos[0]?.t ?? (c.input[0] && typeof c.input[0] !== 'string' ? String(getProp(c.input[0], 'FullName')) : '');
+  const d = a.named.destination ?? (a.named.path ? a.pos[0]?.t : a.pos[1]?.t);
+  if (!p || !d) throw new PsError(`${cmd}: servono l'origine e la destinazione: ${cmd} ORIGINE -Destination CARTELLA`);
+  const sources = c.input.length && !a.named.path && !a.pos.length ? c.input.map((x) => toAbs(c.sh, String(getProp(x as PsObj, 'FullName')))) : expandPath(c.sh, p);
+  if (!sources.length) throw new PsError(`${cmd}: Cannot find path '${psPath(c.sh, toAbs(c.sh, p))}' because it does not exist.`);
+  const dstAbs = toAbs(c.sh, d);
+  const out: Item[] = [];
+  for (const src of sources) {
+    const node = c.sh.fs.get(src)!;
+    const target = c.sh.fs.get(dstAbs)?.type === 'dir' ? `${dstAbs === '/' ? '' : dstAbs}/${src.split('/').pop()}` : dstAbs;
+    if (a.switches.has('whatif')) {
+      out.push(`What if: Performing the operation "${move ? 'Move' : 'Copy'} ${node.type === 'dir' ? 'Directory' : 'File'}" on target "Item: ${psPath(c.sh, src)} Destination: ${psPath(c.sh, target)}".`);
+      continue;
+    }
+    if (node.locked) throw new PsError(`${cmd}: Access to the path '${psPath(c.sh, src)}' is denied.`);
+    if (node.type === 'dir') {
+      if (!move && !a.switches.has('recurse')) {
+        c.sh.fs.mkdirp(target, { owner: c.sh.user, group: c.sh.user });
+        continue;
+      }
+      copyTree(c.sh, src, target);
+    } else c.sh.fs.writeFile(target, node.content, { owner: c.sh.user, group: c.sh.user });
+    if (move) c.sh.fs.removePaths([src]);
+    c.o.events.push({ type: 'command', name: move ? 'ps:move-item' : 'ps:copy-item', args: [src, target], ok: true });
+  }
+  return out;
+}
+
+function copyTree(sh: Shell, src: string, dst: string): void {
+  const n = sh.fs.get(src);
+  if (!n) return;
+  if (n.type === 'file') {
+    sh.fs.writeFile(dst, n.content, { owner: sh.user, group: sh.user });
+    return;
+  }
+  sh.fs.mkdirp(dst, { owner: sh.user, group: sh.user });
+  for (const k of n.children.keys()) copyTree(sh, `${src}/${k}`, `${dst}/${k}`);
+}
+
+function serviceOp(c: Ctx, cmd: string, to: 'Running' | 'Stopped'): Item[] {
+  const w = needWin(c, cmd);
+  const a = parseArgs(c.toks, ['force', 'whatif', 'passthru']);
+  const names = (a.named.name ?? a.pos[0]?.t ?? (c.input[0] && typeof c.input[0] !== 'string' ? String(getProp(c.input[0], 'Name')) : '')).split(',').map((x) => x.trim()).filter(Boolean);
+  if (!names.length) throw new PsError(`${cmd}: indica il servizio, es. ${cmd} -Name Spooler`);
+  const out: Item[] = [];
+  for (const name of names) {
+    const s = w.services.find((x) => x.Name.toLowerCase() === name.toLowerCase() || x.DisplayName.toLowerCase() === name.toLowerCase());
+    if (!s) throw new PsError(`${cmd}: Cannot find any service with service name '${name}'.`);
+    if (a.switches.has('whatif')) {
+      out.push(`What if: Performing the operation "${cmd}" on target "${s.DisplayName} (${s.Name})".`);
+      continue;
+    }
+    if (to === 'Running' && s.StartType === 'Disabled') throw new PsError(`${cmd}: Service '${s.DisplayName} (${s.Name})' cannot be started due to the following error: Cannot start service ${s.Name} on computer '.'. Il servizio è disabilitato: prima Set-Service -StartupType.`);
+    if (cmd === 'Stop-Service' && CRITICAL_SVC.includes(s.Name.toLowerCase())) throw new PsError(`${cmd}: Service '${s.DisplayName} (${s.Name})' cannot be stopped due to the following error: Access is denied.`);
+    s.Status = to;
+    c.o.events.push({ type: 'command', name: `ps:${cmd.toLowerCase()}`, args: [s.Name], ok: true });
+    if (a.switches.has('passthru')) out.push(obj({ ...s }, ['Status', 'Name', 'DisplayName'], { type: 'System.ServiceProcess.ServiceController' }));
+  }
+  return out;
+}
+
+const CRITICAL_SVC = ['eventlog', 'windefend', 'rpcss'];
 
 const NICE: Record<string, string> = Object.fromEntries(
   Object.keys(CMDLETS).map((k) => [
@@ -786,7 +1178,10 @@ const NICE: Record<string, string> = Object.fromEntries(
       .replace('Localuser', 'LocalUser')
       .replace('Localgroupmember', 'LocalGroupMember')
       .replace('Winevent', 'WinEvent')
-      .replace('Pssession', 'PSSession'),
+      .replace('Pssession', 'PSSession')
+      .replace('Computerinfo', 'ComputerInfo')
+      .replace('-Item', '-Item')
+      .replace('Test-Path', 'Test-Path'),
   ]),
 );
 
@@ -813,7 +1208,85 @@ const HELP: Record<string, string> = {
   'stop-process': 'termina un processo: Stop-Process -Id N.',
   'disable-scheduledtask': 'disattiva un\'attività pianificata senza cancellarla (le prove restano).',
   'disable-localuser': 'disattiva un account locale.',
+  'format-table': 'mostra gli oggetti come tabella, con le colonne che scegli (alias ft).',
+  'write-output': 'scrive un testo o un valore nella pipeline (alias echo, write).',
+  'get-location': 'la cartella in cui sei (alias pwd, gl).',
+  'set-location': 'entra in una cartella (alias cd, sl).',
+  'clear-host': 'pulisce lo schermo (alias cls, clear).',
+  'get-command': 'elenca i cmdlet: -Verb Get, -Noun Service, oppure un nome con * (alias gcm).',
+  'get-help': 'spiega un cmdlet: sintassi e parametri; -Examples mostra gli esempi (alias help, man).',
+  'get-alias': 'gli alias, cioè i nomi corti: Get-Alias dir mostra che dir è Get-ChildItem (alias gal).',
+  'get-member': 'le proprietà e i metodi degli oggetti che arrivano dalla pipeline (alias gm).',
+  'get-computerinfo': 'la scheda del PC: edizione, build, modello, memoria, ultimo avvio. -Property per sceglierne alcune.',
+  'test-path': 'True se il percorso esiste, False se no.',
+  'new-item': 'crea un file o una cartella: -ItemType Directory per le cartelle (alias ni, md, mkdir).',
+  'copy-item': 'copia file e cartelle (-Recurse per le cartelle piene). -WhatIf mostra cosa farebbe (alias copy, cp, cpi).',
+  'move-item': 'sposta file e cartelle. -WhatIf mostra cosa farebbe (alias move, mv, mi).',
+  'rename-item': 'rinomina un file o una cartella: Rename-Item VECCHIO -NewName NUOVO (alias ren, rni).',
+  'remove-item': 'cancella file e cartelle, SENZA passare dal Cestino. -WhatIf prima, sempre (alias del, rm, ri).',
+  'start-service': 'avvia un servizio fermo (alias sasv).',
+  'stop-service': 'ferma un servizio (alias spsv).',
+  'restart-service': 'ferma e riavvia un servizio: la cura classica della coda di stampa bloccata.',
+  'set-service': 'cambia come parte un servizio: -StartupType Automatic, Manual o Disabled.',
+  'export-csv': 'salva gli oggetti in un file CSV, che si apre con Excel (alias epcsv).',
+  'out-file': 'salva in un file quello che vedresti a schermo.',
 };
+
+/** Esempi di Get-Help -Examples. */
+const EXAMPLES: Record<string, [string, string][]> = {
+  'get-command': [
+    ['Get-Command -Noun Service', 'Tutti i cmdlet che lavorano sui servizi.'],
+    ['Get-Command -Verb Stop', 'Tutti i cmdlet che fermano qualcosa.'],
+    ['Get-Command *process*', 'Tutti i cmdlet con "process" nel nome.'],
+  ],
+  'get-help': [['Get-Help Get-Service -Examples', 'Gli esempi di Get-Service.']],
+  'get-alias': [
+    ['Get-Alias dir', 'Che cmdlet c\'è dietro "dir".'],
+    ['Get-Alias -Definition Get-ChildItem', 'Tutti i nomi corti di Get-ChildItem.'],
+  ],
+  'get-member': [
+    ['Get-Process | Get-Member', 'Proprietà e metodi di un processo.'],
+    ['Get-Service | Get-Member -MemberType Property', 'Solo le proprietà di un servizio.'],
+  ],
+  'get-process': [
+    ['Get-Process -Name chrome', 'Solo i processi che si chiamano chrome.'],
+    ['Get-Process | Sort-Object CPU -Descending | Select-Object -First 5', 'I cinque processi che hanno usato più CPU.'],
+    ['Get-Process | Where-Object { $_.WS -gt 500MB }', 'I processi che occupano più di 500 MB di memoria.'],
+  ],
+  'get-service': [
+    ['Get-Service -Name Spooler', 'Lo stato della coda di stampa.'],
+    ['Get-Service | Where-Object Status -eq Stopped', 'I servizi fermi.'],
+  ],
+  'get-childitem': [
+    ['Get-ChildItem -Path C:\\Users\\marta\\Documents', 'Il contenuto dei Documenti di marta.'],
+    ['Get-ChildItem -Recurse -Filter *.pdf', 'Tutti i PDF, anche nelle sottocartelle.'],
+    ['Get-ChildItem Downloads | Measure-Object -Property Length -Sum', 'Quanti byte occupano i Download.'],
+  ],
+  'new-item': [
+    ['New-Item -ItemType Directory -Path Archivio', 'Crea la cartella Archivio.'],
+    ['New-Item -ItemType File -Path note.txt -Value "ciao"', 'Crea un file di testo con una riga.'],
+  ],
+  'copy-item': [
+    ['Copy-Item fattura.pdf -Destination D:\\Backup', 'Copia un file in un\'altra cartella.'],
+    ['Copy-Item Documents -Destination D:\\Backup -Recurse', 'Copia una cartella con tutto quello che contiene.'],
+  ],
+  'move-item': [['Move-Item Downloads\\*.pdf -Destination Documents\\PDF', 'Sposta tutti i PDF dei Download.']],
+  'remove-item': [
+    ['Remove-Item Downloads\\*.tmp -WhatIf', 'Mostra cosa cancellerebbe, senza cancellare.'],
+    ['Remove-Item Downloads\\*.tmp', 'Cancella i file .tmp. Non passano dal Cestino.'],
+  ],
+  'restart-service': [['Restart-Service -Name Spooler', 'Riavvia la coda di stampa.']],
+  'set-service': [['Set-Service -Name Spooler -StartupType Automatic', 'La coda di stampa parte da sola all\'accensione.']],
+  'export-csv': [['Get-Process | Select-Object Name,Id,CPU | Export-Csv processi.csv', 'Un file CSV da allegare al ticket o aprire in Excel.']],
+  'get-computerinfo': [['Get-ComputerInfo -Property WindowsProductName,OsBuildNumber,CsTotalPhysicalMemory', 'Solo edizione, build e memoria.']],
+  'where-object': [['Get-Service | Where-Object { $_.Status -eq \'Stopped\' -and $_.StartType -eq \'Automatic\' }', 'I servizi che dovrebbero partire da soli ma sono fermi.']],
+};
+
+/** Gli alias di un cmdlet, per Get-Help. */
+const ALIAS_OF = (k: string) => Object.entries(ALIAS).filter(([, v]) => v === k).map(([a]) => a);
+
+/** I parametri che non vogliono un valore (per la sintassi di Get-Help). */
+const SWITCHES = new Set(['Recurse', 'Force', 'File', 'Directory', 'SimpleMatch', 'CaseSensitive', 'NotMatch', 'Unique', 'Descending', 'NoElement', 'Sum', 'Average', 'Maximum', 'Minimum', 'Line', 'AutoSize', 'WhatIf', 'Examples', 'Append', 'PassThru', 'NoTypeInformation']);
 
 const ALIAS: Record<string, string> = {
   ls: 'get-childitem',
@@ -848,6 +1321,28 @@ const ALIAS: Record<string, string> = {
   gcm: 'get-command',
   etsn: 'enter-pssession',
   exsn: 'exit-pssession',
+  gal: 'get-alias',
+  gm: 'get-member',
+  ni: 'new-item',
+  md: 'new-item',
+  mkdir: 'new-item',
+  copy: 'copy-item',
+  cp: 'copy-item',
+  cpi: 'copy-item',
+  move: 'move-item',
+  mv: 'move-item',
+  mi: 'move-item',
+  ren: 'rename-item',
+  rni: 'rename-item',
+  del: 'remove-item',
+  rm: 'remove-item',
+  ri: 'remove-item',
+  erase: 'remove-item',
+  rmdir: 'remove-item',
+  rd: 'remove-item',
+  sasv: 'start-service',
+  spsv: 'stop-service',
+  epcsv: 'export-csv',
 };
 
 // ---------------------------------------------------------------- esecuzione
@@ -910,7 +1405,9 @@ export function runPs(sh: Shell, line: string, o: Out): boolean {
         }
         throw new PsError(`${toks[0].t}: The term '${toks[0].t}' is not recognized as a name of a cmdlet, function, script file, or executable program.`);
       }
-      items = fn({ sh, o, input: items, toks: toks.slice(1), first: i === 0 });
+      // md e mkdir sono New-Item -ItemType Directory
+      const extra: Tok[] = (word === 'md' || word === 'mkdir') && !toks.some((x) => /^-itemtype$/i.test(x.t)) ? [{ t: '-ItemType', k: 'word' }, { t: 'Directory', k: 'word' }] : [];
+      items = fn({ sh, o, input: items, toks: [...extra, ...toks.slice(1)], first: i === 0 });
       o.events.push({ type: 'command', name: `ps:${name}`, args: toks.slice(1).map((x) => x.t), ok: true });
     });
     render(o, items);
@@ -978,7 +1475,23 @@ const PARAMS: Record<string, string[]> = {
   'get-winevent': ['LogName', 'FilterHashtable', 'MaxEvents'],
   'enter-pssession': ['ComputerName'],
   'set-location': ['Path'],
-  'get-help': ['Name'],
+  'get-help': ['Name', 'Examples'],
+  'get-command': ['Name', 'Verb', 'Noun'],
+  'get-alias': ['Name', 'Definition'],
+  'get-member': ['MemberType'],
+  'get-computerinfo': ['Property'],
+  'test-path': ['Path'],
+  'new-item': ['Path', 'ItemType', 'Name', 'Value', 'Force', 'WhatIf'],
+  'copy-item': ['Path', 'Destination', 'Recurse', 'Force', 'WhatIf'],
+  'move-item': ['Path', 'Destination', 'Force', 'WhatIf'],
+  'rename-item': ['Path', 'NewName', 'WhatIf'],
+  'remove-item': ['Path', 'Recurse', 'Force', 'WhatIf'],
+  'start-service': ['Name', 'PassThru', 'WhatIf'],
+  'stop-service': ['Name', 'Force', 'PassThru', 'WhatIf'],
+  'restart-service': ['Name', 'Force', 'PassThru', 'WhatIf'],
+  'set-service': ['Name', 'StartupType', 'WhatIf'],
+  'export-csv': ['Path', 'Append', 'NoTypeInformation'],
+  'out-file': ['FilePath', 'Append'],
 };
 
 /** Valori proposti per un parametro, se il deck li conosce. */
@@ -993,7 +1506,9 @@ function paramValues(sh: Shell, cmdlet: string, param: string): string[] {
   if (p === 'taskname') return w.tasks.map((t) => t.TaskName);
   if (p === 'group') return Object.keys(w.groups);
   if (p === 'name' && cmdlet === 'get-process') return [...new Set(w.processes.map((x) => x.Name))];
-  if (p === 'name' && cmdlet === 'get-service') return w.services.map((x) => x.Name);
+  if (p === 'name' && /-service$/.test(cmdlet)) return w.services.map((x) => x.Name);
+  if (p === 'startuptype') return ['Automatic', 'Disabled', 'Manual'];
+  if (p === 'itemtype') return ['Directory', 'File'];
   if (p === 'name' && cmdlet === 'disable-localuser') return w.users.map((x) => x.Name);
   return [];
 }

@@ -376,4 +376,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'TPM', exact: true, def: '"Trusted Platform Module": un piccolo chip di sicurezza nel PC che custodisce chiavi di cifratura. Windows 11 richiede il TPM 2.0.' },
   { term: 'ESU', exact: true, def: '"Extended Security Updates": gli aggiornamenti di sicurezza a pagamento per una versione di Windows dopo la fine del supporto, per un tempo limitato.' },
   { term: 'driver', def: 'Il programma che spiega a Windows come usare un pezzo di hardware (stampante, scheda video, scheda di rete). Un driver sbagliato o mancante fa smettere di funzionare il dispositivo.' },
+  { term: 'servizio Windows', aliases: ['servizi Windows', 'servizio di Windows', 'servizi di Windows'], def: 'Un programma che lavora in sottofondo, senza finestra, spesso dall\'accensione (antivirus, aggiornamenti, coda di stampa). Ha uno stato (Running, Stopped) e un tipo di avvio (Automatic, Manual, Disabled).' },
+  { term: 'carattere jolly', aliases: ['caratteri jolly'], def: 'L\'asterisco (*) in un nome o in un filtro: sta per "qualunque sequenza di caratteri". *.pdf vuol dire "tutto quello che finisce con .pdf".' },
+  { term: 'alias', aliases: ['alias di PowerShell'], def: 'Un nome corto per un comando: in PowerShell dir e ls sono alias di Get-ChildItem. Comodi alla console; negli script si scrive il nome completo.' },
+  { term: 'AppData', exact: true, def: 'La cartella nascosta di ogni utente dove i programmi salvano impostazioni e dati. Ci si scrive senza permessi da amministratore: per questo è anche un nascondiglio tipico dei programmi indesiderati.' },
+  { term: 'criterio di esecuzione', aliases: ['execution policy'], def: 'L\'impostazione di Windows che decide se e quali script di PowerShell (.ps1) si possono lanciare: per esempio solo quelli firmati, o non quelli scaricati da Internet.' },
+  { term: 'Spooler', exact: true, aliases: ['Print Spooler'], def: 'Il servizio di Windows che gestisce la coda di stampa. Se è fermo, nessun programma riesce a stampare.' },
 ];

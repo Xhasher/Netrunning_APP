@@ -763,6 +763,9 @@ doc('pwsh', {
     'pwsh apre la console (prompt "PS ..."); exit torna a bash. Con -c esegue una sola riga. Dentro, Enter-PSSession -ComputerName PC apre una sessione su un PC Windows remoto (WinRM), Exit-PSSession la chiude.',
     'Cmdlet di base: Get-ChildItem (ls), Get-Content (cat), Select-String (grep), Where-Object { $_.Prop -eq valore }, Select-Object Prop / -First N, Sort-Object Prop -Descending, Group-Object Prop, Measure-Object, Format-List *. Operatori: -eq -ne -gt -lt -ge -le -like -match.',
     'Cmdlet da analista su Windows: Get-Process, Get-Service, Get-ScheduledTask, Get-NetTCPConnection, Get-LocalUser, Get-LocalGroupMember, Get-WinEvent -FilterHashtable @{LogName=\'Security\'; Id=4625}, Get-FileHash. Per contenere: Stop-Process, Disable-ScheduledTask, Disable-LocalUser.',
+    'Per orientarsi: Get-Command -Verb Get / -Noun Service, Get-Help NOME -Examples, Get-Alias dir, e in fondo a una pipeline Get-Member (proprietà e metodi degli oggetti).',
+    'File e cartelle: New-Item -ItemType Directory, Copy-Item e Move-Item con -Destination (-Recurse per le cartelle piene), Rename-Item, Remove-Item (niente Cestino!), Test-Path. Con -WhatIf ogni cmdlet che cambia qualcosa mostra cosa farebbe senza farlo.',
+    'Supporto: Get-ComputerInfo -Property WindowsProductName,OsBuildNumber; Get-Service, Start-Service, Stop-Service, Restart-Service, Set-Service -StartupType Automatic|Manual|Disabled; Export-Csv e Out-File per salvare un report da allegare al ticket.',
   ],
   options: [['-c COMANDI', 'esegue una riga di PowerShell e torna a bash']],
   examples: [

@@ -37,6 +37,7 @@ import { BRIEFS_H3 } from './chH3';
 import { BRIEFS_H2 } from './chH2';
 import { BRIEFS_H0 } from './chH0';
 import { BRIEFS_W1 } from './chW1';
+import { BRIEFS_W2 } from './chW2';
 
 export const BRIEFS: Record<string, Brief> = {
   ...BRIEFS_H1,
@@ -71,6 +72,7 @@ export const BRIEFS: Record<string, Brief> = {
   ...BRIEFS_H2,
   ...BRIEFS_H0,
   ...BRIEFS_W1,
+  ...BRIEFS_W2,
 };
 
 export const briefKey = (missionId: string, title: string) => `${missionId}|${title}`;

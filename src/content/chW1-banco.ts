@@ -741,7 +741,6 @@ shutdown /r /t 0
 
 /** I capitoli in arrivo della campagna di supporto IT. */
 export const PLANNED_IT: PlannedChapter[] = [
-  { code: 'W2', title: 'PowerShell da zero', subtitle: 'La console moderna di Windows', topics: ['verbo-nome: Get-Help e Get-Command', 'oggetti e pipeline', 'file e cartelle da PowerShell'] },
   { code: 'W3', title: 'Utenti, gruppi e permessi', subtitle: 'Chi può fare cosa su un PC', topics: ['account locali e UAC', 'gruppi e amministratori', 'permessi NTFS e cartelle condivise'] },
   { code: 'W4', title: 'La rete vista dal supporto', subtitle: '"Internet non va": da dove si comincia', topics: ['ipconfig /all, DHCP e 169.254', 'DNS, ping, tracert', 'firewall, unità di rete e stampanti'] },
   { code: 'W5', title: 'Quando il PC non va', subtitle: 'Il metodo per risolvere i problemi', topics: ['i sei passi del troubleshooting', 'Visualizzatore eventi', 'sfc, DISM, chkdsk, modalità provvisoria e schermata blu'] },

@@ -208,6 +208,14 @@ export const ENGLISH: Record<string, EnTerm[]> = {
     ['not responding', 'bloccato, non risponde', 'The application is not responding and must be closed.'],
     ['end of support', 'la fine del supporto, niente più aggiornamenti', 'Windows 10 reached end of support in October 2025.'],
   ],
+  chW2: [
+    ['cmdlet', 'un comando di PowerShell, nella forma Verbo-Nome', 'Use Get-Command to find the cmdlet you need.'],
+    ['property', 'una proprietà, un campo di un oggetto', 'Sort the processes by the WS property.'],
+    ['to pipe', 'passare il risultato al comando successivo con |', 'Pipe the output to Select-Object to keep only the name.'],
+    ['wildcard', 'il carattere jolly, l\'asterisco', 'You can use a wildcard: Get-Service *print*.'],
+    ['startup type', 'il tipo di avvio di un servizio', 'Set the startup type to Automatic.'],
+    ['dry run', 'una prova a vuoto, senza cambiare niente', 'Run it with -WhatIf first, as a dry run.'],
+  ],
   ch13: [
     ['shared responsibility', 'la responsabilità condivisa', 'Under shared responsibility, data is yours.'],
     ['bucket', 'un contenitore di file nel cloud', 'The bucket was publicly readable.'],

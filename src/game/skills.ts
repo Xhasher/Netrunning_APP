@@ -78,7 +78,7 @@ export function skillsInLine(line: string): string[] {
   if (/^\s*if\s/.test(line) || /;\s*if\s/.test(line)) out.add('if');
   if (/\$\w|\$\{/.test(line) && !/\$_/.test(line)) out.add('variabili');
   // un cmdlet di PowerShell (Verbo-Nome) vale come pratica di pwsh
-  if (/(^|[|\s"])(get|set|select|where|sort|group|measure|format|stop|disable|enter|exit)-[a-z]+/i.test(line)) out.add('pwsh');
+  if (/(^|[|\s"])(get|set|select|where|sort|group|measure|format|stop|disable|enter|exit|new|copy|move|rename|remove|test|start|restart|export|out)-[a-z]+/i.test(line)) out.add('pwsh');
   if (/(^|\s)[^\s"'|]*[*?][^\s"'|]*/.test(line.replace(/grep.*|find.*/, ''))) out.add('jolly');
   return [...out];
 }
