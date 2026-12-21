@@ -10,6 +10,7 @@ import { isApipa, type LanInfo } from '../engine/winnet';
 import { bdeKeysFor, type WinApp } from '../engine/winmaint';
 import { primeAd, type AdEvent, type AdState, type AdUser } from '../engine/winad';
 import type { Ctx, Gen, Rng } from './drills';
+import type { DhcpLease, SrvState } from '../engine/winsrv';
 
 const FIRST = ['anna', 'bruno', 'carla', 'dario', 'elena', 'fabio', 'gina', 'irene', 'luca', 'marta', 'nico', 'olga', 'paolo', 'rita', 'sara', 'vera'];
 const SHOPS = ['FORNO', 'OTTICA', 'STUDIO', 'BAR', 'SARTORIA', 'FARMACIA', 'ALBERGO', 'CASSA', 'UFFICIO', 'RECEPTION'];
@@ -1369,9 +1370,9 @@ export const GW7: Gen[] = [
         return {
           title: 'Quanti bloccati',
           prompt: `Lunedì mattina, telefoni in fila. Quanti account del dominio sono **bloccati** adesso? Invia il numero con \`flag\`.`,
-          hints: ['Search-ADAccount cerca gli account in uno stato: quello dei bloccati.', 'Search-ADAccount -LockedOut'],
+          hints: ['Search-ADAccount cerca gli account in uno stato: quello dei bloccati. Measure-Object li conta.', 'Search-ADAccount -LockedOut | Measure-Object'],
           answer: [String(n)],
-          solve: ['Search-ADAccount -LockedOut'],
+          solve: ['Search-ADAccount -LockedOut | Measure-Object'],
           pc,
           console: 'ps',
         };
@@ -1498,9 +1499,9 @@ export const GW7: Gen[] = [
         return {
           title: 'Gli account fermi',
           prompt: `Quanti account **attivi** non entrano da almeno **90 giorni**? Invia il numero con \`flag\`.`,
-          hints: ['Search-ADAccount con -AccountInactive e -TimeSpan.', 'Search-ADAccount -AccountInactive -TimeSpan 90'],
+          hints: ['Search-ADAccount con -AccountInactive e -TimeSpan, poi Measure-Object per contarli.', 'Search-ADAccount -AccountInactive -TimeSpan 90 | Measure-Object'],
           answer: [String(n)],
-          solve: ['Search-ADAccount -AccountInactive -TimeSpan 90'],
+          solve: ['Search-ADAccount -AccountInactive -TimeSpan 90 | Measure-Object'],
           pc,
           console: 'ps',
         };
@@ -1567,7 +1568,342 @@ export const GW7: Gen[] = [
   },
 ];
 
+// ---------------------------------------------------------------- W8 · Windows Server e automazione
+
+const srvOfSh = (sh: Shell): SrvState | undefined => osOfSh(sh)?.srv;
+const NEW_PEOPLE: [string, string][] = [
+  ['Alba', 'Conte'], ['Bruno', 'Villa'], ['Cesare', 'Mele'], ['Dora', 'Galli'], ['Enzo', 'Rizzi'], ['Flavia', 'Serra'],
+  ['Gino', 'Moretti'], ['Ilaria', 'Costa'], ['Lorenzo', 'Neri'], ['Marta', 'Valli'], ['Nino', 'Greco'], ['Rosa', 'Barbieri'],
+];
+const PHONE_NAMES = ['Galaxy-A54', 'iPhone', 'Redmi-Note-13', 'OPPO-A79', 'Pixel-8a', 'moto-g84', 'HONOR-90', 'POCO-X6', 'realme-C67', 'Galaxy-S24'];
+const ODD_DIRS = ['svcupd', 'winhelper', 'sysdrvcache', 'msedgeupd', 'runtimesvc'];
+const ODD_TASKS = ['Windows Update Helper', 'Microsoft Edge Updater', 'System Cache Cleanup', 'Runtime Broker Service'];
+
+/** Il controller di dominio di una piccola azienda, che fa anche DHCP e DNS. */
+function srvPc(c: Ctx): AdPc & { net: string; srv: SrvState } {
+  const d = adPc(c, { me: 'adm.lumen' });
+  const net = '10.50.0';
+  d.ad.admin = true;
+  d.ad.dc = 'DC01';
+  d.spec.hostname = 'DC01';
+  d.spec.user = 'adm.lumen';
+  Object.assign(d.spec.os, { edition: 'Windows Server 2025 Standard', version: '24H2', build: '26100.2894', manufacturer: 'Dell Inc.', model: 'PowerEdge T160', ramMb: 32768, ramFreeMb: 12000 });
+  d.spec.os.adapters = [{ ...d.spec.os.adapters[0], dhcp: false, ipv4: `${net}.10`, dns: [`${net}.10`], dhcpServer: undefined }];
+  const srv: SrvState = {
+    features: [
+      { name: 'AD-Domain-Services', display: 'Servizi di dominio Active Directory', installed: true },
+      { name: 'DHCP', display: 'Server DHCP', installed: true },
+      { name: 'DNS', display: 'Server DNS', installed: true },
+    ],
+    dhcp: [],
+    dns: { zones: [{ name: d.ad.dns, ad: true, reverse: false }], records: [
+      { zone: d.ad.dns, name: '@', type: 'SOA', data: `[12][dc01.${d.ad.dns}.][hostmaster.${d.ad.dns}.]` },
+      { zone: d.ad.dns, name: '@', type: 'NS', data: `dc01.${d.ad.dns}.` },
+      { zone: d.ad.dns, name: 'dc01', type: 'A', data: `${net}.10` },
+      { zone: d.ad.dns, name: 'fs01', type: 'A', data: `${net}.20` },
+      { zone: d.ad.dns, name: '_ldap._tcp', type: 'SRV', data: `[0][100][389][dc01.${d.ad.dns}.]` },
+    ] },
+    policy: { LocalMachine: 'RemoteSigned' },
+    downloaded: [],
+    log: [],
+  };
+  d.spec.os.srv = srv;
+  return { ...d, net, srv };
+}
+
+export const GW8: Gen[] = [
+  {
+    id: 'w-dhcp',
+    dirName: 'srv',
+    make: (c: Ctx) => {
+      const d = srvPc(c);
+      const pcs = c.r.int(12, 24);
+      const free = c.lv === 3 ? 0 : c.r.int(1, 6);
+      const phones = 50 - pcs - free;
+      const nb = d.ad.netbios;
+      let ip = 100;
+      const leases: DhcpLease[] = [];
+      for (let i = 1; i <= pcs; i++) leases.push({ ip: `${d.net}.${ip++}`, mac: `3c-52-82-0a-${c.r.hex(2)}-${c.r.hex(2)}`, host: `PC-${nb}-${String(i).padStart(2, '0')}.${d.ad.dns}`, expiry: '18/12/2045 08:10:00' });
+      for (let i = 0; i < phones; i++) leases.push({ ip: `${d.net}.${ip++}`, mac: `a4-c3-f0-${c.r.hex(2)}-${c.r.hex(2)}-${c.r.hex(2)}`, host: c.r.pick(PHONE_NAMES), expiry: '22/12/2045 11:20:00' });
+      const waiting: DhcpLease[] = c.lv === 3 ? [1, 2].map((i) => ({ ip: '', mac: `3c-52-82-0b-00-0${i}`, host: `PC-${nb}-${pcs + i}.${d.ad.dns}`, expiry: '' })) : [];
+      d.srv.dhcp = [{ id: `${d.net}.0`, name: 'Sede', start: `${d.net}.100`, end: `${d.net}.149`, mask: '255.255.255.0', leaseHours: 192, state: 'Active', router: `${d.net}.1`, dns: [`${d.net}.10`], domain: d.ad.dns, leases, waiting }];
+      const printer = c.r.int(170, 190);
+      d.spec.os.lan!.hosts.stampante = { ip: `${d.net}.${printer}`, ms: 1, ports: [9100] };
+      const pc = pcOf(d.spec);
+      if (c.lv === 1)
+        return {
+          title: 'Quanto è pieno',
+          prompt: `I PC nuovi tardano a prendere la rete. Quale **percentuale** dell'ambito DHCP è in uso? Invia il numero con \`flag\`.`,
+          hints: ['Le statistiche dell\'ambito: la colonna PercentageInUse.', 'Get-DhcpServerv4ScopeStatistics'],
+          answer: [String(((50 - free) / 50) * 100)],
+          solve: ['Get-DhcpServerv4ScopeStatistics'],
+          pc,
+          console: 'ps',
+        };
+      if (c.lv === 2)
+        return {
+          title: 'Chi occupa gli indirizzi',
+          prompt: `L'ambito è quasi pieno. Quanti indirizzi sono prestati a dispositivi che **non** sono PC dell'azienda (il loro nome non comincia con PC-)? Invia il numero con \`flag\`.`,
+          hints: ['Get-DhcpServerv4Lease sull\'ambito, poi Where-Object con -notlike su HostName, poi Measure-Object.', `Get-DhcpServerv4Lease -ScopeId ${d.net}.0 | Where-Object { $_.HostName -notlike 'PC-*' } | Measure-Object`],
+          answer: [String(phones)],
+          solve: [`Get-DhcpServerv4Lease -ScopeId ${d.net}.0 | Where-Object { $_.HostName -notlike 'PC-*' } | Measure-Object`],
+          pc,
+          console: 'ps',
+        };
+      return {
+        title: 'Più posto, prestiti più brevi',
+        prompt: `Ambito pieno, due PC in attesa. Allarga l'ambito ${d.net}.100-149 il più possibile **senza** toccare la stampante, che ha l'indirizzo fisso ${d.net}.${printer}, e porta il prestito a **un giorno**.`,
+        hints: ['Set-DhcpServerv4Scope con -EndRange (l\'ultimo indirizzo prima di quello della stampante) e -LeaseDuration 1.00:00:00.', `Set-DhcpServerv4Scope -ScopeId ${d.net}.0 -EndRange ${d.net}.${printer - 1} -LeaseDuration 1.00:00:00`],
+        state: (sh: Shell) => {
+          const sc = srvOfSh(sh)?.dhcp?.[0];
+          const end = Number(sc?.end.split('.')[3]);
+          return !!sc && end >= 160 && end < printer && sc.leaseHours <= 24 && !sc.waiting?.length;
+        },
+        solve: ['Get-DhcpServerv4ScopeStatistics', `Set-DhcpServerv4Scope -ScopeId ${d.net}.0 -EndRange ${d.net}.${printer - 1} -LeaseDuration 1.00:00:00`],
+        pc,
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-dns-record',
+    dirName: 'srv',
+    make: (c: Ctx) => {
+      const d = srvPc(c);
+      const name = c.r.pick(['stampante', 'scanner', 'nas', 'plotter']);
+      const oldIp = `${d.net}.${c.r.int(30, 39)}`;
+      const newIp = `${d.net}.${c.r.int(40, 49)}`;
+      const older = `${d.net}.${c.r.int(50, 59)}`;
+      const z = d.ad.dns;
+      d.srv.dns!.records.push({ zone: z, name, type: 'A', data: oldIp });
+      if (c.lv === 3) d.srv.dns!.records.push({ zone: z, name, type: 'A', data: older });
+      d.spec.os.lan!.hosts[name] = { ip: oldIp };
+      d.spec.os.lan!.hosts[`${name}.${z}`] = { ip: oldIp };
+      d.spec.os.lan!.hosts[`dev-${c.r.hex(4)}`] = { ip: newIp, ms: 2, ports: [80, 443] };
+      const pc = pcOf(d.spec);
+      const fix = [
+        ...[oldIp, ...(c.lv === 3 ? [older] : [])].map((ip) => `Remove-DnsServerResourceRecord -ZoneName ${z} -Name ${name} -RRType A -RecordData ${ip} -Force`),
+        `Add-DnsServerResourceRecordA -ZoneName ${z} -Name ${name} -IPv4Address ${newIp}`,
+      ];
+      if (c.lv === 1)
+        return {
+          title: 'Dove punta il nome',
+          prompt: `"${name}" non risponde più da quando l'apparecchio è stato sostituito. A quale indirizzo punta il suo record A nella zona **${z}**? Invia l'indirizzo con \`flag\`.`,
+          hints: ['Get-DnsServerResourceRecord con -ZoneName e -Name.', `Get-DnsServerResourceRecord -ZoneName ${z} -Name ${name}`],
+          answer: [oldIp],
+          solve: [`Get-DnsServerResourceRecord -ZoneName ${z} -Name ${name}`],
+          pc,
+          console: 'ps',
+        };
+      return {
+        title: c.lv === 2 ? 'Il record vecchio' : 'Due record, nessuno giusto',
+        prompt: `L'apparecchio nuovo che risponde come "${name}" ha l'indirizzo **${newIp}**. Fai in modo che nella zona **${z}** il nome ${name} punti **solo** lì${c.lv === 3 ? '. Attenzione: di record vecchi ce n\'è più di uno' : ''}.`,
+        hints: ['Prima Get-DnsServerResourceRecord per vedere cosa c\'è, poi Remove-DnsServerResourceRecord con -RecordData e -Force per ogni record vecchio, poi Add-DnsServerResourceRecordA.', fix.join('; ')],
+        state: (sh: Shell) => {
+          const r = srvOfSh(sh)?.dns?.records.filter((x) => x.name === name && x.type === 'A') ?? [];
+          return r.length === 1 && r[0].data === newIp;
+        },
+        solve: [`Get-DnsServerResourceRecord -ZoneName ${z} -Name ${name}`, ...fix],
+        pc,
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-csv',
+    dirName: 'srv',
+    make: (c: Ctx) => {
+      const d = srvPc(c);
+      const people = c.r.shuffle(NEW_PEOPLE).slice(0, c.r.int(6, 10));
+      const rows = people.map(([g, s]) => [g, s, `${g[0]}${s}`.toLowerCase(), c.r.pick(AD_DEPTS)]);
+      const empty = c.r.int(0, rows.length - 1);
+      rows[empty][3] = '';
+      const dup = d.users[c.r.int(0, 8)];
+      const dupRow = c.r.int(0, rows.length - 1) === empty ? (empty + 1) % rows.length : c.r.int(0, rows.length - 1);
+      const twin = dupRow === empty ? (empty + 1) % rows.length : dupRow;
+      if (c.lv === 3) rows[twin] = [dup.given ?? 'Nome', `${dup.surname}`, dup.sam, dup.dept ?? AD_DEPTS[0]];
+      const csv = 'Nome;Cognome;Utente;Reparto\n' + rows.map((r) => r.join(';')).join('\n') + '\n';
+      d.spec.files = { ...(d.spec.files ?? {}), 'Users\\adm.lumen\\nuovi.csv': csv };
+      const pc = pcOf(d.spec);
+      const imp = "Import-Csv .\\nuovi.csv -Delimiter ';'";
+      if (c.lv === 1)
+        return {
+          title: 'Quante righe',
+          prompt: `Le risorse umane hanno mandato **nuovi.csv**, separato da punto e virgola. Quante persone ci sono dentro? Invia il numero con \`flag\`.`,
+          hints: ['Import-Csv con -Delimiter, poi Measure-Object: conta gli oggetti, non le righe di testo (la prima è l\'intestazione).', `${imp} | Measure-Object`],
+          answer: [String(rows.length)],
+          solve: [`${imp} | Measure-Object`],
+          pc,
+          console: 'ps',
+        };
+      if (c.lv === 2)
+        return {
+          title: 'La riga incompleta',
+          prompt: `Prima di creare gli account da **nuovi.csv**, controlla i dati: una riga non ha il **Reparto**. Invia con \`flag\` il nome utente di quella riga.`,
+          hints: ['Import-Csv con -Delimiter, poi Where-Object sulle righe con Reparto vuoto.', `${imp} | Where-Object { $_.Reparto -eq '' }`],
+          answer: [rows[empty][2]],
+          solve: [`${imp} | Where-Object { $_.Reparto -eq '' }`],
+          pc,
+          console: 'ps',
+        };
+      return {
+        title: 'Il doppione',
+        prompt: `In **nuovi.csv** c'è un nome utente che **esiste già** nel dominio: se lo script lo creasse, due persone avrebbero lo stesso account. Trovalo e invialo con \`flag\`.`,
+        hints: ['Per ogni riga, cerca l\'account con Get-ADUser -Filter: solo quello che esiste risponde.', `${imp} | ForEach-Object { Get-ADUser -Filter "SamAccountName -eq '$($_.Utente)'" }`],
+        answer: [dup.sam],
+        solve: [`${imp} | ForEach-Object { Get-ADUser -Filter "SamAccountName -eq '$($_.Utente)'" }`],
+        pc,
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-defender',
+    dirName: 'srv',
+    make: (c: Ctx) => {
+      const d = srvPc(c);
+      const dir = c.r.pick(ODD_DIRS);
+      const path = `C:\\ProgramData\\${dir}`;
+      d.spec.os.defender = {
+        realtime: false,
+        sigAge: c.r.int(6, 14),
+        sigVersion: '1.419.402.0',
+        lastQuick: '05/12/2045 03:10:02',
+        threats: [{ id: 2147814523, name: c.r.pick(['Trojan:Win32/CoinMiner.AB!MTB', 'Backdoor:Win32/Bladabindi!ml', 'Trojan:Win32/Wacatac.B!ml']), path: `${path}\\${dir}.exe`, severity: 'Severe' }],
+        exclusions: [path],
+      };
+      d.spec.files = { ...(d.spec.files ?? {}), [`ProgramData\\${dir}\\${dir}.exe`]: 'MZ...' };
+      const pc = pcOf(d.spec);
+      const def = (sh: Shell) => osOfSh(sh)?.defender;
+      if (c.lv === 1)
+        return {
+          title: 'La stanza esclusa',
+          prompt: `Il server è lento e la ventola gira sempre. Defender ha un'esclusione che nessuno ricorda di aver messo. Quale **cartella** è esclusa? Invia con \`flag\` solo il nome dell'ultima cartella del percorso.`,
+          hints: ['Le impostazioni di Defender: la riga ExclusionPath.', 'Get-MpPreference'],
+          answer: [dir],
+          solve: ['Get-MpPreference'],
+          pc,
+          console: 'ps',
+        };
+      const steps = ['Set-MpPreference -DisableRealtimeMonitoring $false', `Remove-MpPreference -ExclusionPath ${path}`, 'Update-MpSignature', 'Start-MpScan -ScanType QuickScan', 'Get-MpThreat', 'Remove-MpThreat'];
+      if (c.lv === 2)
+        return {
+          title: 'Chiudi il buco',
+          prompt: `Su questo server Defender è stato manomesso. Riaccendi la **protezione in tempo reale** e togli l'**esclusione** sospetta.`,
+          hints: ['Get-MpComputerStatus e Get-MpPreference per vedere; Set-MpPreference -DisableRealtimeMonitoring $false; Remove-MpPreference -ExclusionPath.', steps.slice(0, 2).join('; ')],
+          state: (sh: Shell) => !!def(sh)?.realtime && !(def(sh)?.exclusions ?? []).length,
+          solve: ['Get-MpComputerStatus', 'Get-MpPreference', ...steps.slice(0, 2)],
+          pc,
+          console: 'ps',
+        };
+      return {
+        title: 'La bonifica completa',
+        prompt: `Defender spento, firme vecchie di giorni, una cartella esclusa. Rimetti tutto in ordine e **togli la minaccia** dal server. L'ordine conta.`,
+        hints: ['Protezione accesa, via l\'esclusione, firme aggiornate, poi scansione, Get-MpThreat e Remove-MpThreat.', steps.join('; ')],
+        state: (sh: Shell) => {
+          const x = def(sh);
+          return !!x?.realtime && !(x.exclusions ?? []).length && x.threats.every((t) => t.removed);
+        },
+        solve: ['Get-MpComputerStatus', 'Get-MpPreference', ...steps],
+        pc,
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-task',
+    dirName: 'srv',
+    make: (c: Ctx) => {
+      const d = srvPc(c);
+      const dir = c.r.pick(ODD_DIRS);
+      const bad = c.r.pick(ODD_TASKS);
+      if (c.lv === 3) d.srv.policy = { LocalMachine: 'Bypass' };
+      const pc = pcOf(d.spec);
+      pc.win.tasks.push(
+        { TaskName: 'Backup file server', TaskPath: '\\', State: 'Ready', Author: `${d.ad.netbios}\\adm.lumen`, Action: 'powershell.exe -File C:\\Script\\backup.ps1', Trigger: 'Ogni giorno alle 02:00' },
+        { TaskName: bad, TaskPath: '\\', State: 'Ready', Author: `${d.ad.netbios}\\${d.users[0].sam}`, Action: `C:\\ProgramData\\${dir}\\${dir}.exe -hidden`, Trigger: "All'avvio" },
+        { TaskName: 'Pulizia log IIS', TaskPath: '\\', State: 'Disabled', Author: `${d.ad.netbios}\\adm.lumen`, Action: 'powershell.exe -File C:\\Script\\pulizia-log.ps1', Trigger: 'Ogni domenica alle 04:00' },
+      );
+      const gone = (sh: Shell) => !(sh.system as WinSystem | null)?.win.tasks.some((t) => t.TaskName === bad);
+      if (c.lv === 1)
+        return {
+          title: 'La sveglia nascosta',
+          prompt: `Il miner tolto ieri è tornato dopo il riavvio. Tra le attività pianificate nella radice, una lancia un programma da **ProgramData** con la finestra nascosta. Invia il suo nome con \`flag\`.`,
+          hints: ['Get-ScheduledTask nella radice, con Format-List per vedere cosa lancia ogni attività.', "Get-ScheduledTask | Where-Object TaskPath -eq '\\' | Format-List"],
+          answer: [bad.toLowerCase()],
+          solve: ["Get-ScheduledTask | Where-Object TaskPath -eq '\\' | Format-List"],
+          pc,
+          console: 'ps',
+        };
+      return {
+        title: c.lv === 2 ? 'Via la sveglia' : 'Via la sveglia, su il cancello',
+        prompt: `L'attività **${bad}** fa ripartire il malware a ogni avvio: eliminala${c.lv === 3 ? '. Poi rimetti i criteri di esecuzione del computer (LocalMachine) a **RemoteSigned**' : ''}.`,
+        hints: ['schtasks /delete con /tn e /f' + (c.lv === 3 ? '; Set-ExecutionPolicy con -Scope LocalMachine e -Force.' : '.'), `schtasks /delete /tn "${bad}" /f`],
+        state: (sh: Shell) => gone(sh) && (c.lv < 3 || /^remotesigned$/i.test(srvOfSh(sh)?.policy.LocalMachine ?? '')),
+        solve: [`schtasks /delete /tn "${bad}" /f`, ...(c.lv === 3 ? ['Get-ExecutionPolicy -List', 'Set-ExecutionPolicy RemoteSigned -Scope LocalMachine -Force'] : [])],
+        pc,
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-admins',
+    dirName: 'srv',
+    make: (c: Ctx) => {
+      const d = srvPc(c);
+      const D = d.ad.dns.split('.').map((x) => `DC=${x}`).join(',');
+      const boss = d.users[0];
+      boss.title = 'Titolare';
+      const ext = c.r.pick(['tecnico.ext', 'consulente.it', 'assist.esterna']);
+      d.ad.users.push(
+        { sam: 'Administrator', name: 'Administrator', given: 'Administrator', surname: '', ou: `CN=Users,${D}`, enabled: true, pwdSet: '01/01/2045', lastLogon: '01/12/2045 09:00:00', idle: 15 },
+        { sam: 'adm.lumen', name: 'Amministratore Lumen', given: 'Amministratore', surname: 'Lumen', ou: `OU=Servizi,${D}`, enabled: true, pwdSet: '01/11/2045', lastLogon: '16/12/2045 08:00:00', idle: 0 },
+        { sam: ext, name: 'Assistenza esterna', given: 'Assistenza', surname: 'esterna', ou: `OU=Servizi,${D}`, enabled: true, pwdSet: '10/01/2045', lastLogon: '28/02/2045 18:40:11', idle: 290, desc: `Contratto di assistenza chiuso a marzo 2045` },
+      );
+      const extra = c.r.int(0, 2);
+      const members = ['Administrator', 'adm.lumen', boss.sam, ext, ...d.users.slice(1, 1 + extra).map((u) => u.sam)];
+      d.ad.groups.find((g) => g.name === 'Domain Admins')!.members = members;
+      primeAd(d.ad, d.spec.hostname);
+      const pc = pcOf(d.spec);
+      const grp = (sh: Shell) => adOfSh(sh)?.groups.find((g) => g.name === 'Domain Admins')?.members ?? [];
+      if (c.lv === 1)
+        return {
+          title: 'Quante chiavi del custode',
+          prompt: `Quanti membri ha il gruppo **Domain Admins**? Invia il numero con \`flag\`, poi chiediti quanti ne servirebbero davvero.`,
+          hints: ['Get-ADGroupMember, poi Measure-Object.', "Get-ADGroupMember 'Domain Admins' | Measure-Object"],
+          answer: [String(members.length)],
+          solve: ["Get-ADGroupMember 'Domain Admins' | Measure-Object"],
+          pc,
+          console: 'ps',
+        };
+      const keep = ['Administrator', 'adm.lumen'];
+      const out = members.filter((m) => !keep.includes(m));
+      return {
+        title: c.lv === 2 ? 'Chi non lavora più qui' : 'Minimo privilegio',
+        prompt: c.lv === 2
+          ? `Nel gruppo **Domain Admins** c'è l'account di un'assistenza esterna con il contratto chiuso da mesi. Toglilo dal gruppo e **disattivalo**.`
+          : `Nel gruppo **Domain Admins** devono restare solo **Administrator** e **adm.lumen**. Togli tutti gli altri, e **disattiva** l'account dell'assistenza esterna che non lavora più qui.`,
+        hints: ["Get-ADGroupMember 'Domain Admins' per vedere chi c'è; Remove-ADGroupMember -Identity 'Domain Admins' -Members ... -Confirm:$false; Disable-ADAccount.", `Remove-ADGroupMember -Identity 'Domain Admins' -Members ${c.lv === 2 ? ext : out.join(',')} -Confirm:$false; Disable-ADAccount ${ext}`],
+        state: (sh: Shell) => {
+          const m = grp(sh);
+          const x = adOfSh(sh)?.users.find((u) => u.sam === ext);
+          return !m.includes(ext) && !!x && !x.enabled && (c.lv < 3 || m.every((s) => keep.includes(s))) && keep.every((k) => m.includes(k));
+        },
+        solve: ["Get-ADGroupMember 'Domain Admins'", `Remove-ADGroupMember -Identity 'Domain Admins' -Members ${c.lv === 2 ? ext : out.join(',')} -Confirm:$false`, `Disable-ADAccount ${ext}`],
+        pc,
+        console: 'ps',
+      };
+    },
+  },
+];
+
 export const STORIES_WIN: Record<string, string[]> = {
+  'w-dhcp': [`@ilse: Un 169.254 il lunedì mattina vuol dire quasi sempre la stessa cosa: l'ambito è finito. Guarda chi si è preso gli indirizzi.`, `@teo: I telefoni dei corrieri entrano, prendono un indirizzo e se ne vanno. L'indirizzo resta preso per giorni.`],
+  'w-dns-record': [`@ilse: Apparecchio nuovo, nome vecchio, indirizzo vecchio. Il DNS non sa che hai cambiato stampante: diglielo tu.`, `@teo: Prima togli il record vecchio, poi metti il nuovo. Al contrario, metà delle stampe va in cantina.`],
+  'w-csv': [`@ilse: Il CSV l'ha scritto una persona, di fretta. Prima di darlo a uno script, leggilo come lo leggerebbe lo script.`, `@teo: Uno script sbagliato sbaglia dieci volte in un secondo. Il controllo costa un minuto.`],
+  'w-defender': [`@ilse: Un'esclusione su una cartella che nessuno conosce è la stanza segreta del malware. L'antivirus lì non entra.`, `@teo: Firme vecchie e scansione: "nessuna minaccia" vuol dire solo che non l'ha riconosciuta.`],
+  'w-task': [`@ilse: Il malware che torna dopo ogni riavvio ha una sveglia. Le sveglie stanno nelle attività pianificate.`, `@teo: Nome da Microsoft, cartella da nessuno. È lì che guardi.`],
+  'w-admins': [`@ilse: Domain Admins è il mazzo di chiavi del custode. Più copie in giro, più occasioni di perderlo.`, `@teo: Chi non lavora più qui non deve avere ancora le chiavi. Nemmeno "per sicurezza".`],
   'w-ad-lock': [`@ilse: Un account bloccato è un ticket. Tanti account bloccati insieme sono una domanda: chi sta provando?`, `@ilse: Prima la causa, poi lo sblocco. Il 4740 del controller dice da dove arrivano i tentativi.`],
   'w-ad-time': [`@ilse: Errore 1398: prima di toccare i permessi, guarda l'orologio. Kerberos tollera cinque minuti.`, `@teo: L'ora giusta non si scrive a mano: si prende dal dominio.`],
   'w-ad-caller': [`@ilse: La voce può essere quella giusta. Il numero lo controlli tu, nella directory.`, `@ilse: Password temporanea, da cambiare al primo accesso. Tu non la devi ricordare.`],

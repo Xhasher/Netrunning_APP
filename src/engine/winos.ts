@@ -14,6 +14,8 @@ import './winfix';
 import type { WinMaint } from './winmaint';
 import './winmaint';
 import { installAd, type AdState } from './winad';
+import type { Defender, SrvState } from './winsrv';
+import './winsrv';
 import { RIGHTS, aceText, aclOf, grant, removeWho, resolveWho, sharesOf, shortWho, stopInheritance, type Right } from './winacl';
 
 // ---------------------------------------------------------------- dati del PC
@@ -81,6 +83,10 @@ export interface WinOs {
   maint?: WinMaint;
   /** il dominio Active Directory visto da questo PC (vedi winad.ts) */
   ad?: AdState;
+  /** Windows Server: ruoli, DHCP, DNS, criteri di esecuzione, attività, LAPS (vedi winsrv.ts) */
+  srv?: SrvState;
+  /** Microsoft Defender (vedi winsrv.ts); se manca, un Defender sano */
+  defender?: Defender;
   /** nomi che il DNS risolve, e gli host che rispondono al ping (con i millisecondi) */
   dnsNames?: Record<string, string>;
   replies?: Record<string, number>;
@@ -825,6 +831,7 @@ function expandVars(sh: Shell, s: string): string {
 }
 
 const CMD_HELP: Record<string, string> = {
+  schtasks: 'Crea, elenca, avvia ed elimina le attività pianificate. schtasks /query le elenca; schtasks /create /tn NOME /tr "COMANDO" /sc daily /st 02:00 /ru SYSTEM ne crea una.',
   gpresult: 'Mostra quali criteri di gruppo (GPO) valgono per il computer e per l\'utente, e quali sono filtrati. /r riepilogo, /scope user o computer.',
   gpupdate: 'Riapplica subito i criteri di gruppo invece di aspettare 90 minuti. /force li riapplica tutti.',
   nltest: 'Prove sul dominio: /dsgetdc:DOMINIO trova il controller di dominio, /sc_query:DOMINIO controlla il canale sicuro.',

@@ -499,6 +499,26 @@ doc('w32tm', {
   see: ['nltest', 'klist'],
 });
 
+doc('schtasks', {
+  win: true,
+  cat: WIN,
+  short: 'le attività pianificate dal prompt: crea, elenca, lancia, elimina',
+  synopsis: 'schtasks /create /tn NOME /tr "COMANDO" /sc FREQUENZA [/st HH:mm] [/ru UTENTE] · schtasks /query [/tn NOME] [/v] · schtasks /run /tn NOME · schtasks /delete /tn NOME /f',
+  description: [
+    'Gestisce l\'Utilità di pianificazione di Windows: i programmi e gli script che partono da soli a un\'ora, all\'avvio o all\'accesso.',
+    'Per uno script .ps1 il comando da lanciare è powershell.exe -File percorso. Con /ru SYSTEM l\'attività gira con l\'account del computer, anche senza nessuno collegato.',
+  ],
+  options: [
+    ['/create', 'crea un\'attività: /tn nome, /tr cosa lanciare, /sc daily|weekly|onstart|onlogon..., /st ora, /ru utente'],
+    ['/query', 'elenca le attività; /tn per una sola, /v per i dettagli (utente, comando, ultimo risultato)'],
+    ['/run', 'lancia subito l\'attività /tn'],
+    ['/delete', 'elimina l\'attività /tn; /f senza chiedere conferma'],
+  ],
+  examples: [['schtasks /query', 'le attività pianificate del PC']],
+  notes: ['Un\'attività con un nome credibile ("Windows Update Helper") che lancia un programma da C:\\ProgramData o da una cartella utente è un classico della persistenza dei malware: conta cosa lancia, non come si chiama.'],
+  see: ['robocopy'],
+});
+
 doc('klist', {
   win: true,
   cat: WIN,

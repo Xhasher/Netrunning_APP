@@ -106,6 +106,8 @@ export interface AdState {
   shareAcl?: Record<string, string[]>;
   /** dove l'help desk ha la delega (reset, sblocco, disattivazione, spostamenti) */
   delegated: string[];
+  /** collegato come amministratore del dominio (sul server): niente limiti della delega */
+  admin?: boolean;
   /** quello che hai fatto, per i controlli delle missioni */
   log: string[];
 }
@@ -160,6 +162,7 @@ const isProtectedUser = (ad: AdState, u: AdUser) => groupsOf(ad, u.sam).some((g)
 
 /** La delega del primo livello: solo nelle OU affidate all'help desk, mai sugli amministratori. */
 function needDelegation(ad: AdState, dn: string, cmd: string, u?: AdUser): void {
+  if (ad.admin) return;
   const ok = ad.delegated.some((d) => lc(dn).endsWith(lc(d)));
   if (!ok || (u && isProtectedUser(ad, u))) {
     ad.log.push(`negato:${cmd}:${u?.sam ?? dn}`);
@@ -704,6 +707,55 @@ addCmdlets({
       return [];
     },
   },
+  'new-aduser': {
+    nice: 'New-ADUser',
+    source: AD,
+    params: ['Name', 'GivenName', 'Surname', 'SamAccountName', 'UserPrincipalName', 'Path', 'Department', 'Title', 'AccountPassword', 'Enabled', 'ChangePasswordAtLogon', 'WhatIf'],
+    switches: ['WhatIf'],
+    help: "crea un account utente. Senza -Path finisce nel contenitore predefinito CN=Users; senza password nasce disattivato. -WhatIf mostra cosa farebbe senza farlo.",
+    examples: [["New-ADUser -Name 'Anna Galli' -SamAccountName agalli -Department Magazzino -Path 'OU=Utenti,DC=dama,DC=local' -WhatIf", 'La prova: cosa verrebbe creato, e dove.']],
+    fn(c) {
+      const ad = needAd(c, 'New-ADUser');
+      const a = parseArgs(c.toks, ['whatif']);
+      const n = a.named;
+      const name = n.name ?? a.pos[0]?.t;
+      if (!name) throw new PsError('New-ADUser: manca -Name, il nome completo (es. -Name "Anna Galli").');
+      const sam = n.samaccountname;
+      if (!sam) throw new PsError(`New-ADUser: manca -SamAccountName per '${name}': senza, non c'è un nome con cui accedere.`);
+      if (sam.length > 20) throw new PsError(`New-ADUser: SamAccountName '${sam}' è più lungo di 20 caratteri.`);
+      const path = n.path ?? `CN=Users,${domainDn(ad)}`;
+      if (n.path && !ad.ous.some((x) => lc(x.dn) === lc(n.path!)) && !/^CN=Users,/i.test(n.path)) throw new PsError(`New-ADUser: Directory object not found: '${n.path}'. Controlla il percorso con Get-ADOrganizationalUnit -Filter *.`);
+      const dn = `CN=${name},${path}`;
+      if (a.switches.has('whatif')) {
+        c.o.lines.push({ text: `What if: Performing the operation "New" on target "${dn}".`, cls: 'dim' });
+        c.o.events.push({ type: 'command', name: 'ps:new-aduser-whatif', args: [sam, path, n.department ?? ''], ok: true });
+        ad.log.push(`whatif:${sam}:${path}`);
+        return [];
+      }
+      if (findUser(ad, sam) || ad.users.some((u) => lc(u.sam) === lc(sam))) throw new PsError(`New-ADUser: The specified account already exists (${sam})`);
+      if (ad.users.some((u) => lc(userDn(u)) === lc(dn))) throw new PsError(`New-ADUser: An attempt was made to add an object to the directory with a name that is already in use (${dn})`);
+      needDelegation(ad, dn, 'New-ADUser');
+      const enabled = /^\$true$/i.test(n.enabled ?? '');
+      if (enabled && n.accountpassword === undefined) throw new PsError(`New-ADUser: The password does not meet the length, complexity, or history requirement of the domain. Senza -AccountPassword l'account si può creare solo disattivato.`);
+      const [given, ...rest] = name.split(' ');
+      ad.users.push({
+        sam,
+        name,
+        given: n.givenname ?? given,
+        surname: n.surname ?? rest.join(' '),
+        ou: path,
+        enabled,
+        pwdSet: '',
+        lastLogon: '',
+        idle: 0,
+        dept: n.department || undefined,
+        title: n.title || undefined,
+        mustChange: /^\$true$/i.test(n.changepasswordatlogon ?? ''),
+      });
+      ad.log.push(`new:${sam}`);
+      return [];
+    },
+  },
   'disable-adaccount': {
     nice: 'Disable-ADAccount',
     source: AD,
@@ -795,7 +847,7 @@ addCmdlets({
       if (!g) throw new PsError(`Add-ADGroupMember: Cannot find an object with identity: '${a.named.identity ?? a.pos[0]?.t ?? ''}'.`);
       const raw = a.named.members ?? a.pos[1]?.t ?? '';
       if (!raw) throw new PsError('Add-ADGroupMember: manca -Members, es. -Members drusso');
-      if (g.protected) {
+      if (g.protected && !ad.admin) {
         ad.log.push(`negato:add:${g.name}`);
         throw new PsError('Add-ADGroupMember: Insufficient access rights to perform the operation');
       }
@@ -820,7 +872,7 @@ addCmdlets({
       const a = parseArgs(c.toks, []);
       const g = findGroup(ad, a.named.identity ?? a.pos[0]?.t ?? '');
       if (!g) throw new PsError(`Remove-ADGroupMember: Cannot find an object with identity: '${a.named.identity ?? a.pos[0]?.t ?? ''}'.`);
-      if (g.protected) throw new PsError('Remove-ADGroupMember: Insufficient access rights to perform the operation');
+      if (g.protected && !ad.admin) throw new PsError('Remove-ADGroupMember: Insufficient access rights to perform the operation');
       needDelegation(ad, groupDn(g), 'Remove-ADGroupMember');
       const raw = a.named.members ?? a.pos[1]?.t ?? '';
       if (!/\$false/i.test(c.toks.map((t) => t.t).join(' '))) c.o.lines.push({ text: `Conferma: rimuovere i membri dal gruppo '${g.name}'? [S] Sì  → S`, cls: 'dim' });

@@ -1472,7 +1472,7 @@ export class App {
     this.sessCmds = reopened;
     term.updatePrompt();
     term.system(`── MISSIONE ${found.chapter.code}.${found.index + 1} · ${found.mission.title.toUpperCase()} ──`, 'banner');
-    if (pc) term.system(`Assistenza remota su ${found.mission.pc} · ${found.mission.console === 'cmd' ? 'prompt dei comandi' : 'PowerShell'}. Scrivi help per l'elenco dei comandi.`, 'info');
+    if (pc) term.system(`Assistenza remota su ${pc.hostname} · ${found.mission.console === 'cmd' ? 'prompt dei comandi' : 'PowerShell'}. Scrivi help per l'elenco dei comandi.`, 'info');
     if (reopened.length) term.system(`Riprendi da dove eri: ho riaperto il collegamento (${reopened.join(' → ')}).`, 'info');
     else if (resumeDir) term.system(`Riprendi da dove eri: sei nella cartella ${shell.promptPath()}.`, 'info');
 

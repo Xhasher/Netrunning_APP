@@ -38,7 +38,7 @@ describe('ogni missione è completabile', () => {
               const res = sh.run(cmd === '@hash' ? `flag ${DOCM_HASH.slice(0, 8)}` : cmd);
               events = res.events;
               const errs = res.lines.filter((l) => l.cls === 'err').map((l) => l.text);
-              expect(errs, `"${cmd}" ha prodotto errori inattesi`).toEqual(errs.filter((e) => /Permission denied|command not found|not in the sudoers|need to be root|Connection refused|Errore di sistema 1398|differenza di orario/.test(e) || ['cat /etc/shadow', 'cd /root', 'Whoami', 'sha256sum -c SHA256SUMS', 'find / -name passwd 2>/dev/null', 'nmap helix.corp', 'python3 py/rotto.py', 'curl -I http://portale.lab/pannello/', 'cd magazino && ls', 'nmap --scan-all-ports portale.lab', 'nslookup catasto.nc', 'Confirm-SecureBootUEFI'].includes(cmd)));
+              expect(errs, `"${cmd}" ha prodotto errori inattesi`).toEqual(errs.filter((e) => /Permission denied|command not found|not in the sudoers|need to be root|Connection refused|Errore di sistema 1398|differenza di orario|The specified account already exists|is not digitally signed/.test(e) || ['cat /etc/shadow', 'cd /root', 'Whoami', 'sha256sum -c SHA256SUMS', 'find / -name passwd 2>/dev/null', 'nmap helix.corp', 'python3 py/rotto.py', 'curl -I http://portale.lab/pannello/', 'cd magazino && ls', 'nmap --scan-all-ports portale.lab', 'nslookup catasto.nc', 'Confirm-SecureBootUEFI'].includes(cmd)));
             }
             const out = evaluate(step, events, sh);
             expect(out, `"${cmd}" non dovrebbe dare risposta errata (${step.title})`).not.toBe('wrong-answer');

@@ -72,6 +72,8 @@ export const WINHOOKS: {
   firmware?: (sh: Shell, o: Out) => void;
   /** Get-WinEvent -ComputerName: il registro di un altro computer, come il controller di dominio (winad.ts) */
   remoteEvents?: (sh: Shell, computer: string) => WinData['events'] | null;
+  /** .\\script.ps1: lo esegue riga per riga, se i criteri di esecuzione lo permettono (winsrv.ts) */
+  script?: (sh: Shell, path: string, args: string[], o: Out) => Item[];
   exe: Record<string, (sh: Shell, args: string[], o: Out) => string[] | void>;
 } = { exe: {} };
 
@@ -368,6 +370,7 @@ export interface PsDef {
   switches?: string[];
   source?: string;
   examples?: [string, string][];
+  aliases?: string[];
 }
 const EXTRA_SOURCE: Record<string, string> = {};
 export function addCmdlets(defs: Record<string, PsDef>): void {
@@ -379,6 +382,7 @@ export function addCmdlets(defs: Record<string, PsDef>): void {
     for (const x of d.switches ?? []) SWITCHES.add(x);
     if (d.source) EXTRA_SOURCE[k] = d.source;
     if (d.examples) EXAMPLES[k] = d.examples;
+    for (const al of d.aliases ?? []) ALIAS[al] = k;
   }
 }
 
@@ -2103,8 +2107,22 @@ export function runPs(sh: Shell, line: string, o: Out): boolean {
     }
     return false;
   }
-  let items: Item[] = [];
   try {
+    render(o, pipeline(sh, t, o));
+  } catch (e) {
+    if (!(e instanceof PsError) && !(e instanceof SyntaxError)) throw e;
+    perr(o, e.message);
+    if (/not recognized/.test(e.message)) o.lines.push({ text: '💡 Get-Command elenca i cmdlet disponibili; Get-Help NOME ne spiega uno.', cls: 'info' });
+  }
+  return true;
+}
+
+/** Esegue una riga di PowerShell e restituisce gli oggetti che escono dall'ultima pipeline, senza mostrarli.
+ *  Serve anche a ForEach-Object, agli script .ps1 e a Invoke-Command. */
+export function pipeline(sh: Shell, line: string, o: Out, input: Item[] = []): Item[] {
+  const t = line.trim().replace(/^&\s+/, '');
+  let items: Item[] = input;
+  {
     const segs = splitPipeline(t);
     segs.forEach((seg, i) => {
       const toks = tokenize(seg);
@@ -2115,7 +2133,8 @@ export function runPs(sh: Shell, line: string, o: Out): boolean {
       const exe = WINHOOKS.exe[word.replace(/\.exe$/, '')];
       if (!fn && exe && winData(sh)) {
         if (i > 0) throw new PsError(`${toks[0].t}: in questo deck i programmi .exe vanno all'inizio della pipeline.`);
-        const raw = seg.trim().split(/\s+/).slice(1).map((x) => x.replace(/^(['"])(.*)\1$/, '$2'));
+        // gli argomenti tra virgolette restano interi ("Backup notte"), le graffe di {current} restano
+        const raw = toks.slice(1).map((x) => (x.k === 'block' ? `{${x.t}}` : x.k === 'hash' ? `@{${x.t}}` : x.t));
         const sink: Out = { lines: [], events: [] };
         const ret = exe(sh, raw, sink);
         o.events.push(...sink.events);
@@ -2127,6 +2146,11 @@ export function runPs(sh: Shell, line: string, o: Out): boolean {
           o.lines.push(...sink.lines);
           items = [];
         }
+        return;
+      }
+      if (!fn && /\.ps1$/i.test(word) && WINHOOKS.script && winData(sh)) {
+        if (i > 0) throw new PsError(`${toks[0].t}: uno script va all'inizio della pipeline.`);
+        items = WINHOOKS.script(sh, toks[0].t, toks.slice(1).map((x) => x.t), o);
         return;
       }
       if (!fn) {
@@ -2144,16 +2168,11 @@ export function runPs(sh: Shell, line: string, o: Out): boolean {
       }
       // md e mkdir sono New-Item -ItemType Directory
       const extra: Tok[] = (word === 'md' || word === 'mkdir') && !toks.some((x) => /^-itemtype$/i.test(x.t)) ? [{ t: '-ItemType', k: 'word' }, { t: 'Directory', k: 'word' }] : [];
-      items = fn({ sh, o, input: items, toks: [...extra, ...toks.slice(1)], first: i === 0 });
+      items = fn({ sh, o, input: items, toks: [...extra, ...toks.slice(1)], first: i === 0 && !input.length });
       o.events.push({ type: 'command', name: `ps:${name}`, args: toks.slice(1).map((x) => x.t), ok: true });
     });
-    render(o, items);
-  } catch (e) {
-    if (!(e instanceof PsError) && !(e instanceof SyntaxError)) throw e;
-    perr(o, e.message);
-    if (/not recognized/.test(e.message)) o.lines.push({ text: '💡 Get-Command elenca i cmdlet disponibili; Get-Help NOME ne spiega uno.', cls: 'info' });
   }
-  return true;
+  return items;
 }
 
 /** Il prompt di PowerShell: "PS C:\Users\x>" o, in una sessione remota, "[PC]: PS C:\...>". */
@@ -2353,3 +2372,122 @@ export function psCompletions(sh: Shell, input: string): { prefix: string; items
     .map(([n, node]) => quoteIfNeeded(shownDir + n + (node.type === 'dir' ? sep : '')));
   return { prefix: before, items };
 }
+
+// ---------------------------------------------------------------- ForEach-Object e Import-Csv
+
+/** Divide un blocco in istruzioni separate da ; (fuori da virgolette e parentesi). */
+function statements(src: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let depth = 0;
+  let q: string | null = null;
+  for (const ch of src) {
+    if (q) {
+      cur += ch;
+      if (ch === q) q = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") q = ch;
+    else if (ch === '{' || ch === '(') depth++;
+    else if (ch === '}' || ch === ')') depth--;
+    else if ((ch === ';' || ch === '\n') && depth === 0) {
+      if (cur.trim()) out.push(cur.trim());
+      cur = '';
+      continue;
+    }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
+/** Mette i valori dell'oggetto corrente al posto di $_.Proprietà e $($_.Proprietà). */
+export function substItem(code: string, it: Item): string {
+  const val = (p?: string) => (p ? show(getProp(it, p)) : typeof it === 'string' ? it : JSON.stringify(it));
+  return code
+    .replace(/\$\(\$(?:_|PSItem)(?:\.(\w+))?\)/gi, (_, p) => val(p))
+    .replace(/\$(?:_|PSItem)(?:\.(\w+))?/gi, (_, p) => `'${val(p).replace(/'/g, "''")}'`);
+}
+
+/** Separa un CSV in campi, rispettando le virgolette. */
+function csvFields(line: string, d: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === d) {
+      out.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+addCmdlets({
+  'foreach-object': {
+    nice: 'ForEach-Object',
+    aliases: ['%', 'foreach'],
+    help: 'ripete il blocco tra graffe per ogni oggetto che arriva dalla pipeline; $_ è l\'oggetto di quel giro.',
+    examples: [
+      ["Import-Csv .\\nuovi.csv -Delimiter ';' | ForEach-Object { $_.Utente }", 'Il campo Utente di ogni riga del file.'],
+      ["Get-Service Spooler,W32Time | ForEach-Object { $_.Status }", 'Lo stato di ogni servizio, uno per riga.'],
+    ],
+    fn(c) {
+      const block = c.toks.find((t) => t.k === 'block');
+      if (!block) {
+        const prop = c.toks.find((t) => t.k === 'word' && !t.t.startsWith('-'))?.t;
+        if (prop) return c.input.map((it) => show(getProp(it, prop)));
+        throw new PsError('ForEach-Object: scrivi tra graffe cosa fare per ogni oggetto, es. ForEach-Object { $_.Name }');
+      }
+      if (c.first) throw new PsError('ForEach-Object: non riceve niente. Mettilo dopo una pipeline, es. Import-Csv file.csv | ForEach-Object { ... }');
+      const out: Item[] = [];
+      for (const it of c.input) {
+        for (const stmt of statements(substItem(block.t, it))) {
+          const lit = stmt.match(/^(['"])(.*)\1$/s);
+          if (lit) {
+            out.push(lit[2]);
+            continue;
+          }
+          try {
+            out.push(...pipeline(c.sh, stmt, c.o));
+          } catch (e) {
+            // un errore su un oggetto non ferma gli altri giri (errore "non bloccante")
+            if (!(e instanceof PsError)) throw e;
+            perr(c.o, e.message);
+          }
+        }
+      }
+      return out;
+    },
+  },
+  'import-csv': {
+    nice: 'Import-Csv',
+    aliases: ['ipcsv'],
+    params: ['Path', 'Delimiter', 'Header'],
+    help: 'legge un file CSV e trasforma ogni riga in un oggetto, con le colonne come proprietà. -Delimiter \';\' per i CSV salvati da Excel in italiano.',
+    examples: [["Import-Csv .\\nuovi.csv -Delimiter ';'", 'Un CSV con il punto e virgola, come lo salva Excel in italiano.']],
+    fn(c) {
+      const a = parseArgs(c.toks, []);
+      const p = a.named.path ?? a.pos[0]?.t;
+      if (!p) throw new PsError('Import-Csv: manca il file, es. Import-Csv .\\nuovi.csv');
+      const d = a.named.delimiter ?? ',';
+      if (d.length !== 1) throw new PsError("Import-Csv: il delimitatore è un solo carattere, es. -Delimiter ';'");
+      const lines = readFile(c, p, 'Import-Csv').node.content.replace(/\r/g, '').split('\n').filter((l) => l.trim());
+      if (!lines.length) return [];
+      const head = a.named.header ? a.named.header.split(',').map((x) => x.trim()) : csvFields(lines.shift()!, d);
+      return lines.map((l) => {
+        const f = csvFields(l, d);
+        return obj(Object.fromEntries(head.map((h, i) => [h, f[i] ?? ''])), head);
+      });
+    },
+  },
+});

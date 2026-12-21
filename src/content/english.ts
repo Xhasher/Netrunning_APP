@@ -208,6 +208,14 @@ export const ENGLISH: Record<string, EnTerm[]> = {
     ['not responding', 'bloccato, non risponde', 'The application is not responding and must be closed.'],
     ['end of support', 'la fine del supporto, niente più aggiornamenti', 'Windows 10 reached end of support in October 2025.'],
   ],
+  chW8: [
+    ['scope', 'l\'ambito DHCP, la fila di indirizzi da prestare', 'The DHCP scope is full: no free addresses left.'],
+    ['DNS record', 'il record DNS, una riga che lega un nome a un dato', 'Remove the stale DNS record before adding the new one.'],
+    ['execution policy', 'il criterio di esecuzione degli script', 'The execution policy is set to RemoteSigned on LocalMachine.'],
+    ['scheduled task', 'l\'attività pianificata', 'The scheduled task runs every night at 2 AM as SYSTEM.'],
+    ['least privilege', 'il minimo privilegio', 'Apply least privilege: use a separate admin account.'],
+    ['remote management', 'la gestione da remoto', 'Use Invoke-Command for remote management through WinRM.'],
+  ],
   chW7: [
     ['domain controller', 'il controller di dominio', 'The client could not contact a domain controller for the domain.'],
     ['account lockout', 'il blocco dell\'account', 'The account lockout threshold is 5 invalid logon attempts.'],

@@ -183,6 +183,120 @@ Un nome che finisce con **$** indica una condivisione **nascosta**: non compare 
       'Il $ nasconde la condivisione dall\'elenco, non la protegge.',
     ],
   },
+  chW8: {
+    epigraph: 'Un PC rotto ferma una persona. Un server rotto ferma un ufficio intero. E un server senza regole non si rompe: lavora per qualcun altro, in silenzio, finché qualcuno non guarda.',
+    sections: [
+      {
+        title: 'Il server, i ruoli e il DHCP',
+        text: `Un **server** è un computer che lavora per gli altri: non ha una persona davanti, ha dei **servizi** che rispondono. **Windows Server** è Windows con i **ruoli**: pacchetti che trasformano la macchina in controller di dominio (**AD DS**), in **DNS**, in **DHCP**, in **file server**. \`Get-WindowsFeature | Where-Object Installed\` mostra cosa fa davvero quel server, prima di toccarlo.
+
+Il **DHCP** presta gli indirizzi ai dispositivi della rete. Un **ambito** (scope) è la fila di indirizzi da prestare, per esempio da \`.100\` a \`.149\`: cinquanta posti. Ogni **prestito** (lease) ha una scadenza; finché non scade, l'indirizzo resta occupato anche se il telefono che l'ha preso è uscito dall'ufficio da giorni.
+
+\`Get-DhcpServerv4Scope\` mostra gli ambiti, \`Get-DhcpServerv4ScopeStatistics\` quanto sono pieni (**Free**, **InUse**, **PercentageInUse**), \`Get-DhcpServerv4Lease -ScopeId 10.50.0.0\` chi ha preso cosa. Un ambito pieno al 100% è la causa classica dei PC con indirizzo **169.254.x.x**: hanno chiesto e nessuno ha risposto.
+
+Le cure, con \`Set-DhcpServerv4Scope\`: allargare l'ambito (\`-EndRange\`), mai sopra gli indirizzi fissi di server e stampanti e mai fuori dalla rete; accorciare il prestito (\`-LeaseDuration 1.00:00:00\`, un giorno) dove passano molti ospiti.`,
+        street: "Alla Dama Logistica ogni lunedì tre PC si accendevano con un 169.254 e un post-it: \"internet non va\". Ilse ha aperto le statistiche: 50 indirizzi su 50, e 31 erano telefoni di corrieri passati il venerdì, con prestiti di otto giorni. Ambito allargato, prestiti di un giorno: il lunedì dopo, nessun post-it.",
+        real: "Il DHCP è descritto dalla RFC 2131. Nelle reti aziendali si separano spesso i dispositivi degli ospiti in una rete a parte (una VLAN guest), con prestiti brevi: così i telefoni di passaggio non consumano gli indirizzi dei PC di lavoro.",
+      },
+      {
+        title: 'Il DNS: zone, record e alias',
+        text: `Il **DNS** traduce i nomi in indirizzi. Sul server i nomi stanno nelle **zone**: \`dama.local\` è la zona del dominio, \`_msdcs.dama.local\` quella che serve ai controller. \`Get-DnsServerZone\` le elenca, \`Get-DnsServerResourceRecord -ZoneName dama.local\` mostra i **record**.
+
+I record da conoscere:
+- **A**: un nome, un indirizzo IPv4. \`stampante → 10.50.0.31\`
+- **CNAME**: un alias, un nome che punta a un altro nome. \`gestionale → srv01\`: se il gestionale cambia server, si cambia una riga sola
+- **SRV**: dice dove si trova un servizio; i PC trovano i controller di dominio con \`_ldap._tcp\`. Non si toccano a mano
+- **NS** e **SOA**: chi comanda sulla zona. Nemmeno questi
+
+Il guasto più comune non è un record che manca, è un **record vecchio**: il nome giusto con l'indirizzo sbagliato, rimasto lì dopo un cambio di apparecchio. Prima si toglie il vecchio (\`Remove-DnsServerResourceRecord ... -Force\`), poi si mette il nuovo (\`Add-DnsServerResourceRecordA\`). Due record A con lo stesso nome fanno il **round robin**: il DNS risponde a turno, e metà delle volte manda al posto sbagliato.
+
+Sul PC, \`ipconfig /flushdns\` dimentica le risposte vecchie, e \`Resolve-DnsName\` prova il nome. Il DNS dei PC del dominio deve essere il server del dominio, mai uno pubblico: altrimenti zone e record SRV interni non si trovano.`,
+        street: "La stampante nuova del magazzino aveva un indirizzo nuovo, il record \"stampante\" no. Per una settimana i PC hanno mandato le stampe a un apparecchio spento in cantina. Mario del magazzino aveva già ordinato una stampante \"che funzioni\". L'ordine è stato annullato con un record DNS.",
+        real: "Active Directory non funziona senza DNS: i PC trovano i controller di dominio proprio con i record SRV della zona _msdcs. Per questo, nei problemi di accesso al dominio, la prima domanda di ogni sistemista è sempre \"che DNS usa quel PC?\".",
+      },
+      {
+        title: 'Automatizzare con giudizio: CSV, ForEach e -WhatIf',
+        text: `Dieci account a mano sono dieci occasioni di errore. Uno **script** fa la stessa cosa dieci volte nello stesso modo. Ma uno script sbagliato sbaglia dieci volte, velocissimo: per questo si automatizza **con un controllo prima e un controllo dopo**.
+
+I dati arrivano spesso in un file **CSV**: righe di testo con i campi separati da virgole (o punti e virgola), la prima riga con i nomi delle colonne. \`Get-Content\` lo mostra grezzo; \`Import-Csv\` lo trasforma in **oggetti**, uno per riga, con le colonne come proprietà. Da lì si filtra come sempre: \`Import-Csv nuovi.csv | Where-Object { -not $_.Reparto }\` trova le righe con il reparto vuoto.
+
+**ForEach-Object** ripete un blocco per ogni oggetto: dentro, \`$_\` è la riga del momento. \`Import-Csv nuovi.csv | ForEach-Object { New-ADUser -Name $_.Nome -SamAccountName $_.Utente -Path "OU=$($_.Reparto),..." }\`.
+
+Il controllo prima: i dati (campi vuoti, nomi che esistono già) e poi \`-WhatIf\`, la **prova generale**: il comando dice cosa farebbe, senza farlo. Il controllo dopo: contare i risultati (\`Measure-Object\`) e leggere ogni errore rosso. Un errore in mezzo a un ForEach non ferma gli altri giri: se non lo leggi, non sai quale riga è andata storta.`,
+        street: "Il CSV delle assunzioni l'aveva compilato l'amministrazione della Dama: una riga senza reparto e un Marco Rossi scritto come il Mario Rossi del magazzino, con lo stesso nome utente. Senza il controllo, Marco avrebbe avuto la posta di Mario. Con -WhatIf, la prova è costata dieci righe gialle e nessun danno.",
+        real: "-WhatIf e -Confirm sono parametri comuni di PowerShell: li offrono tutti i cmdlet che cambiano qualcosa. I sistemisti li considerano la cintura di sicurezza degli script; molte aziende chiedono che ogni script di massa venga lanciato prima con -WhatIf e che il risultato sia allegato al ticket.",
+      },
+      {
+        title: 'Defender e gli script degli altri',
+        text: `**Microsoft Defender** è l'antivirus integrato di Windows. \`Get-MpComputerStatus\` dice se lavora: **RealTimeProtectionEnabled** (la sorveglianza continua), **AntivirusSignatureAge** (quanti giorni hanno le **firme**, le descrizioni dei malware conosciuti). \`Get-MpPreference\` mostra le impostazioni, tra cui le **esclusioni**: cartelle che Defender non guarda.
+
+Un'esclusione è un buco voluto nel muro. Ha senso per pochi casi documentati (la cartella di un database, su indicazione del produttore). Un'esclusione su una cartella sconosciuta in \`C:\\ProgramData\` è uno dei segni più chiari di un'infezione: il malware si crea una stanza dove l'antivirus non entra.
+
+La cura, in ordine: riaccendere la protezione (\`Set-MpPreference -DisableRealtimeMonitoring $false\`), togliere l'esclusione (\`Remove-MpPreference -ExclusionPath\`), aggiornare le firme (\`Update-MpSignature\`), poi \`Start-MpScan\`. L'ordine conta: una scansione con firme vecchie, o su una cartella esclusa, non trova niente e ti dà una falsa tranquillità. \`Get-MpThreat\` mostra cosa ha trovato, \`Remove-MpThreat\` lo toglie.
+
+Uno **script trovato su un forum** si legge **prima** di lanciarlo: \`Get-Content\`. Righe che spengono la protezione, aggiungono esclusioni, scaricano file da indirizzi strani o creano attività pianificate non "ottimizzano": installano qualcosa.`,
+        street: "Il titolare della Dama voleva un server \"più veloce\" e ha incollato uno script trovato su un forum: \"ottimizza-server.ps1, 100% sicuro\". Il server è diventato più lento, non più veloce: un minatore di criptovalute girava a pieno ritmo nella cartella svcupd, quella che lo script aveva escluso da Defender.",
+        real: "Spegnere l'antivirus e aggiungere esclusioni è una tecnica così comune che ha una voce sua nel catalogo MITRE ATT&CK (T1562.001, \"Impair Defenses\"). Molte aziende attivano la protezione dalle manomissioni (Tamper Protection) proprio perché uno script non possa spegnere Defender.",
+      },
+      {
+        title: 'Attività pianificate e criteri di esecuzione',
+        text: `Un'**attività pianificata** fa partire un programma da sola: a un'ora, all'avvio, all'accesso. È il modo giusto per il backup di notte, ed è anche il nascondiglio preferito del malware, che così riparte a ogni riavvio (**persistenza**). \`schtasks /query\` le elenca, \`schtasks /query /v /tn NOME\` mostra i dettagli: cosa lancia, quando, con quale utente. Sospetti: nomi "da sistema" credibili (Windows Update Helper) che lanciano script in cartelle strane, con la finestra nascosta. Si tolgono con \`schtasks /delete /tn NOME /f\`.
+
+Per creare: \`schtasks /create /tn NOME /tr COMANDO /sc daily /st 02:00 /ru SYSTEM\`. \`/ru SYSTEM\` fa girare l'attività con l'account del computer, anche senza nessuno collegato. Un'attività nuova si prova subito con \`Start-ScheduledTask\`, e si controlla con \`Get-ScheduledTaskInfo\`: **LastTaskResult** \`0\` vuol dire riuscita, \`267011\` mai eseguita.
+
+I **criteri di esecuzione** decidono quali script PowerShell possono partire: **Restricted** (nessuno), **AllSigned** (solo firmati), **RemoteSigned** (i locali sì, quelli scaricati solo se firmati), **Unrestricted**, **Bypass** (tutto, senza avvisi). Valgono per **ambito**: \`Get-ExecutionPolicy -List\` mostra Process, CurrentUser, LocalMachine; vince il primo definito. Sul server il giusto è RemoteSigned su LocalMachine.
+
+Un file scaricato porta il **Mark of the Web**, il segno "viene da Internet". Con RemoteSigned è bloccato: si legge, e solo se è quello che deve essere si usa \`Unblock-File\`. Non è un controllo di sicurezza completo: è una porta con il campanello, non una cassaforte.`,
+        street: "Il forum aveva lasciato al server della Dama due regali: un criterio Bypass su tutta la macchina e un'attività \"Windows Update Helper\" che ogni ora rimetteva al suo posto il minatore. Ilse le ha tolte tutte e due, poi ha creato la sua attività: \"Backup notte\". \"Stessa tecnica\", ha detto, \"ma questa la firmiamo noi, nel ticket.\"",
+        real: "Microsoft dice chiaramente che i criteri di esecuzione non sono un confine di sicurezza: servono a evitare di lanciare script per sbaglio. Per un controllo vero le aziende usano strumenti come AppLocker o App Control for Business, che decidono quali programmi e script possono girare.",
+      },
+      {
+        title: 'Il minimo privilegio e l\'accesso remoto',
+        text: `**Minimo privilegio**: ognuno ha i permessi che servono al suo lavoro, non di più. Chi amministra ha **due account**: uno normale per posta e siti, uno amministrativo (\`adm.nome\`) solo per amministrare. Il gruppo **Domain Admins** ha pochissimi membri: \`Get-ADGroupMember 'Domain Admins'\` per vederli, \`Remove-ADGroupMember\` per togliere chi non ne ha bisogno, \`Disable-ADAccount\` per chi non lavora più lì.
+
+Ogni PC ha anche un amministratore **locale**. Se ha la stessa password su tutti i PC, chi la ruba su un PC entra in tutti. **LAPS** dà a ogni PC una password diversa, cambiata da sola e custodita in Active Directory: \`Get-LapsADPassword -Identity PC -AsPlainText\` la legge, solo per chi è autorizzato.
+
+L'**accesso remoto** evita di correre in magazzino. \`Invoke-Command -ComputerName PC -ScriptBlock { Get-Service Spooler }\` lancia comandi su un altro PC attraverso **WinRM** (PowerShell remoting); lo stesso canale serve per agire, per esempio \`Start-Service\`. Il **Desktop remoto** (RDP) apre lo schermo intero: comodo, ma è la porta che gli attaccanti cercano per prima. Mai esposto su Internet senza VPN e senza MFA.
+
+Ogni accesso remoto si fa con l'account amministrativo giusto, e si scrive nel ticket: chi, su quale PC, cosa ha fatto.`,
+        street: "Alla Dama gli amministratori del dominio erano cinque: tra loro il titolare, che leggeva la posta da Domain Admin, e un tecnico esterno che non lavorava più lì da otto mesi. Dopo la pulizia sono rimasti due: Administrator e adm.lumen. Il titolare si è lamentato per un giorno, poi ha capito che lo script del forum, con il suo account nuovo, non avrebbe spento niente.",
+        real: "Il modello a livelli (tiering) di Microsoft separa gli account che amministrano i controller di dominio da quelli che amministrano server e PC. LAPS è integrato in Windows dal 2023. L'accesso remoto esposto su Internet resta una delle prime vie d'ingresso dei ransomware nei rapporti annuali degli enti di sicurezza.",
+      },
+    ],
+    mistakes: [
+      'Allargare un ambito DHCP fino a coprire gli indirizzi fissi di server e stampanti.',
+      'Aggiungere il record DNS nuovo senza togliere quello vecchio.',
+      'Toccare a mano i record SRV, NS o SOA del dominio.',
+      'Mettere un DNS pubblico sui PC del dominio.',
+      'Lanciare uno script su dieci account senza controllare il CSV e senza -WhatIf.',
+      'Non leggere gli errori rossi di un ForEach: gli altri giri continuano e l\'errore si perde.',
+      'Lanciare la scansione prima di togliere l\'esclusione e aggiornare le firme.',
+      'Lanciare uno script del forum senza leggerlo.',
+      'Mettere Bypass su LocalMachine "perché così funziona".',
+      'Usare Unblock-File senza aver letto il file.',
+      'Creare un\'attività pianificata e non provarla mai.',
+      'Leggere la posta con un account Domain Admin.',
+      'Lasciare in Domain Admins un tecnico esterno con il contratto chiuso.',
+      'Esporre il Desktop remoto su Internet.',
+    ],
+    remember: [
+      'Ruoli del server: Get-WindowsFeature. DHCP, DNS, AD DS, file server.',
+      'Ambito pieno = PC con 169.254. Get-DhcpServerv4ScopeStatistics: Free, InUse, PercentageInUse.',
+      'Set-DhcpServerv4Scope: -EndRange (mai sugli IP fissi), -LeaseDuration (prestiti brevi per gli ospiti).',
+      'DNS: A = nome → IP, CNAME = alias, SRV = dove sta un servizio. SRV, NS, SOA non si toccano.',
+      'Record vecchio: prima Remove-DnsServerResourceRecord -Force, poi Add-DnsServerResourceRecordA. ipconfig /flushdns.',
+      'Import-Csv: righe → oggetti. ForEach-Object { $_.Colonna }. -WhatIf = prova generale.',
+      'Prima i dati, poi -WhatIf, poi davvero, poi conta e leggi gli errori.',
+      'Get-MpComputerStatus: RealTimeProtectionEnabled, AntivirusSignatureAge. Get-MpPreference: esclusioni.',
+      'Ordine: protezione accesa, via l\'esclusione, firme nuove, scansione, Get-MpThreat, Remove-MpThreat.',
+      'schtasks /query /v: cosa lancia, quando, con chi. Persistenza = attività con nome credibile.',
+      'LastTaskResult 0 = riuscita, 267011 = mai eseguita.',
+      'Criteri: Restricted, AllSigned, RemoteSigned, Unrestricted, Bypass. Get-ExecutionPolicy -List.',
+      'Mark of the Web + RemoteSigned = bloccato. Leggi, poi Unblock-File.',
+      'Minimo privilegio: due account, Domain Admins con pochissimi membri. LAPS: una password per PC.',
+      'Invoke-Command -ComputerName PC -ScriptBlock { ... }. RDP mai su Internet senza VPN e MFA.',
+    ],
+  },
   chW7: {
     epigraph: 'In un dominio una password vale quaranta porte, e un pass dice chi sei a tutte. Per questo chi lavora all\'help desk non apre a chi bussa forte: apre a chi sa verificare.',
     sections: [
