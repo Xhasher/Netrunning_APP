@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import '../src/content';
 import { buildWorld } from '../src/content/world';
 import { COMMANDS } from '../src/engine/shell';
 import { MANPAGES } from '../src/engine/manpages';
+import { openWinConsole } from '../src/engine/pwsh';
 
 // comandi interni o alias che non hanno bisogno di una scheda propria
-const NO_DOC = new Set(['[', 'true', 'false', 'w', 'ls-', 'groups-', 'python', 'powershell']);
+const NO_DOC = new Set(['[', 'true', 'false', 'w', 'ls-', 'groups-', 'python', 'powershell', 'cmd.exe']);
 // esempi che richiedono interazione o un contesto speciale
 const SKIP = [/^!!/, /^nano\b/, /^ssh\b/, /^exit\b/, /^flag\b/, /^report\b/, /^hint\b/, /^python3\b/];
 
@@ -33,7 +35,15 @@ describe('manuale', () => {
         if (SKIP.some((r) => r.test(cmd)) || p.game) continue;
         n++;
         const sh = buildWorld('edge');
+        // le schede di Windows si provano sul PC del banco, nel prompt dei comandi
+        if (p.win) openWinConsole(sh, 'BANCO-01', 'cmd');
         const r = sh.run(cmd);
+        if (p.win) {
+          const bad = r.lines.filter((l) => l.cls === 'err').map((l) => l.text);
+          if (bad.length) failures.push(`[${p.name}] ${cmd} → ${bad[0]}`);
+          if (!r.lines.length && !/^(copy|shutdown)/.test(cmd)) failures.push(`[${p.name}] ${cmd} → nessun output`);
+          continue;
+        }
         const errs = r.lines.filter((l) => l.cls === 'err' && /^(bash|[a-z][a-z0-9_.-]*): /i.test(l.text)).map((l) => l.text);
         const expectedErr = false;
         if (errs.length && !(cmd.startsWith('chown') || cmd.startsWith('lastb') || cmd.startsWith('nc -zv jukebox.lan 3306') || cmd.startsWith('curl -i') || cmd.startsWith('crontab -l') || cmd === 'sudo nginx -t' || cmd.includes('2>/dev/null') && false))

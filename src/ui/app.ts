@@ -51,6 +51,7 @@ import { migrateProgress } from '../game/migrate';
 import { CONFIRM_TEXT, NO_HINTS_UNLOCK, POLICY_NOTE, hintGate, hintPolicy, type HintGate } from '../game/hints';
 import type { CampaignId, Chapter, Mission, QuizStep, Step, TaskStep } from '../game/types';
 import { MANPAGES } from '../engine/manpages';
+import { openPcConsole, openWinConsole, resetConsole } from '../engine/pwsh';
 import { PROSE_SKIP, cmdName, commandsInLine, commandsInMarkup, taughtBefore } from '../game/commands';
 import { analyze, type Analysis, type LogEntry } from '../game/coach';
 import { EXAMS } from '../game/exam';
@@ -715,9 +716,10 @@ export class App {
           ${s.campaign ? `<button class="iconbtn" data-act="back" aria-label="Torna alla mappa">${ICONS.back}</button>` : ''}
           <div class="kicker">Scegli il percorso</div>
           <h2>Che strada vuoi prendere?</h2>
-          <p class="small">Puoi cambiare percorso quando vuoi, dalla mappa: ognuno riprende esattamente da dove l'avevi lasciato. Le competenze, la Memoria e i giochi sono in comune: ciò che impari in un percorso vale anche nell'altro.</p>
+          <p class="small">Puoi cambiare percorso quando vuoi, dalla mappa: ognuno riprende esattamente da dove l'avevi lasciato. Le competenze, la Memoria e i giochi sono in comune: ciò che impari in un percorso vale anche negli altri.</p>
           ${card('cyber')}
           ${card('eh')}
+          ${card('it')}
           <p class="small">Non sai quale scegliere? La sezione <b>Orientamento</b> ti aiuta a capire quale lavoro della sicurezza fa per te.</p>
         </div>
       </div>`);
@@ -751,7 +753,6 @@ export class App {
     const nextInfo = next ? findMission(next) : null;
     const total = missionsOf(camp).length;
     const doneHere = missionsOf(camp).filter((m) => s.completed.includes(m.id)).length;
-    const other: CampaignId = camp === 'eh' ? 'cyber' : 'eh';
     const tip = randomTip();
     const due = dueCount(s);
 
@@ -770,7 +771,7 @@ export class App {
           <span class="cb-name">${CAMPAIGNS[camp].name}</span>
           <span class="cb-count">${doneHere} di ${total} missioni</span>
           <span class="cb-bar"><span style="width:${Math.round((doneHere / Math.max(total, 1)) * 100)}%"></span></span>
-          <span class="cb-switch">Cambia percorso: ${CAMPAIGNS[other].name}</span>
+          <span class="cb-switch">Cambia percorso</span>
         </button>
         ${nextInfo && blockedByTest(s, nextInfo.mission.id)
           ? (() => {
@@ -812,7 +813,7 @@ export class App {
       const state: Stop['state'] = dn === ch.missions.length ? 'done' : nextInfo?.chapter.id === ch.id ? 'current' : isUnlocked(s, ch.missions[0].id) ? 'open' : 'locked';
       return { id: ch.id, code: ch.code, title: ch.title, state, done: dn, total: ch.missions.length };
     });
-    node.querySelector('.citymap-holder')!.innerHTML = cityMapHtml(stops, camp === 'eh' ? 'eh' : 'cyber');
+    node.querySelector('.citymap-holder')!.innerHTML = cityMapHtml(stops, camp);
     const goto = (id: string) => node.querySelector(`#chap-${id}`)?.scrollIntoView({ behavior: this.fxOn() ? 'smooth' : 'auto', block: 'start' });
     node.querySelector('.citymap-holder')!.addEventListener('click', (e) => {
       const id = (e.target as Element).closest<SVGGElement>('[data-goto]')?.dataset.goto;
@@ -1341,6 +1342,8 @@ export class App {
     this.run = null;
     const shell = this.ensureShell();
     const term = this.term!;
+    // il terminale libero è sempre il deck: le console di Windows delle missioni si chiudono
+    resetConsole(shell);
     term.updatePrompt();
     term.system('── TERMINALE LIBERO · nessuna missione attiva ──', 'banner');
     term.system('Sperimenta quello che vuoi. Idee: cat palestra/LEGGIMI.txt · help · man COMANDO', 'info');
@@ -1452,12 +1455,13 @@ export class App {
     // lo stesso vale per i collegamenti remoti (ssh, pwsh) aperti nei passi precedenti: si riaprono
     const at = (loadDeck() as { at?: { mission: string; cwd: string; sess?: string[] } } | null)?.at;
     const mine = step > 0 && at?.mission === id ? at : null;
-    while (shell.remoteDepth > 0) shell.disconnect();
-    shell.ps = false;
+    resetConsole(shell);
+    // supporto IT: la console si apre già sul PC Windows della missione
+    const pc = found.mission.pc ? openWinConsole(shell, found.mission.pc, found.mission.console, step === 0) : null;
     const resumeDir = mine && mine.cwd && shell.fs.get(mine.cwd)?.type === 'dir' ? mine.cwd : null;
-    shell.cwd = resumeDir ?? shell.home;
+    if (!pc) shell.cwd = resumeDir ?? shell.home;
     this.sessCmds = [];
-    this.sessSig = [0, false];
+    this.sessSig = [shell.remoteDepth, shell.ps];
     const reopened: string[] = [];
     for (const line of mine?.sess ?? []) {
       shell.run(line);
@@ -1468,6 +1472,7 @@ export class App {
     this.sessCmds = reopened;
     term.updatePrompt();
     term.system(`── MISSIONE ${found.chapter.code}.${found.index + 1} · ${found.mission.title.toUpperCase()} ──`, 'banner');
+    if (pc) term.system(`Assistenza remota su ${found.mission.pc} · ${found.mission.console === 'cmd' ? 'prompt dei comandi' : 'PowerShell'}. Scrivi help per l'elenco dei comandi.`, 'info');
     if (reopened.length) term.system(`Riprendi da dove eri: ho riaperto il collegamento (${reopened.join(' → ')}).`, 'info');
     else if (resumeDir) term.system(`Riprendi da dove eri: sei nella cartella ${shell.promptPath()}.`, 'info');
 
@@ -2193,7 +2198,7 @@ export class App {
       html`
         <div class="prose">
           ${renderMarkup(
-            `@${campaignOf(chId) === 'eh' ? 'vex' : 'nyx'}: Finire un capitolo non vuol dire ricordarlo. Prima di passare al prossimo c'è il **ripasso**: ${items.length > own ? `${items.length} esercizi, ${own} sul capitolo e ${items.length - own} sui capitoli precedenti` : `${items.length} esercizi su questo capitolo`}. Domande a scelta, comandi da ricomporre e comandi da scrivere a memoria.\n\nSe sbagli, leggi la spiegazione: la domanda **torna in coda** finché non la sai. Il punteggio conta solo il primo tentativo; la soglia è il **${CHAPTER_TEST.pass}%**.${hasPrat ? `\n\nPoi le **simulazioni**: ${nPrat} esercizi veri nel terminale, con dati sempre nuovi. Valgono quelli risolti **senza suggerimenti**, e ne servono almeno il ${Math.round(CHAPTER_TEST.pratPass * 100)}%. Più vai avanti nel corso, più simulazioni ti aspettano.` : ''}\n\n**Il capitolo successivo si apre solo quando hai superato ${hasPrat ? 'tutte e due le parti' : 'il ripasso'}.** Puoi riprovare quando vuoi: ogni volta gli esercizi cambiano.`,
+            `@${({ cyber: 'nyx', eh: 'vex', it: 'teo' } as const)[campaignOf(chId)]}: Finire un capitolo non vuol dire ricordarlo. Prima di passare al prossimo c'è il **ripasso**: ${items.length > own ? `${items.length} esercizi, ${own} sul capitolo e ${items.length - own} sui capitoli precedenti` : `${items.length} esercizi su questo capitolo`}. Domande a scelta, comandi da ricomporre e comandi da scrivere a memoria.\n\nSe sbagli, leggi la spiegazione: la domanda **torna in coda** finché non la sai. Il punteggio conta solo il primo tentativo; la soglia è il **${CHAPTER_TEST.pass}%**.${hasPrat ? `\n\nPoi le **simulazioni**: ${nPrat} esercizi veri nel terminale, con dati sempre nuovi. Valgono quelli risolti **senza suggerimenti**, e ne servono almeno il ${Math.round(CHAPTER_TEST.pratPass * 100)}%. Più vai avanti nel corso, più simulazioni ti aspettano.` : ''}\n\n**Il capitolo successivo si apre solo quando hai superato ${hasPrat ? 'tutte e due le parti' : 'il ripasso'}.** Puoi riprovare quando vuoi: ogni volta gli esercizi cambiano.`,
           )}
         </div>
         <div class="ct-box">
@@ -3129,7 +3134,7 @@ export class App {
     const palName = ctest ? 'Verifica · parte pratica' : pal ? (pal.skill ? `Palestra · ${pal.skill}` : 'Palestra · allenamento misto') : '';
     if (pal) {
       term.system(`── ${palName} · ${drills.length} esercizi ──`, 'banner');
-      term.system(`I file degli esercizi sono nelle cartelle pal/${ctest ? ' e sim/' : ''}. Le risposte si inviano con "flag".`, 'info');
+      term.system(drills.every((d) => d.pc) ? 'Ogni esercizio si apre sul PC Windows del cliente. Le risposte si inviano con "flag".' : `I file degli esercizi sono nelle cartelle pal/${ctest ? ' e sim/' : ''}. Le risposte si inviano con "flag".`, 'info');
       if (ctest) term.system('Vale come superato solo un esercizio risolto senza suggerimenti.', 'info');
     } else if (special?.kind === 'ctf') {
       term.system(`── CACCIA ALLE FLAG · ${drills.length} sfide · ${CTF_MIN} minuti ──`, 'banner');
@@ -3140,7 +3145,7 @@ export class App {
     } else if (special?.kind === 'boss') {
       term.system(`── SFIDA FINALE · ${CHAPTERS.find((c) => c.id === special.chapter)?.title.toUpperCase()} · ${drills.length} prove, nessun suggerimento ──`, 'banner');
     } else term.system(exam ? `── ESAME · PROVA PRATICA · ${drills.length} sfide ──` : `── SIMULAZIONE · ${LEVELS[level].name.toUpperCase()} · ${drills.length} sfide ──`, 'banner');
-    if (!pal) term.system('I file delle sfide sono nella cartella sim/. Le risposte si inviano con "flag".', 'info');
+    if (!pal) term.system(drills.every((d) => d.pc) ? 'Ogni sfida si apre sul PC Windows del cliente. Le risposte si inviano con "flag".' : 'I file delle sfide sono nella cartella sim/. Le risposte si inviano con "flag".', 'info');
     const node = el(html`
       <div class="screen mission mode-task operation sim">
         <header class="topbar">
@@ -3163,6 +3168,7 @@ export class App {
     });
     this.addManualButton(node);
     this.mount('sim', node);
+    this.enterDrill();
     this.renderSim();
     if (exam || isCtf) {
       if (exam) term.system(`⏱ Prova d'esame: ${EXAMS.pratico.minutes} minuti, nessun suggerimento. Puoi saltare una sfida e andare avanti.`, 'info');
@@ -3345,7 +3351,20 @@ export class App {
     s.minimized = false;
     if (s.idx >= s.drills.length) return this.finishSim();
     s.term.system(`── ${s.pal ? 'Esercizio' : 'Sfida'} ${s.idx + 1}/${s.drills.length}: ${s.drills[s.idx].title.toUpperCase()} ──`, 'banner');
+    this.enterDrill();
     this.renderSim();
+  }
+
+  /** Le sfide di supporto IT si giocano sul PC Windows che portano con sé; le altre nel deck. */
+  private enterDrill(): void {
+    const s = this.sim;
+    if (!s) return;
+    const d = s.drills[s.idx];
+    if (d.pc) {
+      openPcConsole(s.shell, d.pc, d.console);
+      s.term.system(`Assistenza remota su ${d.pc.hostname} · ${d.console === 'ps' ? 'PowerShell' : 'prompt dei comandi'}.`, 'info');
+    } else if (s.shell.remoteDepth > 0 || s.shell.ps) resetConsole(s.shell);
+    s.term.updatePrompt();
   }
 
   private finishSim(): void {

@@ -2,3 +2,4 @@
 import './manual-a';
 import './manual-b';
 import './manual-c';
+import './manual-win';

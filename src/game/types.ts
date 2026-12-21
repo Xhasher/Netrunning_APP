@@ -97,9 +97,13 @@ export interface Mission {
   steps: Step[];
   /** riepilogo finale: comando/concetto → spiegazione */
   recap: [string, string][];
+  /** missioni di supporto IT: il PC Windows (registrato in PS_COMPUTERS) su cui si apre la console */
+  pc?: string;
+  /** con pc: la console che si apre, PowerShell (predefinita) o prompt dei comandi */
+  console?: 'ps' | 'cmd';
 }
 
-export type CampaignId = 'cyber' | 'eh';
+export type CampaignId = 'cyber' | 'eh' | 'it';
 
 export interface Chapter {
   id: string;

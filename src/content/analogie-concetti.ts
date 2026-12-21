@@ -194,6 +194,12 @@ export const ANALOGIE_CONCETTI: Record<string, string> = {
   LLM: 'È un lettore instancabile che ha letto mezza biblioteca e indovina, in modo molto convincente, la parola che viene dopo. Scrive bene: non per questo dice sempre il vero.',
   'agente IA': 'È un LLM con le mani: oltre a scrivere, usa strumenti, apre siti, lancia comandi. Un assistente utile, o un ladro instancabile, a seconda di chi lo guida.',
   allucinazione: 'È lo studente che non sa la risposta e la inventa con aria sicurissima: nomi, numeri, opzioni di comandi che non esistono. Per questo si controlla sempre.',
+  // --- supporto IT
+  'help desk': 'È il pronto soccorso dei computer: chi arriva viene accolto, ascoltato e smistato. I casi semplici si risolvono subito al banco, quelli gravi passano allo specialista.',
+  ticket: 'È il numerino del banco gastronomia, ma con una scheda attaccata: chi ha chiesto, cosa non va, chi ci sta lavorando e com\'è finita. Senza ticket, una richiesta si perde come un biglietto sul bancone.',
+  'memory leak': 'È un rubinetto che gocciola nel lavandino della memoria: il programma prende spazio e non lo restituisce mai. Dopo giorni il lavandino trabocca e tutto il PC rallenta, finché non chiudi il rubinetto riavviando il programma.',
+  driver: 'È l\'interprete tra Windows e un pezzo del computer, come la stampante o la scheda video. Se l\'interprete è vecchio o sbagliato, i due non si capiscono: la stampante non stampa o lo schermo sfarfalla.',
+  build: 'È il numero di serie della ricetta: due torte con lo stesso nome possono avere ingredienti diversi. Il numero di build dice esattamente quale versione di Windows hai, con quali aggiornamenti dentro.',
 };
 
 /**

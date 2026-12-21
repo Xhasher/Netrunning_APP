@@ -3321,6 +3321,23 @@ pre.code.term .cl-note { color: #7d8399; font-family: var(--sans); font-style: i
   color: #7fb8ff;
 }
 
+/* voci della campagna Supporto IT */
+.speech.teo {
+  border-left-color: var(--blue);
+}
+
+.speech.teo .who {
+  color: var(--blue);
+}
+
+.speech.ilse {
+  border-left-color: var(--green);
+}
+
+.speech.ilse .who {
+  color: var(--green);
+}
+
 /* --- campagne */
 
 .camp-bar {
@@ -6017,4 +6034,31 @@ body:not(:has(.with-nav)) .toast {
   .ex-n {
     flex: none;
   }
+}
+
+/* ------------------------------------------------------------------ campagna di supporto IT (blu) */
+
+.camp-card.camp-it {
+  border-left-color: var(--blue);
+}
+
+.camp-card.camp-it.current {
+  border-left-color: var(--yellow);
+}
+
+.camp-bar.camp-it {
+  border-left-color: var(--blue);
+}
+
+.camp-bar.camp-it .cb-bar span {
+  background: var(--blue);
+}
+
+.citymap.it .cm-line.done {
+  stroke: var(--blue);
+}
+
+.citymap.it .cm-stop.done .cm-dot {
+  fill: var(--blue);
+  stroke: var(--blue);
 }

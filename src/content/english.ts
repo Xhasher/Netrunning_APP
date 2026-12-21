@@ -200,6 +200,14 @@ export const ENGLISH: Record<string, EnTerm[]> = {
     ['to mitigate', 'ridurre un rischio', 'Mitigate the risk until the patch is out.'],
     ['weekly report', 'il rapporto settimanale', 'Send the weekly report by Friday.'],
   ],
+  chW1: [
+    ['ticket', 'la scheda di una richiesta di assistenza', 'Please open a ticket before calling the help desk.'],
+    ['help desk', 'il servizio di supporto tecnico', 'The help desk is available from 8 to 18.'],
+    ['edition', 'l\'edizione di Windows (Home, Pro...)', 'Group Policy is not available in the Home edition.'],
+    ['startup apps', 'i programmi che partono all\'accensione', 'Disable unnecessary startup apps to speed up boot.'],
+    ['not responding', 'bloccato, non risponde', 'The application is not responding and must be closed.'],
+    ['end of support', 'la fine del supporto, niente più aggiornamenti', 'Windows 10 reached end of support in October 2025.'],
+  ],
   ch13: [
     ['shared responsibility', 'la responsabilità condivisa', 'Under shared responsibility, data is yours.'],
     ['bucket', 'un contenitore di file nel cloud', 'The bucket was publicly readable.'],

@@ -6,7 +6,7 @@ import { CAMPAIGNS, missionsOf } from '../content';
 import { GENERATORS } from '../content/drills';
 import { today } from '../game/cards';
 import { EXAMS, buildCertExam, buildExam, chapterName, examPool, grade, gradeCert, type ExamKind, type ExamRecord } from '../game/exam';
-import { CERTS } from '../content/objectives';
+import { CERTS, type CertId } from '../content/objectives';
 import { CHAPTERS } from '../content';
 import { openManual } from './manual';
 import { READY_LABEL, readiness } from '../game/readiness';
@@ -81,7 +81,7 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
   box.innerHTML = `
     <div class="prose exam-intro">${renderMarkup(`@rook: I clienti non ti chiedono quanto hai studiato. Ti chiedono se sai fare il lavoro, sotto pressione e con l'orologio che corre. Gli esami servono a scoprirlo prima di loro.`)}</div>
     ${ready ? '<div class="success exam-ready"><p><strong>Hai superato gli ultimi tre esami finali.</strong> Le basi teoriche per un colloquio da junior ci sono: è il momento di allenarti su laboratori veri e di preparare una certificazione d\'ingresso (sezione Carriera).</p></div>' : ''}
-    <button class="ch-theory ob-entry" data-obj="1"><span>🎯</span><span><b>Obiettivi d'esame · Security+ ed eJPT</b><small>quanto del programma copre il corso e quanto lo padroneggi, dominio per dominio</small></span><span>▸</span></button>
+    <button class="ch-theory ob-entry" data-obj="1"><span>🎯</span><span><b>Obiettivi d'esame · Security+, eJPT e A+</b><small>quanto del programma copre il corso e quanto lo padroneggi, dominio per dominio</small></span><span>▸</span></button>
     <div class="oplist">
       ${card('parziale', pool >= 20, pool >= 20 ? '' : 'Completa qualche missione in più per sbloccarlo.')}
       ${card('pratico', practical, practical ? '' : 'Si sblocca con la prima missione di Cybersecurity: usa le sfide generate dei capitoli.')}
@@ -89,7 +89,7 @@ export function renderExamsHome(box: HTMLElement, host: ExamHost): void {
     </div>
     <h3 class="coach-h">Simulazioni di certificazione</h3>
     <div class="oplist">
-      ${(['secplus', 'ejpt'] as const)
+      ${(['secplus', 'ejpt', 'aplus'] as const)
         .map((k) => {
           const e = EXAMS[k];
           return `<div class="opcard exam-card cert-card">
@@ -411,7 +411,7 @@ function runTheory(box: HTMLElement, host: ExamHost, kind: ExamKind, mini = fals
 
 
 /** Rapporto per dominio e obiettivi da ripassare, dopo una simulazione di certificazione. */
-function certReport(certId: 'secplus' | 'ejpt', cr: { byDomain: Record<string, [number, number]>; byObj: Record<string, [number, number]> }): string {
+function certReport(certId: CertId, cr: { byDomain: Record<string, [number, number]>; byObj: Record<string, [number, number]> }): string {
   const cert = CERTS.find((c) => c.id === certId)!;
   const objs = cert.domains.flatMap((d) => d.objectives);
   const weak = Object.entries(cr.byObj)

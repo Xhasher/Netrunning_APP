@@ -109,7 +109,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'protocollo', aliases: ['protocolli'], def: 'Un insieme di regole comuni con cui i dispositivi si capiscono (IP, TCP, HTTP, DNS...).' },
   { term: 'indirizzo IP', aliases: ['IP'], exact: true, def: 'L\'indirizzo di un dispositivo in rete, per esempio 192.168.1.50.' },
   { term: 'DNS', exact: true, def: 'Domain Name System: la "rubrica" della rete, che traduce i nomi (esempio.nc) in indirizzi IP.' },
-  { term: 'dominio', aliases: ['domini'], def: 'Un nome registrato su Internet, come militech.nc. I sottodomini si aggiungono a sinistra: mail.militech.nc.' },
+  { term: 'dominio', aliases: ['domini'], def: 'Un nome registrato su Internet, come militech.nc. I sottodomini si aggiungono a sinistra: mail.militech.nc. Su Windows la parola ha anche un altro senso: il **dominio aziendale**, cioè l\'insieme di PC e utenti di un\'azienda gestiti da un server centrale (Active Directory).' },
   { term: 'TCP', exact: true, def: 'Protocollo che stabilisce una connessione affidabile prima di scambiare dati (stretta di mano SYN, SYN-ACK, ACK).' },
   { term: 'UDP', exact: true, def: 'Protocollo veloce, senza connessione né garanzia di consegna. Lo usano DNS, giochi online, streaming.' },
   { term: 'ICMP', exact: true, def: 'Protocollo dei messaggi di servizio della rete, usato per esempio da ping.' },
@@ -366,4 +366,14 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'NSO', exact: true, def: 'Azienda che vende lo spyware Pegasus, al centro di molte indagini su sorveglianza di giornalisti e attivisti.' },
   { term: 'SP 800-61', aliases: ['SP'], exact: true, def: 'La guida del NIST sulla gestione degli incidenti (Special Publication 800-61): le fasi, dalla preparazione alle lezioni apprese.' },
   { term: 'CV', exact: true, def: 'Curriculum vitae: il riassunto di studi ed esperienze da mandare per un lavoro.' },
+  // --- supporto IT Windows (W1)
+  { term: 'help desk', aliases: ['supporto tecnico'], def: 'Il servizio che risponde alle richieste di assistenza di utenti e clienti. Lavora a livelli: il primo risolve i problemi comuni, il secondo e il terzo i casi più difficili.' },
+  { term: 'ticket', def: 'Nel supporto tecnico, la scheda di una richiesta: chi chiede, che problema ha, cosa è stato fatto e come è finita. (In Kerberos, invece, un ticket è una prova d\'identità.)' },
+  { term: 'avvio rapido', def: 'Funzione di Windows che allo spegnimento salva lo stato del sistema e lo ricarica all\'accensione. Rende l\'avvio più veloce, ma "Arresta" non vale più come un riavvio vero.' },
+  { term: 'memory leak', aliases: ['perdita di memoria', 'perdite di memoria'], def: 'Un difetto di un programma che prende memoria e non la restituisce. Dopo ore o giorni la memoria libera finisce e tutto rallenta, finché non si riavvia.' },
+  { term: 'build', def: 'Il numero preciso di una versione di Windows, come 26100.2605: la prima parte indica la famiglia, la seconda gli aggiornamenti installati.' },
+  { term: 'CAD', exact: true, def: '"Computer-Aided Design": i programmi per il disegno tecnico al computer, usati da geometri, architetti e ingegneri. Chiedono molta memoria e un buon processore.' },
+  { term: 'TPM', exact: true, def: '"Trusted Platform Module": un piccolo chip di sicurezza nel PC che custodisce chiavi di cifratura. Windows 11 richiede il TPM 2.0.' },
+  { term: 'ESU', exact: true, def: '"Extended Security Updates": gli aggiornamenti di sicurezza a pagamento per una versione di Windows dopo la fine del supporto, per un tempo limitato.' },
+  { term: 'driver', def: 'Il programma che spiega a Windows come usare un pezzo di hardware (stampante, scheda video, scheda di rete). Un driver sbagliato o mancante fa smettere di funzionare il dispositivo.' },
 ];

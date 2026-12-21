@@ -1,10 +1,11 @@
 // Schermate: attestato di completamento (con verifica dei codici) e statistiche sul dispositivo.
 
-import { CAMPAIGNS, findMission } from '../content';
+import { CAMPAIGNS, CAMPAIGN_IDS, findMission } from '../content';
+import { CERT_OF } from '../content/objectives';
 import type { CampaignId } from '../game/types';
 import type { SaveData } from '../game/state';
 import { today } from '../game/cards';
-import { certDate, certProgress, certText, certTitle, cleanHandle, decodeCert, encodeCert, type CertData } from '../game/certificate';
+import { CERT_NAME, certDate, certProgress, certText, certTitle, cleanHandle, decodeCert, encodeCert, type CertData } from '../game/certificate';
 import { anonymousExport, clearStats, hardQuestions, loadStats, setStatsOn, stuckSteps, totals } from '../game/stats';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -19,7 +20,7 @@ export interface CertHost {
 }
 
 function simPassed(save: SaveData, c: CampaignId): boolean {
-  const kind = c === 'eh' ? 'ejpt' : 'secplus';
+  const kind = CERT_OF[c];
   return save.exams.some((e) => e.kind === kind && e.passed && !e.mini);
 }
 
@@ -37,7 +38,7 @@ export function issuedCert(save: SaveData, c: CampaignId): CertData | null {
 }
 
 function certCard(d: CertData, code: string): string {
-  const cert = d.campaign === 'eh' ? 'eJPT' : 'CompTIA Security+';
+  const cert = CERT_NAME[d.campaign];
   return `<article class="cert-sheet" aria-label="Attestato">
     <div class="cs-kicker">NIGHT CITY NETRUNNING</div>
     <h2 class="cs-title">Attestato di completamento</h2>
@@ -58,7 +59,7 @@ function certCard(d: CertData, code: string): string {
 
 export function renderCertificate(box: HTMLElement, host: CertHost): void {
   const { save } = host;
-  const camps: CampaignId[] = ['cyber', 'eh'];
+  const camps: CampaignId[] = CAMPAIGN_IDS;
   // prima gli attestati rilasciati, poi il percorso in corso
   const issued = camps
     .map((c) => [c, issuedCert(save, c)] as const)

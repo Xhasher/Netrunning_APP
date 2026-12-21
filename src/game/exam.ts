@@ -5,7 +5,7 @@ import { CHAPTERS, chaptersOf } from '../content';
 import type { CampaignId } from './types';
 import { EXAM_BANK } from '../content/exam-bank';
 import { buildCards, exerciseFor, shuffle } from './cards';
-import { CERTS } from '../content/objectives';
+import { CERTS, type CertId } from '../content/objectives';
 import { objectiveOf } from './objectives';
 
 export interface ExamQ {
@@ -23,7 +23,7 @@ export interface ExamQ {
   d?: 1 | 2 | 3;
 }
 
-export type ExamKind = 'parziale' | 'finale' | 'pratico' | 'secplus' | 'ejpt';
+export type ExamKind = 'parziale' | 'finale' | 'pratico' | CertId;
 
 export interface ExamSpec {
   kind: ExamKind;
@@ -35,7 +35,7 @@ export interface ExamSpec {
   pass: number;
   blurb: string;
   /** simulazione di una certificazione: domande pesate per dominio */
-  cert?: 'secplus' | 'ejpt';
+  cert?: CertId;
   /** punteggio in scala, come all'esame vero: [minimo, massimo, soglia] */
   scale?: [number, number, number];
 }
@@ -83,6 +83,16 @@ export const EXAMS: Record<ExamKind, ExamSpec> = {
     minutes: 60,
     pass: 70,
     blurb: '35 domande come quelle che l\'esame pone sul laboratorio, distribuite tra le quattro aree. Soglia 70%. Il laboratorio vero va allenato a parte: qui si verifica il ragionamento.',
+  },
+  aplus: {
+    kind: 'aplus',
+    cert: 'aplus',
+    title: 'Simulazione A+ Core 2',
+    count: 90,
+    minutes: 90,
+    pass: 75,
+    scale: [100, 900, 700],
+    blurb: '90 domande in 90 minuti, distribuite secondo i pesi dei quattro domini della prova Core 2. Punteggio in scala da 100 a 900, soglia 700, come all\'esame vero.',
   },
 };
 
@@ -218,9 +228,9 @@ export interface ExamRecord {
 }
 
 /** Tutte le domande di una certificazione, con dominio e obiettivo (dai capitoli di entrambe le campagne). */
-export function certPool(certId: 'secplus' | 'ejpt', rnd: Rnd = Math.random): ExamQ[] {
+export function certPool(certId: CertId, rnd: Rnd = Math.random): ExamQ[] {
   const cert = CERTS.find((c) => c.id === certId)!;
-  const pool = [...examPool([], [], false, 'cyber', rnd), ...examPool([], [], false, 'eh', rnd)].filter((q) => q.chapter !== 'memoria');
+  const pool = (['cyber', 'eh', 'it'] as const).flatMap((c) => examPool([], [], false, c, rnd)).filter((q) => q.chapter !== 'memoria');
   const seen = new Set<string>();
   const out: ExamQ[] = [];
   for (const q of pool) {
@@ -247,7 +257,7 @@ export function quotas(weights: [string, number][], n: number): Record<string, n
 }
 
 /** Una simulazione: n domande pesate per dominio, obiettivi il più possibile vari. */
-export function buildCertExam(certId: 'secplus' | 'ejpt', n: number, rnd: Rnd = Math.random): ExamQ[] {
+export function buildCertExam(certId: CertId, n: number, rnd: Rnd = Math.random): ExamQ[] {
   const cert = CERTS.find((c) => c.id === certId)!;
   const pool = shuffle(certPool(certId, rnd), rnd);
   const q = quotas(cert.domains.map((d) => [d.id, d.weight]), n);

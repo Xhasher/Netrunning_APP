@@ -45,6 +45,17 @@ const LOOKS: Record<string, Look> = {
     back: '<path d="M13 18 Q13 8 24 8 Q35 8 35 18 Q28 11 19 14z"/>',
     extra: '<path d="M8 48 Q10 35 24 34 Q38 35 40 48z" fill="#2c2c38"/><path d="M19 34 L24 40 L29 34" fill="#f2f2f2"/><path d="M23 39 L25 39 L26 48 L22 48z" fill="#9aa1b8"/>',
   },
+  // campagna Supporto IT: Teo, capo tecnico (cuffie, cacciavite nel taschino); Ilse, sistemista (occhiali tondi, badge)
+  teo: {
+    bg: '#0e1a33', skin: '#b07f5e', hair: '#d8d8d8',
+    back: '<path d="M13 17 Q14 8 24 8 Q34 8 35 17 Q29 12 24 13 Q19 12 13 17z"/>',
+    extra: '<path d="M14 30 Q24 38 34 30 Q32 35 24 36 Q16 35 14 30z" fill="#d8d8d8"/><path d="M8 48 Q10 35 24 34 Q38 35 40 48z" fill="#2b3f6b"/><rect x="29" y="38" width="5" height="6" rx="1" fill="#1d2a48"/><line x1="31.5" y1="33" x2="31.5" y2="39" stroke="#7aa7ff" stroke-width="1.6"/>',
+  },
+  ilse: {
+    bg: '#14231a', skin: '#e9c7a8', hair: '#c46a2b',
+    back: '<path d="M11 26 Q11 7 24 7 Q37 7 37 26 L37 34 Q33 24 24 22 Q15 24 11 34z"/>',
+    extra: '<circle cx="19.5" cy="23" r="3.6" fill="none" stroke="#46d39a" stroke-width="1.3"/><circle cx="28.5" cy="23" r="3.6" fill="none" stroke="#46d39a" stroke-width="1.3"/><line x1="23.1" y1="23" x2="24.9" y2="23" stroke="#46d39a" stroke-width="1.1"/><path d="M8 48 Q10 35 24 34 Q38 35 40 48z" fill="#22382b"/><rect x="15" y="40" width="7" height="5" rx="1" fill="#e4e7ee"/>',
+  },
 };
 
 export function portraitSvg(id: string): string {

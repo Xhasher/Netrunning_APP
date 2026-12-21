@@ -1,0 +1,210 @@
+// Manuale, parte Windows: i comandi del prompt dei comandi (cmd.exe) e i programmi di sistema
+// che il tecnico lancia da qualsiasi console. Le schede hanno "win": esistono su Windows, non nel
+// deck Linux (gli esempi si provano sul PC del banco, BANCO-01).
+
+import { ALIASES, MANPAGES, doc } from './manpages';
+
+const WIN = 'Windows · prompt e sistema';
+const GUI = 'Windows · finestre e console';
+
+doc('dir', {
+  win: true,
+  cat: WIN,
+  short: 'elenca file e cartelle (Windows)',
+  synopsis: 'dir [cartella] [/a]',
+  description: [
+    'L\'equivalente di "ls" nel prompt dei comandi di Windows: mostra il contenuto di una cartella, con data, ora, dimensione e la scritta <DIR> accanto alle cartelle.',
+    'In fondo dice quanti file e quante cartelle ha contato, e quanto spazio resta sul disco: un modo veloce per accorgersi di un disco quasi pieno.',
+  ],
+  options: [['/a', 'mostra anche i file nascosti e di sistema']],
+  examples: [
+    ['dir', 'il contenuto della cartella in cui sei'],
+    ['dir Documents', 'il contenuto di una sottocartella'],
+    ['dir /a', 'anche i file nascosti'],
+  ],
+  notes: ['Windows non distingue maiuscole e minuscole: DIR, dir e Dir sono lo stesso comando, e "documents" trova "Documents".', 'Esplora file mostra "Documenti", ma sul disco la cartella si chiama Documents: il nome italiano è solo un\'etichetta.'],
+  see: ['type', 'tree', 'cd'],
+});
+
+doc('type', {
+  win: true,
+  cat: WIN,
+  short: 'mostra il contenuto di un file di testo (Windows)',
+  synopsis: 'type file',
+  description: ['L\'equivalente di "cat" nel prompt dei comandi: stampa a schermo il contenuto di un file di testo. Su un file che non è testo (un documento Word, una foto) mostra simboli senza senso: non è rotto, non è testo.'],
+  examples: [['type Documents\\checklist.txt', 'legge un file di testo'], ['type "C:\\Users\\tecnico\\Documents\\note banco.txt"', 'un percorso con gli spazi va tra virgolette']],
+  notes: ['Se il nome contiene spazi servono le virgolette, altrimenti il prompt lo spezza in due parole e cerca file che non esistono.'],
+  see: ['dir', 'copy'],
+});
+
+doc('copy', {
+  win: true,
+  cat: WIN,
+  short: 'copia file (Windows)',
+  synopsis: 'copy origine destinazione',
+  description: ['Copia uno o più file. La destinazione può essere una cartella (il file mantiene il nome) o un nome nuovo. Il file originale resta dov\'era: per spostarlo si usa move.'],
+  examples: [['copy Documents\\checklist.txt Desktop', 'copia un file sul Desktop'], ['copy "Documents\\note banco.txt" "Documents\\note banco - copia.txt"', 'una copia con un altro nome']],
+  notes: ['Prima di toccare i file di un utente, chiedi. Copiare è quasi sempre più prudente che spostare: se sbagli, l\'originale è ancora lì.'],
+  see: ['dir', 'type'],
+});
+
+doc('ver', {
+  win: true,
+  cat: WIN,
+  short: 'mostra la versione di Windows',
+  synopsis: 'ver',
+  description: ['Stampa una riga con il numero di versione e di build di Windows, per esempio "Versione 10.0.22631.4460". Anche Windows 11 si dichiara 10.0: a distinguerli è il numero di build (19045 è Windows 10, da 22000 in su è Windows 11).'],
+  examples: [['ver', 'la versione, in una riga']],
+  see: ['winver', 'systeminfo'],
+});
+
+doc('systeminfo', {
+  win: true,
+  cat: WIN,
+  short: 'la scheda completa del PC (Windows)',
+  synopsis: 'systeminfo',
+  description: [
+    'Mostra in un colpo solo tutto quello che serve per aprire un ticket: nome del PC, edizione e build di Windows, produttore e modello, processore, memoria totale e libera, dominio o gruppo di lavoro, aggiornamenti installati, schede di rete.',
+    'La riga "Tempo di avvio sistema" dice quando il PC è stato acceso l\'ultima volta davvero: se sono settimane, un riavvio è la prima cosa da provare.',
+  ],
+  examples: [['systeminfo', 'tutte le informazioni'], ['systeminfo | findstr Memoria', 'solo le righe sulla memoria']],
+  notes: ['Con l\'avvio rapido di Windows, "Arresta il sistema" non azzera il tempo di avvio: solo "Riavvia" lo fa.'],
+  see: ['winver', 'msinfo32', 'hostname'],
+});
+
+doc('ipconfig', {
+  win: true,
+  cat: WIN,
+  short: 'la configurazione di rete (Windows)',
+  synopsis: 'ipconfig [/all] [/flushdns]',
+  description: [
+    'Mostra, per ogni scheda di rete, l\'indirizzo IPv4, la subnet mask e il gateway predefinito. Con /all aggiunge l\'indirizzo fisico (MAC), il server DHCP che ha dato l\'indirizzo e i server DNS.',
+    'Un indirizzo che comincia con 169.254 vuol dire che il PC non ha ricevuto un indirizzo dalla rete: il problema è il collegamento o il server DHCP, non Internet.',
+  ],
+  options: [['/all', 'tutti i dettagli: MAC, DHCP, DNS'], ['/flushdns', 'svuota la memoria dei nomi già risolti']],
+  examples: [['ipconfig', 'indirizzo, maschera e gateway'], ['ipconfig /all', 'tutti i dettagli'], ['ipconfig /flushdns', 'svuota la cache DNS']],
+  notes: ['Su Linux il comando simile è "ip a" (o il vecchio ifconfig). Attenzione a non confonderli: "ifconfig" su Windows non esiste.'],
+  see: ['ping', 'systeminfo'],
+});
+
+doc('tasklist', {
+  win: true,
+  cat: WIN,
+  short: 'elenca i processi con il loro PID (Windows)',
+  synopsis: 'tasklist',
+  description: ['Elenca i programmi in esecuzione con il nome dell\'eseguibile, il PID (il numero che identifica il processo) e la memoria che occupa. È la versione da riga di comando della scheda Processi di Gestione attività, e funziona anche in assistenza remota, dove le finestre non arrivano.'],
+  examples: [['tasklist', 'tutti i processi'], ['tasklist | findstr notepad', 'solo i processi che si chiamano notepad']],
+  notes: ['Più processi possono avere lo stesso nome (svchost.exe ne ha decine): per chiuderne uno solo serve il PID.'],
+  see: ['taskkill', 'taskmgr'],
+});
+
+doc('taskkill', {
+  win: true,
+  cat: WIN,
+  short: 'termina un processo (Windows)',
+  synopsis: 'taskkill /PID numero [/F]  ·  taskkill /IM nome.exe [/F]',
+  description: [
+    'Chiude un processo indicato per numero (/PID) o per nome (/IM, che chiude tutti i processi con quel nome). Senza /F chiede al programma di chiudersi da solo, come la X della finestra; un programma bloccato non risponde e va chiuso con /F.',
+    'Chiudere a forza un programma fa perdere quello che non era salvato: prima si chiede all\'utente.',
+  ],
+  options: [['/PID', 'il numero del processo'], ['/IM', 'il nome dell\'eseguibile'], ['/F', 'chiusura forzata']],
+  examples: [['taskkill /IM notepad.exe', 'chiede a tutti i Blocco note di chiudersi'], ['taskkill /PID 5120 /F', 'chiude a forza il processo 5120']],
+  notes: ['I processi di sistema (csrss, lsass, wininit...) non si chiudono: Windows nega l\'accesso, e se ci riuscissi il PC si fermerebbe.'],
+  see: ['tasklist', 'taskmgr'],
+});
+
+doc('shutdown', {
+  win: true,
+  cat: WIN,
+  short: 'riavvia o spegne Windows',
+  synopsis: 'shutdown /r | /s [/t secondi]',
+  description: ['Riavvia (/r) o spegne (/s) il computer. /t 0 lo fa subito, senza il minuto di attesa. Il riavvio svuota davvero la memoria e ricarica i driver: è il primo rimedio per un PC acceso da settimane.'],
+  options: [['/r', 'riavvia'], ['/s', 'arresta'], ['/t', 'attesa in secondi prima di farlo']],
+  examples: [['shutdown /r /t 0', 'riavvia subito']],
+  notes: ['Con l\'avvio rapido, "Arresta" salva lo stato del sistema e lo ricarica all\'accensione: non è un vero riavvio. Su un PC lontano, avvisa l\'utente prima: perde quello che non ha salvato.'],
+  see: ['systeminfo'],
+});
+
+doc('winver', {
+  win: true,
+  cat: GUI,
+  short: 'finestra con edizione e versione di Windows',
+  synopsis: 'winver',
+  description: ['Apre la finestra "Informazioni su Windows": edizione (Home, Pro...), versione (per esempio 24H2) e build. Si lancia da Win+R. È la prima domanda di quasi ogni ticket: molte soluzioni valgono solo per certe edizioni.'],
+  examples: [['winver', 'edizione, versione e build']],
+  see: ['ver', 'systeminfo'],
+});
+
+doc('taskmgr', {
+  win: true,
+  cat: GUI,
+  short: 'Gestione attività (Windows)',
+  synopsis: 'taskmgr  ·  Ctrl+Maiusc+Esc',
+  description: [
+    'Gestione attività: quali programmi girano, quanta CPU e memoria usano, quali partono all\'accensione (scheda Avvio, con l\'impatto di ognuno). Si apre con Ctrl+Maiusc+Esc, anche quando il PC sembra bloccato.',
+    'Nella scheda Processi un clic su CPU ordina dal più affamato: un programma fermo al 90% da minuti è quasi sempre il colpevole della lentezza.',
+  ],
+  examples: [['taskmgr', 'apre Gestione attività']],
+  see: ['tasklist', 'taskkill', 'msinfo32'],
+});
+
+doc('msinfo32', {
+  win: true,
+  cat: GUI,
+  short: 'Informazioni di sistema (Windows)',
+  synopsis: 'msinfo32',
+  description: ['La carta d\'identità del PC in una finestra: sistema operativo, modello, processore, BIOS, memoria. Le stesse cose di systeminfo, più ordinate e con molti dettagli sull\'hardware.'],
+  examples: [['msinfo32', 'apre Informazioni di sistema']],
+  see: ['systeminfo', 'winver'],
+});
+
+doc('mmc', {
+  win: true,
+  cat: GUI,
+  short: 'le console di amministrazione .msc (Windows)',
+  synopsis: 'compmgmt.msc · eventvwr.msc · devmgmt.msc · services.msc · diskmgmt.msc · lusrmgr.msc',
+  description: [
+    'Gli strumenti di amministrazione di Windows sono "console" (file .msc) che si aprono da Win+R scrivendone il nome. Le più usate: compmgmt.msc Gestione computer (le contiene quasi tutte), eventvwr.msc Visualizzatore eventi, devmgmt.msc Gestione dispositivi, services.msc Servizi, diskmgmt.msc Gestione disco, lusrmgr.msc Utenti e gruppi locali.',
+    'Alcune non ci sono nelle edizioni Home: lusrmgr.msc e gpedit.msc, per esempio.',
+  ],
+  examples: [['compmgmt.msc', 'Gestione computer'], ['devmgmt.msc', 'Gestione dispositivi'], ['eventvwr.msc', 'Visualizzatore eventi']],
+  notes: ['Il menu che si apre con Win+X (o con il tasto destro su Start) porta alle stesse console senza ricordarne i nomi.'],
+  see: ['control', 'taskmgr'],
+});
+
+doc('control', {
+  win: true,
+  cat: GUI,
+  short: 'il Pannello di controllo (Windows)',
+  synopsis: 'control  ·  ms-settings:',
+  description: ['Apre il Pannello di controllo classico. Molte impostazioni sono passate nell\'app Impostazioni (ms-settings:), ma alcune vivono ancora solo qui: certe opzioni di rete, di energia, degli account. Il tecnico conosce tutte e due le strade.'],
+  examples: [['control', 'Pannello di controllo']],
+  see: ['mmc'],
+});
+
+// i nomi delle console portano alla stessa scheda
+export const WIN_ALIASES: Record<string, string> = {
+  'compmgmt.msc': 'mmc',
+  'eventvwr.msc': 'mmc',
+  'devmgmt.msc': 'mmc',
+  'services.msc': 'mmc',
+  'diskmgmt.msc': 'mmc',
+  'lusrmgr.msc': 'mmc',
+  'gpedit.msc': 'mmc',
+  'ncpa.cpl': 'control',
+  'appwiz.cpl': 'control',
+  'sysdm.cpl': 'control',
+};
+
+Object.assign(ALIASES, WIN_ALIASES);
+
+// comandi con lo stesso nome su Linux e su Windows: la scheda resta quella di Linux, con la differenza
+const ALSO: Record<string, string> = {
+  cd: 'Su Windows (prompt dei comandi): "cd" da solo mostra la cartella in cui sei, "cd .." sale di un livello, "cd \\" torna alla radice del disco. Le barre sono rovesciate (\\) e le maiuscole non contano.',
+  tree: 'Su Windows: "tree" mostra le cartelle, "tree /f" anche i file. È il modo più veloce per trovare un file "salvato da qualche parte" nei Documenti.',
+  hostname: 'Su Windows funziona allo stesso modo: il nome del PC, quello che va scritto nel ticket.',
+  whoami: 'Su Windows risponde nella forma PC\\utente (o DOMINIO\\utente in azienda); "whoami /groups" mostra anche i gruppi.',
+  echo: 'Su Windows (prompt dei comandi) le variabili si scrivono tra due segni di percentuale: echo %USERNAME%, echo %COMPUTERNAME%.',
+  ping: 'Su Windows "ping" manda 4 pacchetti e si ferma da solo (su Linux continua finché non premi Ctrl+C); "-n" sceglie quanti.',
+};
+for (const [name, note] of Object.entries(ALSO)) if (MANPAGES[name]) MANPAGES[name].notes = [...(MANPAGES[name].notes ?? []), note];

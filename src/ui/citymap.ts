@@ -1,3 +1,5 @@
+import type { CampaignId } from '../game/types';
+
 // La mappa della campagna come linea di metropolitana attraverso i quartieri di Night City:
 // ogni fermata è un capitolo. Fatto, in corso, aperto, chiuso: segnati con forma e testo, non solo col colore.
 
@@ -15,7 +17,7 @@ const DISTRICTS = ['Lo Scantinato', 'Mercato dei Cavi', 'Distretto Neon', 'Porto
 
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-export function cityMapHtml(stops: Stop[], line: 'cyber' | 'eh'): string {
+export function cityMapHtml(stops: Stop[], line: CampaignId): string {
   if (!stops.length) return '';
   const PER = 4;
   const W = 340;
@@ -79,6 +81,6 @@ export function cityMapHtml(stops: Stop[], line: 'cyber' | 'eh'): string {
       ${dDone ? `<path d="${dDone}" class="cm-line done"/>` : ''}
       ${nodes}
     </svg>
-    <figcaption class="small muted">Linea ${line === 'eh' ? 'Ghostline' : 'Blue'}: ${nDone}/${stops.length} fermate. Tocca una fermata per andare al capitolo. ✓ completato · ▶ in corso · 🔒 chiuso</figcaption>
+    <figcaption class="small muted">Linea ${line === 'eh' ? 'Ghostline' : line === 'it' ? 'Assistenza' : 'Blue'}: ${nDone}/${stops.length} fermate. Tocca una fermata per andare al capitolo. ✓ completato · ▶ in corso · 🔒 chiuso</figcaption>
   </figure>`;
 }

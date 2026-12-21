@@ -60,8 +60,8 @@ describe('metodo di studio', () => {
     expect(h).toContain('Risposta.');
   });
 
-  it('entrambe le campagne cominciano spiegando come si studia', () => {
-    for (const id of ['ch01-m1', 'chH0-m1']) expect(missions.find((m) => m.id === id)!.steps.some((s) => s.title === 'Come si studia in questo gioco')).toBe(true);
+  it('tutte le campagne cominciano spiegando come si studia', () => {
+    for (const id of ['ch01-m1', 'chH0-m1', 'chW1-m1']) expect(missions.find((m) => m.id === id)!.steps.some((s) => s.title === 'Come si studia in questo gioco')).toBe(true);
   });
 });
 

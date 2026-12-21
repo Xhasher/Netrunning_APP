@@ -8,7 +8,7 @@
 // "periodo|incarico" con il suo premio, ogni acquisto una voce "oggetto|momento". Così due
 // dispositivi si uniscono senza perdere crediti e senza raddoppiarli.
 
-import { CHAPTERS, missionsOf } from '../content';
+import { CAMPAIGN_IDS, CHAPTERS, missionsOf } from '../content';
 import { OPERATIONS } from '../content/operations';
 import { today } from './cards';
 import type { SaveData } from './state';
@@ -56,7 +56,7 @@ export interface ContractsSave {
 
 // ---------------------------------------------------------------- disponibilità
 
-const anyMission = (s: SaveData) => (['cyber', 'eh'] as const).some((c) => missionsOf(c).some((m) => !s.completed.includes(m.id)));
+const anyMission = (s: SaveData) => CAMPAIGN_IDS.some((c) => missionsOf(c).some((m) => !s.completed.includes(m.id)));
 const started = (s: SaveData) => s.completed.length >= 1;
 const drills = (s: SaveData) => s.completed.length >= 2;
 const chapterDone = (s: SaveData) => CHAPTERS.some((c) => c.missions.every((m) => s.completed.includes(m.id)));

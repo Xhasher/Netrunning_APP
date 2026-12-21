@@ -18,6 +18,7 @@ import { CHIA } from './chIA-agenti';
 import { CHWL } from './chWL-onde';
 import { CHDS } from './chDS-codice';
 import { CHGV } from './chGV-regole';
+import { CHW1, PLANNED_IT } from './chW1-banco';
 import { CH05 } from './ch05-script';
 import { CH06 } from './ch06-cripto';
 import { CH07 } from './ch07-web';
@@ -44,7 +45,7 @@ import { addExtraQuizzes, shuffleQuizOptions } from './quiz-extra';
 import { rebalanceQuizzes } from './quiz-fix';
 import { addMoreQuizzes } from './quiz-more';
 
-/** Le due campagne del gioco. */
+/** Le campagne del gioco. */
 export const CAMPAIGNS: Record<CampaignId, { id: CampaignId; name: string; short: string; tagline: string; who: string; topics: string }> = {
   cyber: {
     id: 'cyber',
@@ -62,19 +63,32 @@ export const CAMPAIGNS: Record<CampaignId, { id: CampaignId; name: string; short
     who: 'Con il Collettivo Ghostline: Vex, Juno e l\'avvocata Sato, contro MedNet, la banda di Ghiaccio Nero e chi la paga.',
     topics: 'CTF, OSINT d\'inchiesta, smontare i prodotti delle corporazioni, web hacking, privilege escalation, spyware, divulgazione',
   },
+  it: {
+    id: 'it',
+    name: 'Supporto IT Windows',
+    short: 'Supporto IT',
+    tagline: 'Far funzionare i PC degli altri: dal primo ticket dell\'help desk alla gestione di un dominio aziendale.',
+    who: 'Con Teo e Ilse, all\'Officina Lumen, l\'assistenza tecnica di un quartiere che non può permettersi di restare spento.',
+    topics: 'Windows, prompt dei comandi, PowerShell, utenti e permessi, rete, risoluzione dei problemi, manutenzione, Active Directory, Windows Server',
+  },
 };
 
 const CYBER: Chapter[] = [CH01, CHF, CH02, CH03, CH04, CHAM, CH05, CH06, CHPY, CH07, CH08, CHSOC, CH09, CH10, CH11, CHEH, CHPT, CH12, CHDF, CHIA, CHWL, CHDS, CHGV, CHSJ, CH13];
 const ETHICAL: Chapter[] = [CHH0, CHH1, CHH2, CHH3, CHH4, CHH5];
 for (const c of ETHICAL) c.campaign = 'eh';
+const SUPPORT: Chapter[] = [CHW1];
+for (const c of SUPPORT) c.campaign = 'it';
 
-/** Tutti i capitoli, di entrambe le campagne (per cercare missioni e capitoli per id). */
-export const CHAPTERS: Chapter[] = [...CYBER, ...ETHICAL];
+/** Tutti i capitoli, di tutte le campagne (per cercare missioni e capitoli per id). */
+export const CHAPTERS: Chapter[] = [...CYBER, ...ETHICAL, ...SUPPORT];
 
 /** I capitoli di una campagna, nell'ordine in cui si giocano. */
 export function chaptersOf(c: CampaignId): Chapter[] {
-  return c === 'eh' ? ETHICAL : CYBER;
+  return c === 'eh' ? ETHICAL : c === 'it' ? SUPPORT : CYBER;
 }
+
+/** Tutte le campagne, nell'ordine in cui compaiono. */
+export const CAMPAIGN_IDS: CampaignId[] = ['cyber', 'eh', 'it'];
 
 export function missionsOf(c: CampaignId): Mission[] {
   return chaptersOf(c).flatMap((ch) => ch.missions);
@@ -113,9 +127,10 @@ segmentLessons(CHAPTERS);
 // dopo la divisione delle lezioni: aggiunge solo testo, i passi restano gli stessi
 addConceptAnalogies(CYBER);
 addConceptAnalogies(ETHICAL);
+addConceptAnalogies(SUPPORT);
 
 /** Capitoli futuri di ogni campagna, mostrati nella mappa come "in arrivo". */
-export const PLANNED_BY: Record<CampaignId, PlannedChapter[]> = { cyber: [], eh: PLANNED_EH };
+export const PLANNED_BY: Record<CampaignId, PlannedChapter[]> = { cyber: [], eh: PLANNED_EH, it: PLANNED_IT };
 export const PLANNED: PlannedChapter[] = [];
 
 export function allMissions(): Mission[] {

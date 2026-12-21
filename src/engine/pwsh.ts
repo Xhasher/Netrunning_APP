@@ -16,7 +16,22 @@ type Item = string | PsObj;
 
 /** Dati "vivi" di un PC Windows simulato. */
 export interface WinData {
-  processes: { Name: string; Id: number; CPU: number; WS: number; Path: string; Parent: string; CommandLine: string; Company: string }[];
+  processes: {
+    Name: string;
+    Id: number;
+    CPU: number;
+    WS: number;
+    Path: string;
+    Parent: string;
+    CommandLine: string;
+    Company: string;
+    /** percentuale di CPU in questo momento (Gestione attività) */
+    Load?: number;
+    /** non risponde: taskkill senza /F non basta */
+    Hung?: boolean;
+    /** perde memoria: con un riavvio torna normale */
+    Leak?: boolean;
+  }[];
   services: { Name: string; DisplayName: string; Status: string; StartType: string }[];
   tasks: { TaskName: string; TaskPath: string; State: string; Author: string; Action: string; Trigger: string }[];
   conns: { LocalAddress: string; LocalPort: number; RemoteAddress: string; RemotePort: number; State: string; OwningProcess: number }[];
@@ -27,15 +42,67 @@ export interface WinData {
 
 export interface WinSystem extends RemoteSystem {
   win: WinData;
+  /** il PC davanti a te (campagna IT): prompt senza [NOME]: e "exit" non chiude la console */
+  local?: boolean;
+  /** dati per i programmi classici di Windows (ipconfig, systeminfo, taskmgr...): vedi winos.ts */
+  os?: unknown;
 }
+
+/** Estensioni registrate da winos.ts: il prompt dei comandi (cmd) e i programmi .exe di Windows. */
+export const WINHOOKS: {
+  cmd?: (sh: Shell, line: string, o: Out) => void;
+  exe: Record<string, (sh: Shell, args: string[], o: Out) => string[] | void>;
+} = { exe: {} };
 
 /** Computer raggiungibili con Enter-PSSession (registrati dai contenuti). */
 export const PS_COMPUTERS: Record<string, () => WinSystem> = {};
+/** I PC dei clienti della campagna IT: si aprono dalle missioni, non compaiono tra i computer remoti. */
+export const WIN_PCS: Record<string, () => WinSystem> = {};
 const REMOTES = new WeakMap<Shell, Record<string, WinSystem>>();
+
+/** Lo stesso PC per tutta la sessione del deck: le modifiche fatte restano finché l'app è aperta. */
+export function pcFor(sh: Shell, name: string): WinSystem | null {
+  const mk = PS_COMPUTERS[name.toUpperCase()] ?? WIN_PCS[name.toUpperCase()];
+  if (!mk) return null;
+  const cache = REMOTES.get(sh) ?? {};
+  REMOTES.set(sh, cache);
+  return (cache[name.toUpperCase()] ??= mk());
+}
+
+/** Torna al deck chiudendo tutte le sessioni aperte, e azzera le console di Windows. */
+export function resetConsole(sh: Shell): void {
+  while (sh.remoteDepth > 0) sh.disconnect();
+  sh.ps = false;
+  sh.cmd = false;
+}
+
+/**
+ * Apre la console sul PC Windows di una missione (campagna IT): il terminale parte già su Windows,
+ * in PowerShell o nel prompt dei comandi classico.
+ */
+export function openWinConsole(sh: Shell, name: string, mode: 'ps' | 'cmd' = 'ps', fresh = false): WinSystem | null {
+  // una missione ricominciata da capo trova il PC com'era all'inizio
+  if (fresh) delete REMOTES.get(sh)?.[name.toUpperCase()];
+  const sys = pcFor(sh, name);
+  if (!sys) return null;
+  resetConsole(sh);
+  sh.connect(sys, sys.users[0]);
+  sh.ps = true;
+  sh.cmd = mode === 'cmd';
+  return sys;
+}
+
+/** Apre la console su un PC costruito al volo (le sfide generate della campagna IT). */
+export function openPcConsole(sh: Shell, sys: WinSystem, mode: 'ps' | 'cmd' = 'cmd'): void {
+  resetConsole(sh);
+  sh.connect(sys, sys.users[0]);
+  sh.ps = true;
+  sh.cmd = mode === 'cmd';
+}
 
 // ---------------------------------------------------------------- uscita
 
-interface Out {
+export interface Out {
   lines: Line[];
   events: ShellEvent[];
 }
@@ -61,7 +128,26 @@ function toAbs(sh: Shell, p: string): string {
     if (s === '..') parts.pop();
     else parts.push(s);
   }
+  if (isWin(sh)) return fixCase(sh, parts);
   return '/' + parts.join('/');
+}
+
+/** Su Windows "c:\\users\\MARTA" e "C:\\Users\\marta" sono lo stesso percorso: usa i nomi veri. */
+function fixCase(sh: Shell, parts: string[]): string {
+  let cur = '/';
+  let node = sh.fs.get('/');
+  for (const s of parts) {
+    let name = s;
+    if (node?.type === 'dir' && !node.children.has(s)) name = [...node.children.keys()].find((k) => k.toLowerCase() === s.toLowerCase()) ?? s;
+    cur = (cur === '/' ? '' : cur) + '/' + name;
+    node = node?.type === 'dir' ? node.children.get(name) : undefined;
+  }
+  return cur;
+}
+
+/** Percorso assoluto (stile deck) da un percorso scritto alla Windows o alla Linux. */
+export function winAbs(sh: Shell, p: string): string {
+  return toAbs(sh, p);
 }
 
 export function psPath(sh: Shell, abs = sh.cwd): string {
@@ -657,12 +743,8 @@ const CMDLETS: Record<string, Cmdlet> = {
     const a = parseArgs(c.toks, []);
     const name = (a.named.computername ?? a.pos[0]?.t ?? '').toUpperCase();
     if (winData(c.sh)) throw new PsError('Enter-PSSession: sei già in una sessione remota. Esci con Exit-PSSession.');
-    const mk = PS_COMPUTERS[name];
-    if (!mk) throw new PsError(`Enter-PSSession: Connecting to remote server ${name || '?'} failed: WinRM cannot complete the operation. Verify that the specified computer name is valid.`);
-    // lo stesso PC per tutta la sessione del deck: le azioni fatte restano
-    const cache = REMOTES.get(c.sh) ?? {};
-    REMOTES.set(c.sh, cache);
-    const sys = (cache[name] ??= mk());
+    const sys = pcFor(c.sh, name);
+    if (!sys) throw new PsError(`Enter-PSSession: Connecting to remote server ${name || '?'} failed: WinRM cannot complete the operation. Verify that the specified computer name is valid.`);
     c.sh.connect(sys, sys.users[0]);
     c.o.events.push({ type: 'command', name: 'ps:enter-pssession', args: [name], ok: true });
     return [];
@@ -773,7 +855,15 @@ const ALIAS: Record<string, string> = {
 /** Esegue una riga di PowerShell. Restituisce false se la riga chiede di uscire da pwsh. */
 export function runPs(sh: Shell, line: string, o: Out): boolean {
   const t = line.trim();
+  if (sh.cmd && WINHOOKS.cmd) {
+    WINHOOKS.cmd(sh, line, o);
+    return true;
+  }
   if (/^exit$/i.test(t)) {
+    if ((sh.system as WinSystem | null)?.local) {
+      o.lines.push({ text: 'Questa è la console del PC su cui lavori: resta aperta. Per tornare alla mappa usa la freccia in alto.', cls: 'info' });
+      return true;
+    }
     if (winData(sh)) {
       const host = sh.disconnect();
       o.events.push({ type: 'command', name: 'ps:exit-pssession', args: [host ?? ''], ok: true });
@@ -790,6 +880,23 @@ export function runPs(sh: Shell, line: string, o: Out): boolean {
       const word = toks[0].t.toLowerCase();
       const name = ALIAS[word] ?? word;
       const fn = CMDLETS[name];
+      const exe = WINHOOKS.exe[word.replace(/\.exe$/, '')];
+      if (!fn && exe && winData(sh)) {
+        if (i > 0) throw new PsError(`${toks[0].t}: in questo deck i programmi .exe vanno all'inizio della pipeline.`);
+        const raw = seg.trim().split(/\s+/).slice(1).map((x) => x.replace(/^(['"])(.*)\1$/, '$2'));
+        const sink: Out = { lines: [], events: [] };
+        const ret = exe(sh, raw, sink);
+        o.events.push(...sink.events);
+        if (segs.length > 1) {
+          // l'output di un programma entra nella pipeline come righe di testo
+          for (const l of sink.lines) if (l.cls === 'err' || l.cls === 'info') o.lines.push(l);
+          items = ret ?? sink.lines.filter((l) => l.cls !== 'err' && l.cls !== 'info').map((l) => l.text);
+        } else {
+          o.lines.push(...sink.lines);
+          items = [];
+        }
+        return;
+      }
       if (!fn) {
         // un comando di Linux dentro PowerShell (su Linux pwsh li trova davvero)
         // i comandi del gioco (flag, hint, report...) valgono ovunque; quelli di Linux solo sul deck
@@ -817,7 +924,8 @@ export function runPs(sh: Shell, line: string, o: Out): boolean {
 
 /** Il prompt di PowerShell: "PS C:\Users\x>" o, in una sessione remota, "[PC]: PS C:\...>". */
 export function psPrompt(sh: Shell): string {
-  const remote = winData(sh) ? `[${sh.host}]: ` : '';
+  if (sh.cmd) return `${psPath(sh)}>`;
+  const remote = winData(sh) && !(sh.system as WinSystem).local ? `[${sh.host}]: ` : '';
   return `${remote}PS ${psPath(sh)}>`;
 }
 

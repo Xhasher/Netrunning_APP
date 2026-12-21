@@ -1,7 +1,7 @@
 // Correzione delle domande pratiche interattive, con credito parziale.
 
 import { PBQ, type Pbq } from '../content/pbq';
-import { CERTS } from '../content/objectives';
+import { CERTS, type CertId } from '../content/objectives';
 import { objectiveOf } from './objectives';
 import { shuffle } from './cards';
 
@@ -84,7 +84,7 @@ export interface CertPbq {
 }
 
 /** Domande pratiche che rientrano in una certificazione, con dominio e obiettivo. */
-export function certPbqPool(certId: 'secplus' | 'ejpt'): CertPbq[] {
+export function certPbqPool(certId: CertId): CertPbq[] {
   const cert = CERTS.find((c) => c.id === certId)!;
   const out: CertPbq[] = [];
   for (const p of PBQ) {
@@ -95,7 +95,7 @@ export function certPbqPool(certId: 'secplus' | 'ejpt'): CertPbq[] {
 }
 
 /** k domande pratiche per una simulazione, da domini diversi quando si può. */
-export function pickCertPbq(certId: 'secplus' | 'ejpt', k: number, rnd: Rnd = Math.random): CertPbq[] {
+export function pickCertPbq(certId: CertId, k: number, rnd: Rnd = Math.random): CertPbq[] {
   const pool = shuffle(certPbqPool(certId), rnd);
   const out: CertPbq[] = [];
   const doms = new Set<string>();
@@ -105,6 +105,6 @@ export function pickCertPbq(certId: 'secplus' | 'ejpt', k: number, rnd: Rnd = Ma
 }
 
 /** Quante domande pratiche in una simulazione (all'inizio, come all'esame vero). */
-export function pbqCount(certId: 'secplus' | 'ejpt', mini: boolean): number {
-  return certId === 'secplus' ? (mini ? 2 : 4) : mini ? 1 : 3;
+export function pbqCount(certId: CertId, mini: boolean): number {
+  return certId === 'ejpt' ? (mini ? 1 : 3) : mini ? 2 : 4;
 }

@@ -48,6 +48,7 @@ export const MODULES: { id: string; name: string; core: boolean; skills: string[
   { id: 'M8', name: 'SOC: sorvegliare e rispondere', core: true, skills: ['ufw', 'tcpdump', 'pwsh'] },
   { id: 'M9', name: 'Strumenti di rete', core: false, skills: ['nmap', 'nc'] },
   { id: 'M10', name: 'Vulnerability assessment e hardening', core: false, skills: ['whois', 'crtsh', 'exiftool', 'cve'] },
+  { id: 'MW', name: 'Supporto Windows', core: false, skills: ['winver', 'mmc', 'control', 'dir', 'type', 'copy', 'ver', 'systeminfo', 'ipconfig', 'taskmgr', 'msinfo32', 'tasklist', 'taskkill', 'shutdown'] },
   { id: 'M5b', name: 'Shell e produttività', core: false, skills: ['alias', 'unalias', 'cheat', 'exit', 'date', 'lsb_release'] },
 ];
 

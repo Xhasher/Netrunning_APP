@@ -190,11 +190,12 @@ export function practicalPlan(chId: string): { pool: { skill: string; weight: nu
       const lines = [...[...s.body.matchAll(/```\n?([\s\S]*?)```/g)].flatMap((b) => b[1].split('\n')), sol.includes(': ') ? sol.slice(sol.lastIndexOf(': ') + 2) : sol];
       for (const l of lines) for (const sk of skillsInLine(l)) if (PALESTRA_SKILLS.includes(sk)) count.set(sk, (count.get(sk) ?? 0) + 1);
     }
-  const pool = [...count].map(([skill, n]) => ({ skill, weight: Math.min(4, n) }));
+  // supporto IT: niente Palestra di Linux, solo le sfide sui PC Windows del capitolo
+  const pool = campaignOf(chId) === 'it' ? [] : [...count].map(([skill, n]) => ({ skill, weight: Math.min(4, n) }));
   const drills = !!GENERATORS[chId]?.length;
   // i capitoli senza sfide proprie, dall'amministrazione in poi, hanno una riparazione nella parte pratica
   const camp = chaptersOf(campaignOf(chId));
-  const repair = !drills && (campaignOf(chId) === 'eh' ? camp.findIndex((c) => c.id === chId) >= 1 : camp.findIndex((c) => c.id === chId) >= camp.findIndex((c) => c.id === 'chAM'));
+  const repair = !drills && campaignOf(chId) !== 'it' && (campaignOf(chId) === 'eh' ? camp.findIndex((c) => c.id === chId) >= 1 : camp.findIndex((c) => c.id === chId) >= camp.findIndex((c) => c.id === 'chAM'));
   return { pool, drills, repair };
 }
 

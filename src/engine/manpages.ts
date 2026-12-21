@@ -9,6 +9,8 @@ export interface ManPage {
   options?: [string, string][];
   examples?: [string, string][];
   game?: boolean; // comando del gioco, non esiste nel vero Linux
+  /** comando di Windows: si usa sui PC Windows delle missioni, non nel deck */
+  win?: boolean;
   /** categoria per il Manuale */
   cat?: string;
   /** consigli d'uso, errori comuni, note di sicurezza */

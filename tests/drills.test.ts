@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GENERATORS, LEVELS, STORIES, generateSession, makeRng, type Level } from '../src/content/drills';
 import { buildWorld } from '../src/content/world';
+import { openPcConsole, resetConsole } from '../src/engine/pwsh';
 
 const chapters = Object.keys(GENERATORS);
 
@@ -25,6 +26,9 @@ describe('simulazioni', () => {
         for (const d of drills) {
           let out = '';
           const events = [];
+          // le sfide di supporto IT si giocano sul PC Windows che portano con sé
+          if (d.pc) openPcConsole(sh, d.pc, d.console);
+          else resetConsole(sh);
           for (const cmd of d.solve) {
             const r = sh.run(cmd);
             out += r.lines.map((l) => l.text).join('\n') + '\n';

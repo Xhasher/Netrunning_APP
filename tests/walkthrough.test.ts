@@ -4,12 +4,15 @@ import { buildWorld } from '../src/content/world';
 import { evaluate } from '../src/game/logic';
 import { DOCM_HASH } from '../src/content/chSOC-turno';
 import { SOLUTIONS } from './solutions';
+import { openWinConsole } from '../src/engine/pwsh';
 
 describe('ogni missione è completabile', () => {
   for (const chapter of CHAPTERS) {
     for (const mission of chapter.missions) {
       it(`${mission.id} ${mission.title}`, () => {
         const sh = buildWorld('edge');
+        // supporto IT: la missione si gioca sul PC Windows del cliente
+        if (mission.pc) openWinConsole(sh, mission.pc, mission.console, true);
         const solutions = SOLUTIONS[mission.id];
         expect(solutions, `manca la soluzione per ${mission.id}`).toBeDefined();
         const tasks = mission.steps.filter((s) => s.kind === 'task');

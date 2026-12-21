@@ -2,6 +2,13 @@
 // I titoli sono parafrasi in italiano degli obiettivi pubblici; l'app non è affiliata agli enti
 // certificatori. Un obiettivo senza capitoli è una lacuna dichiarata (vedi ROADMAP.md, fase 12).
 
+import type { CampaignId } from '../game/types';
+
+export type CertId = 'secplus' | 'ejpt' | 'aplus';
+
+/** La certificazione che ogni campagna prepara di più. */
+export const CERT_OF: Record<CampaignId, CertId> = { cyber: 'secplus', eh: 'ejpt', it: 'aplus' };
+
 export interface Objective {
   id: string;
   title: string;
@@ -20,11 +27,11 @@ export interface Domain {
 }
 
 export interface Cert {
-  id: 'secplus' | 'ejpt';
+  id: CertId;
   name: string;
   short: string;
   /** campagna del corso che lo prepara di più */
-  campaign: 'cyber' | 'eh';
+  campaign: CampaignId;
   blurb: string;
   /** i pesi sono ufficiali o indicativi */
   weightsNote: string;
@@ -155,6 +162,80 @@ export const CERTS: Cert[] = [
           o('D.1', 'HTTP ed enumerazione web', ['ch07', 'chH3'], ['http', 'curl', 'intestazion', 'robots', 'directory', '403', '404', 'get', 'post']),
           o('D.2', 'Attacchi web: injection, XSS, sessioni, accessi', ['ch07', 'chH3', 'chH5'], ['sql', 'xss', 'cookie', 'sessione', 'idor', 'injection', 'prompt injection']),
           o('D.3', 'Strumenti per il test web', ['chH3'], ['burp', 'zap', 'proxy', 'intercett']),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'aplus',
+    name: 'CompTIA A+ Core 2 (220-1202)',
+    short: 'A+',
+    campaign: 'it',
+    blurb: 'La certificazione d\'ingresso del supporto tecnico: sistemi operativi, sicurezza delle postazioni, risoluzione dei problemi e procedure. Il primo passo per lavorare all\'help desk.',
+    weightsNote: 'Pesi dei domini come negli obiettivi pubblici della prova Core 2. La prova Core 1 (hardware, reti, dispositivi mobili) non è simulata qui.',
+    domains: [
+      {
+        id: '1',
+        name: 'Sistemi operativi',
+        weight: 28,
+        objectives: [
+          o('1.1', 'Tipi di sistema operativo, file system e ciclo di vita', ['chW1', 'ch01', 'ch03'], ['ntfs', 'fat32', 'exfat', 'file system', 'fine del supporto', 'end of life', 'sistema operativo', 'ext4']),
+          o('1.2', 'Installare e aggiornare il sistema operativo', [], ['installazion', 'avvio da usb', 'partizion', 'gpt', 'mbr', 'aggiornamento sul posto', 'immagine']),
+          o('1.3', 'Le edizioni di Windows e le loro differenze', ['chW1'], ['home', 'pro', 'enterprise', 'edizion', 'bitlocker', 'gpedit', 'dominio', 'winver']),
+          o('1.4', 'Strumenti e console di Windows', ['chW1', 'ch12'], ['gestione attività', 'taskmgr', 'msc', 'console', 'visualizzatore eventi', 'eventvwr', 'gestione computer', 'msinfo32', 'servizi']),
+          o('1.5', 'Comandi di Windows da prompt', ['chW1', 'ch12'], ['ipconfig', 'tasklist', 'taskkill', 'systeminfo', 'dir', 'prompt', 'cmd', 'whoami', 'hostname', 'shutdown']),
+          o('1.6', 'Impostazioni e Pannello di controllo', ['chW1'], ['impostazioni', 'pannello di controllo', 'ms-settings', 'control', 'avvio rapido', 'app di avvio']),
+          o('1.7', 'Rete in Windows', ['ch02'], ['ipconfig', 'gateway', 'dns', 'dhcp', 'apipa', '169.254', 'ping']),
+          o('1.8', 'Strumenti e funzioni di macOS', [], ['macos', 'finder', 'time machine', 'spotlight', 'keychain']),
+          o('1.9', 'Strumenti e comandi di Linux', ['ch01', 'ch03', 'chAM'], ['linux', 'sudo', 'chmod', 'apt', 'grep', 'systemctl', 'df ']),
+          o('1.10', 'Installare e gestire le applicazioni', ['chW1'], ['installare', 'applicazion', 'requisiti', 'licenz', 'app di avvio', 'disinstall']),
+          o('1.11', 'Strumenti di produttività nel cloud', ['ch13'], ['cloud', 'sincronizz', 'saas', 'condivision', 'onedrive']),
+        ],
+      },
+      {
+        id: '2',
+        name: 'Sicurezza',
+        weight: 28,
+        objectives: [
+          o('2.1', 'Misure di sicurezza fisiche e logiche', ['chF', 'ch12', 'ch11'], ['minimo privilegio', 'badge', 'mfa', 'controllo degli accessi', 'active directory', 'gruppi', 'serratur']),
+          o('2.2', 'Impostazioni di sicurezza di Windows', ['ch12', 'ch11'], ['defender', 'firewall', 'uac', 'bitlocker', 'amministrator', 'ntfs', 'condivision']),
+          o('2.3', 'Sicurezza delle reti wireless', ['chWL'], ['wpa2', 'wpa3', 'wi-fi', 'wireless', 'radius', 'evil twin', 'gemello']),
+          o('2.4', 'Tipi di malware e come si riconoscono', ['ch08', 'chDF', 'ch04'], ['malware', 'ransomware', 'trojan', 'keylogger', 'rootkit', 'spyware', 'virus']),
+          o('2.5', 'Strumenti e metodi contro il malware', ['ch08', 'ch12', 'chDF'], ['antivirus', 'defender', 'quarantena', 'edr', 'modalità provvisoria', 'ripristin']),
+          o('2.6', 'Ingegneria sociale e attacchi comuni', ['chF', 'ch08', 'ch10'], ['phishing', 'vishing', 'ingegneria sociale', 'tailgating', 'pretesto', 'spoofing']),
+          o('2.7', 'Proteggere la postazione di lavoro', ['ch11', 'ch06', 'chF'], ['password', 'blocco schermo', 'autorun', 'account', 'aggiornament', 'patch']),
+          o('2.8', 'Sicurezza dei dispositivi mobili', ['chWL'], ['telefono', 'mdm', 'mobile', 'smartphone', 'blocco remoto', 'app']),
+          o('2.9', 'Distruzione e smaltimento dei dati', ['chGV', 'chDF'], ['smaltiment', 'cancellazion', 'distruzion', 'sovrascri', 'wipe', 'certificato di distruzione']),
+          o('2.10', 'Sicurezza della rete domestica e del piccolo ufficio', ['ch09', 'ch02'], ['router', 'firewall', 'porta', 'upnp', 'password predefinit', 'firmware']),
+          o('2.11', 'Sicurezza del browser', ['ch07', 'ch08'], ['browser', 'estension', 'certificat', 'https', 'popup', 'cookie']),
+        ],
+      },
+      {
+        id: '3',
+        name: 'Risoluzione dei problemi software',
+        weight: 23,
+        objectives: [
+          o('3.1', 'Problemi di Windows: lentezza, avvio, blocchi', ['chW1', 'chAM', 'ch12'], ['lento', 'lentezza', 'blocc', 'non risponde', 'riavvi', 'avvio', 'cpu', 'memoria', 'schermata blu']),
+          o('3.2', 'Problemi di app e sistemi dei dispositivi mobili', ['chWL'], ['telefono', 'batteria', 'app', 'aggiornament', 'mobile']),
+          o('3.3', 'Problemi di sicurezza dei dispositivi mobili', ['chWL'], ['telefono', 'permessi', 'spyware', 'traffico', 'app']),
+          o('3.4', 'Sintomi di un PC compromesso', ['ch08', 'ch04', 'ch12'], ['popup', 'reindirizz', 'certificat', 'processo sconosciut', 'antivirus disattivat', 'infett']),
+        ],
+      },
+      {
+        id: '4',
+        name: 'Procedure operative',
+        weight: 21,
+        objectives: [
+          o('4.1', 'Documentazione e sistemi di ticket', ['chW1', 'chSOC', 'chSJ'], ['ticket', 'documenta', 'inventario', 'base di conoscenza', 'priorità', 'livello']),
+          o('4.2', 'Gestione delle modifiche', ['chGV'], ['modifica', 'change', 'approvazion', 'piano di rollback', 'finestra']),
+          o('4.3', 'Backup e ripristino', ['chGV', 'chAM'], ['backup', '3-2-1', 'ripristin', 'rto', 'rpo', 'copia']),
+          o('4.4', 'Sicurezza fisica del tecnico', ['chW1'], ['scarica elettrostatica', 'esd', 'antistatic', 'sicurezza elettrica', 'sollevare']),
+          o('4.5', 'Ambiente e smaltimento', [], ['ups', 'temperatura', 'umidità', 'batterie', 'raee', 'smaltiment']),
+          o('4.6', 'Contenuti vietati, licenze e privacy', ['chGV', 'chF'], ['licenz', 'gdpr', 'privacy', 'dati personali', 'catena di custodia', 'contenuti']),
+          o('4.7', 'Comunicazione e professionalità', ['chW1', 'chSOC', 'chSJ'], ['cliente', 'utente', 'ascolta', 'gergo', 'professional', 'comunica', 'riservat']),
+          o('4.8', 'Le basi dello scripting', ['ch05', 'chPY', 'ch12'], ['script', 'variabil', 'ciclo', '.ps1', '.bat', 'bash', 'python']),
+          o('4.9', 'Accesso remoto', ['chW1', 'ch09', 'ch12'], ['remoto', 'rdp', 'ssh', 'assistenza remota', 'vpn', 'desktop remoto']),
+          o('4.10', 'Le basi dell\'intelligenza artificiale', ['chIA', 'chH5'], ['ia', 'llm', 'allucinazion', 'prompt', 'intelligenza artificiale']),
         ],
       },
     ],

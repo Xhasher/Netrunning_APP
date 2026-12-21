@@ -422,6 +422,8 @@ export class Shell {
   hint?: () => string | null;
   /** la console è in modalità PowerShell (pwsh) */
   ps = false;
+  /** su un PC Windows: il prompt dei comandi classico (cmd.exe) invece di PowerShell */
+  cmd = false;
   /** interprete PowerShell, registrato da pwsh.ts */
   static psHook: ((sh: Shell, line: string, out: { lines: Line[]; events: ShellEvent[] }) => boolean) | null = null;
 
@@ -982,7 +984,8 @@ export function longEntry(sh: Shell, name: string, node: VNode): Line {
 export const COMMANDS: Record<string, Command> = {
   help(c) {
     c.out('Comandi disponibili in questo deck:', 'dim');
-    const pages = Object.values(MANPAGES);
+    // le schede di Windows non sono comandi del deck
+    const pages = Object.values(MANPAGES).filter((p) => !p.win);
     const width = Math.max(...pages.map((p) => p.name.length));
     for (const p of pages.filter((p) => !p.game)) c.out(`  ${p.name.padEnd(width)}  ${p.short}`);
     c.out('Comandi del gioco:', 'dim');

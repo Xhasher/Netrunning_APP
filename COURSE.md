@@ -673,3 +673,12 @@ Basato sulla ricerca sull'apprendimento: Dunlosky e colleghi (2013) su ripasso a
 - **Notifiche in basso** che non coprono più l'intestazione e lasciano passare i tocchi.
 - **Accessibilità**: il controllo automatico non trova violazioni né con le impostazioni normali né con alto contrasto, testo leggibile e movimento ridotto. Con alto contrasto i pulsanti gialli tornano visibili (prima perdevano lo sfondo).
 - **Tutte le funzioni restano**: cambia solo l'aspetto e dove si trovano le voci; progressi e salvataggi non cambiano.
+
+## Aggiunto nella 1.62 (campagna Supporto IT Windows, capitolo W1)
+
+- **Terza campagna, "Supporto IT Windows"**: sei un tecnico alle prime armi all'Officina Lumen, con Teo (capotecnico) e Ilse (sistemista). Si sceglie dalla schermata dei percorsi come le altre due e ha la sua linea sulla mappa della città. È allineata a CompTIA A+ Core 2 (220-1202): allineata, non affiliata.
+- **Un PC Windows simulato**: le missioni si aprono su un PC del cliente in assistenza remota, con il prompt dei comandi (`C:\Users\...>`). Comandi: `dir`, `cd`, `tree /f`, `type`, `copy`, `ver`, `whoami`, `hostname`, `systeminfo`, `ipconfig`, `tasklist`, `taskkill`, `shutdown`. Le finestre di Windows (`winver`, Gestione attività, Gestione computer, Pannello di controllo, Informazioni di sistema) si aprono come finestre di testo nel terminale.
+- **Capitolo W1 · Il banco del tecnico**, quattro missioni: riconoscere edizione e versione di Windows e le console di amministrazione; muoversi tra cartelle e file dal prompt; leggere la scheda di un PC (RAM, rete, giorni di accensione) per capire perché è lento; chiudere un programma bloccato e togliere un programma inutile dall'avvio.
+- **Come gli altri capitoli**: lezioni con "Prima dell'esercizio", dispensa del Manuale del Runner con voci collegate, analogie, 20 domande nella banca, sei parole di inglese tecnico, glossario, schede del Manuale per i comandi Windows, oggetto da collezione e verifica di fine capitolo con simulazioni sul PC di un cliente sempre diverso.
+- **Esame simulato A+**: nella sezione Esami c'è la terza simulazione, 90 domande in 90 minuti, con la copertura degli obiettivi. Tre obiettivi sono ancora scoperti (installare e aggiornare Windows, strumenti di macOS, ambiente e smaltimento): arrivano con i prossimi capitoli.
+- **Prossimi capitoli**: W2 PowerShell da zero, W3 Utenti, gruppi e permessi, W4 La rete vista dal supporto, W5 Quando il PC non va, W6 Manutenzione, W7 Active Directory per l'help desk, W8 Windows Server e automazione, W9 Una settimana al supporto.

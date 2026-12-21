@@ -9,6 +9,8 @@ const SPEAKERS: Record<string, { name: string; cls: string }> = {
   vex: { name: 'Vex', cls: 'vex' },
   juno: { name: 'Juno', cls: 'juno' },
   sato: { name: 'Avv. Sato', cls: 'sato' },
+  teo: { name: 'Teo', cls: 'teo' },
+  ilse: { name: 'Ilse', cls: 'ilse' },
 };
 
 function escapeHtml(s: string): string {

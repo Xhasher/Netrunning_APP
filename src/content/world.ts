@@ -21,6 +21,7 @@ import '../engine/pycmd';
 import '../engine/manual';
 import '../engine/sysinfo';
 import '../engine/pwsh';
+import '../engine/winos';
 import '../engine/textlang';
 import { createNetwork } from '../engine/network';
 import { Shell, addSite } from '../engine/shell';

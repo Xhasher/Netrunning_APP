@@ -377,4 +377,8 @@ export const SOLUTIONS: Record<string, string[][]> = {
   'ch13-m2': [["alias falliti='grep \"Failed password\" caso/auth.log'", 'falliti | wc -l'], ['cheat soc']],
   'ch13-m3': [],
   'ch13-m4': [['@nano report.md|# Sintesi\nAudit della cassa.\nRischio alto.\n# Risultati principali\n- sudo less\n- FTP aperto\n# Raccomandazioni\n1. togliere la regola sudo\n2. spegnere FTP\n']],
+  'chW1-m1': [['winver'], ['flag Pro'], ['compmgmt.msc'], ['lusrmgr.msc']],
+  'chW1-m2': [['dir'], ['cd Documents'], ['tree /f'], ['type "Negozio\\Contratto affitto.txt"', 'flag 31 gennaio'], ['copy "Negozio\\Contratto affitto.txt" C:\\Users\\gilda\\Desktop']],
+  'chW1-m3': [['whoami'], ['ver', 'flag 10'], ['systeminfo', 'flag 8.192'], ['ipconfig', 'flag 192.168.10.37'], ['shutdown /r /t 0']],
+  'chW1-m4': [['taskmgr', 'flag PrintBridge.exe'], ['tasklist', 'flag 5120'], ['taskkill /PID 5120 /F'], ['taskmgr', 'flag GameLauncher']],
 };

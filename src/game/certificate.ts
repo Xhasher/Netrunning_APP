@@ -106,7 +106,8 @@ export function cleanHandle(h: string): string {
 
 export function encodeCert(d: CertData): string {
   const name = [...new TextEncoder().encode(cleanHandle(d.handle))];
-  const flags = (d.campaign === 'eh' ? 1 : 0) | (d.sim ? 2 : 0);
+  // bit 0: ethical hacking, bit 1: simulazione superata, bit 2: supporto IT (i codici vecchi restano validi)
+  const flags = (d.campaign === 'eh' ? 1 : 0) | (d.sim ? 2 : 0) | (d.campaign === 'it' ? 4 : 0);
   const body = [VERSION, flags, (d.day >>> 8) & 0xff, d.day & 0xff, Math.max(0, Math.min(100, Math.round(d.avg))), Math.min(255, d.chapters), ...name];
   const raw = toBase32([...body, ...mac(body)]);
   return 'NC-' + (raw.match(/.{1,4}/g) ?? []).join('-');
@@ -139,8 +140,11 @@ export function decodeCert(code: string): CertData | null {
   if (!handle) return null;
   const avg = body[4];
   if (avg > 100) return null;
-  return { handle, campaign: body[1] & 1 ? 'eh' : 'cyber', sim: !!(body[1] & 2), day: (body[2] << 8) | body[3], avg, chapters: body[5] };
+  return { handle, campaign: body[1] & 4 ? 'it' : body[1] & 1 ? 'eh' : 'cyber', sim: !!(body[1] & 2), day: (body[2] << 8) | body[3], avg, chapters: body[5] };
 }
+
+/** La certificazione a cui è allineata ogni campagna, come si scrive sull'attestato. */
+export const CERT_NAME: Record<CampaignId, string> = { cyber: 'CompTIA Security+', eh: 'eJPT', it: 'CompTIA A+' };
 
 export function certDate(day: number): string {
   const d = new Date(day * 86400000);
@@ -153,7 +157,7 @@ export function certTitle(c: CampaignId): string {
 
 /** Testo semplice dell'attestato, da copiare o condividere. */
 export function certText(d: CertData, code: string): string {
-  const cert = d.campaign === 'eh' ? 'eJPT' : 'CompTIA Security+';
+  const cert = CERT_NAME[d.campaign];
   return [
     'NIGHT CITY NETRUNNING · ATTESTATO DI COMPLETAMENTO',
     `${cleanHandle(d.handle)} ha completato il ${certTitle(d.campaign)}: ${d.chapters} capitoli, ognuno chiuso con la verifica finale.`,

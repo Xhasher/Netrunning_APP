@@ -155,10 +155,14 @@ describe('due campagne', () => {
   it('ogni capitolo appartiene a una campagna e le campagne non si sovrappongono', () => {
     const cy = chOf('cyber').map((c) => c.id);
     const eh = chOf('eh').map((c) => c.id);
-    expect(cy.length + eh.length).toBe(ALL_CH.length);
-    expect(cy.filter((id) => eh.includes(id))).toEqual([]);
+    const sup = chOf('it').map((c) => c.id);
+    expect(cy.length + eh.length + sup.length).toBe(ALL_CH.length);
+    expect(cy.filter((id) => eh.includes(id) || sup.includes(id))).toEqual([]);
+    expect(eh.filter((id) => sup.includes(id))).toEqual([]);
     expect(eh[0]).toBe('chH0');
+    expect(sup[0]).toBe('chW1');
     for (const id of eh) expect(campOf(id)).toBe('eh');
+    for (const id of sup) expect(campOf(id)).toBe('it');
   });
   it('sblocchi e prossima missione sono separati per campagna', () => {
     const s = { ...defaultSave(), completed: msOf('cyber').slice(0, 10).map((m) => m.id) };
