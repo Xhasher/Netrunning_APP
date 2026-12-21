@@ -183,6 +183,79 @@ Un nome che finisce con **$** indica una condivisione **nascosta**: non compare 
       'Il $ nasconde la condivisione dall\'elenco, non la protegge.',
     ],
   },
+  chW7: {
+    epigraph: 'In un dominio una password vale quaranta porte, e un pass dice chi sei a tutte. Per questo chi lavora all\'help desk non apre a chi bussa forte: apre a chi sa verificare.',
+    sections: [
+      {
+        title: 'Il dominio, Kerberos e l\'ora',
+        text: `In un **gruppo di lavoro** ogni PC ha i suoi account. In un **dominio** gli account, i gruppi e le regole stanno in un posto solo, **Active Directory**, che gira sui **controller di dominio**. Gli utenti si scrivono \`DOMINIO\\utente\`: \`whoami\` lo mostra. Il PC trova il controller attraverso il **DNS**, che quindi deve essere quello del dominio, mai uno pubblico. \`nltest /dsgetdc:DOMINIO\` dice quale controller risponde, e con quali capacità.
+
+L'autenticazione usa **Kerberos**: all'accesso il controller (il servizio **KDC**) verifica la password e dà un biglietto, il **ticket**; per aprire una cartella il PC mostra un ticket al file server, e la password non gira mai in rete. \`klist\` mostra i biglietti: \`krbtgt\` è quello dell'accesso, \`cifs/SERVER\` quello per le cartelle condivise.
+
+Ogni biglietto ha l'ora stampata sopra: la tolleranza è di **5 minuti**. Oltre, cartelle e posta smettono di funzionare, con l'errore **1398**. I PC prendono l'ora dal controller: \`w32tm /query /status\` mostra l'**Origine** (male se è \`Local CMOS Clock\`), \`w32tm /stripchart /computer:DC01 /samples:3 /dataonly\` misura la differenza, \`w32tm /config /syncfromflags:domhier /update\` e \`w32tm /resync\` rimettono la fonte giusta.`,
+        street: "Il PC di Luca Bianchi era tornato da un'assistenza esterna con l'ora \"sistemata a mano\". Nove minuti dopo, nove minuti di troppo: niente cartella Sinistri, Outlook che chiedeva la password ogni dieci minuti. Ilse ha scritto sulla lavagna dell'officina: \"In un dominio l'ora non è un orologio, è una serratura\".",
+        real: "Kerberos è nato al MIT negli anni Ottanta ed è lo standard di autenticazione di Active Directory. La tolleranza di 5 minuti è il valore predefinito del criterio \"Tolleranza massima per la sincronizzazione dell'orologio del computer\": esiste per impedire che un biglietto rubato venga riusato più tardi.",
+      },
+      {
+        title: 'Account bloccati e da dove arrivano',
+        text: `Il **blocco dell'account** chiude un account dopo un numero di password sbagliate di fila (**LockoutThreshold**), per un tempo stabilito (**LockoutDuration**), contando i tentativi in una finestra (**LockoutObservationWindow**). \`Get-ADDefaultDomainPasswordPolicy\` mostra le regole.
+
+Gli strumenti \`RSAT\` danno all'help desk i comandi di Active Directory. \`Get-ADUser NOME -Properties LockedOut,BadLogonCount,LastBadPasswordAttempt,PasswordLastSet\` mostra lo stato; \`Search-ADAccount -LockedOut\` tutti i bloccati. Il controller scrive l'evento **4740** per ogni blocco, con il **Nome computer chiamante**, e il **4625** per ogni accesso fallito: \`Get-WinEvent -ComputerName DC01 -FilterHashtable @{LogName='Security'; Id=4740} | Format-List\`.
+
+Due schemi da riconoscere. Un account che si blocca a orari regolari dopo un cambio di password: un **dispositivo** con la password vecchia (telefono, unità di rete, vecchio PC); si toglie la causa, poi \`Unlock-ADAccount\`. Tanti account di uffici diversi bloccati in pochi secondi dallo stesso PC: **password spraying**, un attacco; non si sblocca, si raccolgono i fatti e si passa il caso alla sicurezza.`,
+        street: "Marta Ferri era stata sbloccata tre mattine di fila. La quarta, Ilse ha letto il 4740: TEL-MFERRI. Il telefono provava la password vecchia ogni quarto d'ora. Cinque minuti al telefono con Marta, e il ticket non si è più riaperto.",
+        real: "Le linee guida del NIST sulle identità digitali (SP 800-63B) chiedono di limitare i tentativi falliti per ogni account. I sistemi di monitoraggio delle aziende hanno regole apposta per il password spraying: tanti account, pochi tentativi ciascuno, dalla stessa origine.",
+      },
+      {
+        title: 'Chi chiama, il reset e chi se ne va',
+        text: `L'help desk è una porta: chi vuole entrare in un'azienda può provare a farsi dare una password al telefono (**ingegneria sociale**). I segnali: fretta, autorità, un canale diverso dal solito, una mail personale. La difesa: richiamare al numero **in directory** (\`OfficePhone\`, \`MobilePhone\`), confermare con il responsabile (\`Manager\`), segnalare i tentativi.
+
+Il reset: \`Set-ADAccountPassword NOME -Reset\` (la console chiede la password senza mostrarla), poi \`Set-ADUser NOME -ChangePasswordAtLogon $true\`. La password temporanea si consegna a voce o in busta, mai per email. Il tecnico non chiede mai la password di nessuno.
+
+La **delega** dà al primo livello solo certe operazioni in certe OU. Account di servizio e amministratori sono fuori: \`Insufficient access rights to perform the operation\` è il sistema che funziona, e il caso si passa a chi ne è responsabile.
+
+Chi lascia l'azienda: \`Disable-ADAccount\`, una descrizione con motivo, data e ticket, poi \`Get-ADUser NOME | Move-ADObject -TargetPath "OU=Disabilitati,..."\`. Si cancella dopo il periodo deciso dall'azienda. \`Search-ADAccount -AccountInactive -TimeSpan 90\` trova gli account fermi: si verificano con il responsabile prima di chiuderli.`,
+        street: "La voce al telefono era quella del direttore Sala, o quasi. Il numero no. Richiamato al cellulare in directory, Sala era in sala riunioni, a dieci metri dall'help desk. Ilse ha mandato a tutta l'azienda una mail di due righe: \"Nessuno di noi vi chiederà mai la password. Nessuno di noi ve la manderà su una mail personale\".",
+        real: "Nel 2023 una grande catena di hotel e casinò americana è stata fermata per giorni da un attacco cominciato con una telefonata all'help desk. Da allora molte aziende chiedono, per i reset delle password degli utenti con privilegi, una verifica in persona o con un secondo fattore.",
+      },
+      {
+        title: 'I criteri di gruppo',
+        text: `Un **oggetto Criteri di gruppo** (**GPO**) è un pacchetto di regole collegato al dominio o a una **OU**: vale per gli oggetti lì dentro e nelle OU sotto (**ereditarietà**). La parte computer si applica al PC (blocco dello schermo, firewall, BitLocker), la parte utente segue la persona (unità di rete, sfondo). Un **filtro di sicurezza** limita una GPO ai membri di certi gruppi.
+
+\`gpresult /r\` mostra, per computer e utente, dove si trovano nel dominio, le GPO applicate, quelle filtrate e i gruppi. \`gpupdate /force\` riapplica subito i criteri; Windows lo fa da solo all'avvio, all'accesso e ogni 90 minuti circa.
+
+Due trappole. I PC appena aggiunti finiscono in \`CN=Computers\`, un **contenitore predefinito** a cui non si collegano GPO: ricevono solo le regole del dominio. Si spostano con \`Get-ADComputer PC | Move-ADObject -TargetPath "OU=..."\`. E i gruppi entrano nel **token di accesso** solo all'accesso: dopo \`Add-ADGroupMember\` l'utente deve uscire e rientrare (\`logoff\`, o \`shutdown /l\`).`,
+        street: "Il PC nuovo di Davide Russo era nel dominio da un giorno: niente blocco dello schermo, niente BitLocker. Nessuno se n'era accorto, perché \"funzionava\". Da quel giorno la procedura di Lumen per i PC nuovi ha una riga in più: \"Spostato nella OU PC? Verificato con gpresult?\".",
+        real: "Nelle aziende si usano gli account di preparazione dei PC o gli strumenti di gestione (come Intune o Autopilot) per mettere i PC nuovi direttamente nella OU giusta, oppure si cambia il contenitore predefinito con il comando redircmp.",
+      },
+    ],
+    mistakes: [
+      'Correggere l\'ora a mano invece di rimettere la fonte del dominio.',
+      'Sbloccare un account senza togliere il dispositivo che lo blocca.',
+      'Sbloccare in fretta tanti account caduti insieme dallo stesso PC.',
+      'Reimpostare una password richiamando il numero dato da chi chiama.',
+      'Mandare una password temporanea per email o in chat.',
+      'Chiedere all\'utente la sua password "per fare prima".',
+      'Cancellare subito l\'account di chi se ne va invece di disattivarlo.',
+      'Disattivare un account inattivo senza chiedere al responsabile.',
+      'Lasciare i PC nuovi in CN=Computers.',
+      'Aggiungere un utente a un gruppo e chiudere il ticket senza un nuovo accesso.',
+    ],
+    remember: [
+      'Dominio: account in Active Directory, sui controller di dominio. Utente = DOMINIO\\nome.',
+      'nltest /dsgetdc:DOMINIO trova il controller. Il DNS dei PC è quello del dominio.',
+      'Kerberos: biglietti a tempo, tolleranza 5 minuti. Errore 1398 = ora diversa.',
+      'w32tm /query /status (Origine), /stripchart, /config /syncfromflags:domhier /update, /resync.',
+      'Blocco: LockedOut, BadLogonCount, LastBadPasswordAttempt. Search-ADAccount -LockedOut.',
+      '4740 = account bloccato (Nome computer chiamante). 4625 = accesso fallito.',
+      'Prima la causa, poi Unlock-ADAccount. Tanti account in pochi secondi = spraying: escalation.',
+      'Si richiama al numero in directory. Reset con -Reset, poi -ChangePasswordAtLogon $true.',
+      'Insufficient access rights = fuori delega: si passa il caso.',
+      'Chi se ne va: disattiva, descrivi, sposta. Inattivo non vuol dire da disattivare.',
+      'GPO: collegata a dominio o OU, ereditata, filtrabile. gpresult /r, gpupdate /force.',
+      'CN=Computers non riceve le GPO della Sede. I gruppi nuovi valgono dal prossimo accesso.',
+    ],
+  },
   chW6: {
     epigraph: 'Il PC che non si rompe non fa notizia, e nessuno ringrazia chi l\'ha tenuto in piedi. Ma ogni guasto evitato è un ticket che non arriva, un dato che non si perde, un cliente che non chiama di notte.',
     sections: [

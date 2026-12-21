@@ -435,6 +435,96 @@ doc('manage-bde', {
   see: ['shutdown'],
 });
 
+doc('gpresult', {
+  win: true,
+  cat: WIN,
+  short: 'quali criteri di gruppo (GPO) valgono per il PC e per l\'utente',
+  synopsis: 'gpresult /r [/scope user|computer]',
+  description: [
+    'Mostra il risultato dei criteri di gruppo su questo PC: per il computer e per l\'utente collegato, dove si trovano nel dominio (la prima riga di ogni parte), quali GPO sono applicate e quali sono filtrate, con il motivo.',
+    'In fondo a ogni parte elenca i gruppi di sicurezza: per l\'utente sono quelli del suo token, cioè quelli che aveva al momento dell\'accesso.',
+  ],
+  options: [['/r', 'il riepilogo'], ['/scope user', 'solo la parte utente'], ['/scope computer', 'solo la parte computer']],
+  examples: [['gpresult /?', 'la sintassi']],
+  notes: ['Si lancia sul PC che ha il problema, non sul server: dice cosa arriva davvero lì.', 'Un computer con CN=Computers nella prima riga è nel contenitore predefinito: riceve solo le GPO collegate al dominio intero.', 'Fuori da un dominio non ci sono dati: i criteri arrivano solo dal controller.'],
+  see: ['gpupdate'],
+});
+
+doc('gpupdate', {
+  win: true,
+  cat: WIN,
+  short: 'riapplica subito i criteri di gruppo',
+  synopsis: 'gpupdate [/force]',
+  description: [
+    'Windows rilegge i criteri di gruppo da solo all\'avvio, all\'accesso e poi ogni 90 minuti circa. gpupdate lo fa subito; /force riapplica tutte le regole, non solo quelle cambiate.',
+  ],
+  options: [['/force', 'riapplica tutto']],
+  examples: [['gpupdate /force', 'riapplica tutti i criteri']],
+  notes: ['Non cambia i gruppi dell\'utente: quelli entrano nel token solo con un nuovo accesso (logoff, o shutdown /l).'],
+  see: ['gpresult', 'logoff'],
+});
+
+doc('nltest', {
+  win: true,
+  cat: WIN,
+  short: 'prove sul collegamento con il dominio',
+  synopsis: 'nltest /dsgetdc:DOMINIO · nltest /sc_query:DOMINIO',
+  description: [
+    '/dsgetdc: chiede quale controller di dominio risponde a questo PC, con il suo indirizzo e le sue capacità (KDC per i biglietti Kerberos, TIMESERV per l\'ora).',
+    '/sc_query: controlla il canale sicuro, il rapporto di fiducia tra il PC e il dominio.',
+  ],
+  options: [['/dsgetdc:DOMINIO', 'trova un controller di dominio'], ['/sc_query:DOMINIO', 'controlla il canale sicuro']],
+  examples: [['nltest /?', 'la sintassi']],
+  notes: ['ERROR_NO_SUCH_DOMAIN vuol dire che il PC non trova il dominio: quasi sempre è il DNS, che nei PC di un dominio deve essere quello del controller.'],
+  see: ['nslookup', 'w32tm'],
+});
+
+doc('w32tm', {
+  win: true,
+  cat: WIN,
+  short: 'il servizio Ora di Windows: da dove prende l\'ora, differenze, sincronizzazione',
+  synopsis: 'w32tm /query /status · w32tm /stripchart /computer:DC01 /samples:3 /dataonly · w32tm /config /syncfromflags:domhier /update · w32tm /resync',
+  description: [
+    'In un dominio i PC prendono l\'ora dal controller, e il controller da una fonte affidabile. Kerberos tollera al massimo 5 minuti di differenza: oltre, cartelle condivise e posta smettono di funzionare (errore 1398).',
+    'Nella risposta di /query /status la riga da guardare è Origine: in un PC del dominio deve esserci il controller, non "Local CMOS Clock".',
+  ],
+  options: [
+    ['/query /status', 'lo stato e la fonte dell\'ora'],
+    ['/stripchart /computer:NOME /samples:N /dataonly', 'la differenza con un altro computer, in secondi'],
+    ['/config /syncfromflags:domhier /update', 'prendi l\'ora dal dominio e rileggi la configurazione'],
+    ['/resync', 'sincronizza adesso'],
+  ],
+  examples: [['w32tm /query /status', 'da dove prende l\'ora questo PC']],
+  notes: ['Correggere l\'ora a mano cura il sintomo: se la fonte è sbagliata, l\'orologio torna a sbandare.', 'I comandi /config e /resync vogliono un prompt da amministratore.'],
+  see: ['nltest', 'klist'],
+});
+
+doc('klist', {
+  win: true,
+  cat: WIN,
+  short: 'i biglietti Kerberos dell\'utente',
+  synopsis: 'klist · klist purge',
+  description: [
+    'Mostra i biglietti (ticket) Kerberos dell\'utente collegato: krbtgt è quello ricevuto all\'accesso, che serve a chiederne altri; gli altri sono per i singoli servizi, come cifs/SERVER per le cartelle condivise.',
+    'klist purge li cancella: Windows ne chiede di nuovi al prossimo accesso a una risorsa.',
+  ],
+  options: [['purge', 'cancella i biglietti in cache']],
+  examples: [['klist', 'i biglietti in cache']],
+  notes: ['Una cache vuota dopo un accesso a una cartella del dominio fa pensare a un problema di Kerberos, spesso l\'ora.'],
+  see: ['w32tm'],
+});
+
+doc('logoff', {
+  win: true,
+  cat: WIN,
+  short: 'disconnette l\'utente (come shutdown /l)',
+  synopsis: 'logoff · shutdown /l',
+  description: ['Chiude la sessione dell\'utente senza spegnere il PC. Al nuovo accesso Windows prepara un token nuovo, con i gruppi aggiornati, e applica i criteri utente.'],
+  examples: [['logoff', 'disconnette e fa rientrare']],
+  notes: ['Prima si fa salvare il lavoro all\'utente: i programmi aperti vengono chiusi.'],
+  see: ['gpupdate', 'shutdown'],
+});
+
 // i nomi delle console portano alla stessa scheda
 export const WIN_ALIASES: Record<string, string> = {
   'compmgmt.msc': 'mmc',

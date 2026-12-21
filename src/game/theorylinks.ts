@@ -49,6 +49,7 @@ const PLACE: Record<string, number[]> = {
   chW4: [1, 2, 3, 4],
   chW5: [1, 2, 3, 4],
   chW6: [1, 2, 3, 4],
+  chW7: [1, 2, 3, 4],
 };
 
 /** Argomenti trasversali: servono a trovare le voci collegate anche quando cambiano le parole. */
@@ -263,6 +264,10 @@ const SEE: Record<string, string[]> = {
   'chW6#1': ['chW1#0', 'chW5#3', 'chW6#3'],
   'chW6#2': ['chAM#1', 'chW1#3', 'chW6#0'],
   'chW6#3': ['chGV#3', 'chW5#2', 'chW6#1'],
+  'chW7#0': ['ch12#1', 'chW4#1', 'chW7#1'],
+  'chW7#1': ['ch08#2', 'chSOC#2', 'chW7#2'],
+  'chW7#2': ['chW3#0', 'ch11#0', 'chSOC#2'],
+  'chW7#3': ['chW3#2', 'chW6#3', 'chW4#2'],
   'chW4#0': ['ch02#0', 'ch02#1', 'chW1#2'],
   'chW4#1': ['ch02#1', 'chW4#0', 'ch09#0'],
   'chW4#2': ['ch02#2', 'chW3#3', 'ch11#2'],

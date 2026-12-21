@@ -15,9 +15,9 @@ import type { WinOs } from './winos';
 import { disksOfOs, volumesOfOs } from './windisk';
 import { SHARE_RIGHT, aclOf, ownerOf, resolveWho, sharesOf, shortWho, type AclEntry, type WinShare } from './winacl';
 
-type Val = string | number | boolean | null;
+export type Val = string | number | boolean | null;
 export type PsObj = Record<string, Val> & { __cols?: never };
-type Item = string | PsObj;
+export type Item = string | PsObj;
 
 /** Dati "vivi" di un PC Windows simulato. */
 export interface WinData {
@@ -70,6 +70,8 @@ export const WINHOOKS: {
   restore?: (sh: Shell, o: Out, n: number) => boolean;
   /** shutdown /r /fw: il riavvio dentro le impostazioni del firmware (winmaint.ts) */
   firmware?: (sh: Shell, o: Out) => void;
+  /** Get-WinEvent -ComputerName: il registro di un altro computer, come il controller di dominio (winad.ts) */
+  remoteEvents?: (sh: Shell, computer: string) => WinData['events'] | null;
   exe: Record<string, (sh: Shell, args: string[], o: Out) => string[] | void>;
 } = { exe: {} };
 
@@ -129,7 +131,7 @@ export interface Out {
 const print = (o: Out, text: string, cls?: LineClass) => o.lines.push({ text, cls });
 const perr = (o: Out, text: string) => o.lines.push({ text, cls: 'err' });
 
-class PsError extends Error {}
+export class PsError extends Error {}
 
 // ---------------------------------------------------------------- percorsi
 
@@ -176,7 +178,7 @@ export function psPath(sh: Shell, abs = sh.cwd): string {
 
 // ---------------------------------------------------------------- tokenizer
 
-interface Tok {
+export interface Tok {
   t: string;
   /** 'str' tra virgolette, 'block' tra graffe, 'hash' @{...}, 'word' */
   k: 'word' | 'str' | 'block' | 'hash';
@@ -256,7 +258,7 @@ interface Args {
 }
 
 /** Separa parametri nominati (-Nome valore), interruttori (-Recurse) e posizionali. */
-function parseArgs(toks: Tok[], switches: string[]): Args {
+export function parseArgs(toks: Tok[], switches: string[]): Args {
   const a: Args = { named: {}, switches: new Set(), pos: [] };
   const sw = new Set(switches.map((s) => s.toLowerCase()));
   for (let i = 0; i < toks.length; i++) {
@@ -293,7 +295,7 @@ function literal(s: string): Val {
   return t;
 }
 
-const wildcard = (pat: string) => new RegExp('^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i');
+export const wildcard = (pat: string) => new RegExp('^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i');
 
 function compare(a: Val, op: string, b: Val): boolean {
   const num = typeof a === 'number' && !Number.isNaN(Number(b));
@@ -349,6 +351,37 @@ function evalCond(src: string, it: Item): boolean {
   throw new PsError(`Espressione non capita: { ${s} }. Esempio: { $_.Name -eq 'notepad' }`);
 }
 
+/** Il -Filter dei cmdlet di Active Directory: * oppure "Proprietà -op valore [-and|-or ...]". */
+export function psFilter(expr: string, it: Item): boolean {
+  let e = expr.trim();
+  if ((e.startsWith('{') && e.endsWith('}')) || (e.length > 1 && /^["']/.test(e) && e.endsWith(e[0]))) e = e.slice(1, -1).trim();
+  if (e === '*' || e === '') return true;
+  return evalBlock(e.replace(/(^|\s|\()([A-Za-z]\w*)(?=\s+-[a-z]+\s)/g, '$1$$_.$2'), it);
+}
+
+/** Cmdlet aggiunti da altri moduli (Active Directory, Criteri di gruppo...). */
+export interface PsDef {
+  fn: Cmdlet;
+  nice: string;
+  help: string;
+  params?: string[];
+  switches?: string[];
+  source?: string;
+  examples?: [string, string][];
+}
+const EXTRA_SOURCE: Record<string, string> = {};
+export function addCmdlets(defs: Record<string, PsDef>): void {
+  for (const [k, d] of Object.entries(defs)) {
+    CMDLETS[k] = d.fn;
+    NICE[k] = d.nice;
+    HELP[k] = d.help;
+    if (d.params) PARAMS[k] = d.params;
+    for (const x of d.switches ?? []) SWITCHES.add(x);
+    if (d.source) EXTRA_SOURCE[k] = d.source;
+    if (d.examples) EXAMPLES[k] = d.examples;
+  }
+}
+
 // ---------------------------------------------------------------- formattazione
 
 const DEFAULT_COLS = Symbol('cols');
@@ -361,7 +394,7 @@ type Typed = PsObj & { [DEFAULT_COLS]?: string[]; [TYPE]?: string; [VIEW]?: Reco
  * Un oggetto di PowerShell. cols = le colonne della tabella predefinita; type = il nome del tipo
  * (lo mostra Get-Member); view = colonne calcolate solo per la vista, come "WS(M)" di Get-Process.
  */
-function obj(o: Record<string, Val>, cols?: string[], meta: { type?: string; view?: Record<string, Val>; list?: boolean } = {}): PsObj {
+export function obj(o: Record<string, Val>, cols?: string[], meta: { type?: string; view?: Record<string, Val>; list?: boolean } = {}): PsObj {
   const x = { ...o } as Typed;
   if (cols) Object.defineProperty(x, DEFAULT_COLS, { value: cols, enumerable: false });
   if (meta.type) Object.defineProperty(x, TYPE, { value: meta.type, enumerable: false });
@@ -442,7 +475,7 @@ function render(o: Out, items: Item[]): void {
 
 // ---------------------------------------------------------------- cmdlet
 
-interface Ctx {
+export interface Ctx {
   sh: Shell;
   o: Out;
   input: Item[];
@@ -451,11 +484,11 @@ interface Ctx {
   first: boolean;
 }
 
-type Cmdlet = (c: Ctx) => Item[];
+export type Cmdlet = (c: Ctx) => Item[];
 
 const winData = (sh: Shell): WinData | null => (sh.system as WinSystem | null)?.win ?? null;
 
-function needWin(c: Ctx, name: string): WinData {
+export function needWin(c: Ctx, name: string): WinData {
   const w = winData(c.sh);
   if (!w) throw new PsError(`${name}: questo cmdlet esiste solo su Windows. Il deck è un Linux: collegati a un PC Windows con Enter-PSSession -ComputerName NOME.`);
   return w;
@@ -1308,7 +1341,10 @@ const CMDLETS: Record<string, Cmdlet> = {
     }
     if (!log) throw new PsError("Get-WinEvent: indica il registro, es. -LogName Security oppure -FilterHashtable @{LogName='Security'; Id=4625}");
     const lv = (e: { LevelDisplayName: string }) => (/crit/i.test(e.LevelDisplayName) ? 1 : /err/i.test(e.LevelDisplayName) ? 2 : /warn|avviso/i.test(e.LevelDisplayName) ? 3 : 4);
-    let ev = w.events.filter((e) => e.LogName.toLowerCase() === log.toLowerCase() && (!ids.length || ids.includes(e.Id)) && (!levels.length || levels.includes(lv(e))) && (!provider || (e.ProviderName ?? '').toLowerCase() === provider));
+    const remote = a.named.computername;
+    const pool = remote ? WINHOOKS.remoteEvents?.(c.sh, remote) : w.events;
+    if (!pool) throw new PsError(`Get-WinEvent: The RPC server is unavailable. (${remote} non risponde o non è un computer del dominio)`);
+    let ev = pool.filter((e) => e.LogName.toLowerCase() === log.toLowerCase() && (!ids.length || ids.includes(e.Id)) && (!levels.length || levels.includes(lv(e))) && (!provider || (e.ProviderName ?? '').toLowerCase() === provider));
     if (!ev.length) throw new PsError('Get-WinEvent: No events were found that match the specified selection criteria.');
     ev = [...ev].reverse(); // dal più recente, come il vero Get-WinEvent
     const max = Number(a.named.maxevents ?? 0);
@@ -1612,6 +1648,7 @@ const METHODS: Record<string, [string, string][]> = {
 
 /** Il modulo da cui arriva un cmdlet, come lo mostra Get-Command nella colonna Source. */
 function sourceOf(k: string): string {
+  if (EXTRA_SOURCE[k]) return EXTRA_SOURCE[k];
   if (/localuser|localgroup/.test(k)) return 'Microsoft.PowerShell.LocalAccounts';
   if (/smbshare/.test(k)) return 'SmbShare';
   if (/dns/.test(k)) return 'DnsClient';

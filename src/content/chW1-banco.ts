@@ -741,7 +741,6 @@ shutdown /r /t 0
 
 /** I capitoli in arrivo della campagna di supporto IT. */
 export const PLANNED_IT: PlannedChapter[] = [
-  { code: 'W7', title: 'Active Directory per l\'help desk', subtitle: 'Il dominio aziendale dal primo livello', topics: ['domini, OU, utenti e gruppi', 'sblocco e reset della password, verificando chi chiama', 'criteri di gruppo: gpupdate e gpresult'] },
   { code: 'W8', title: 'Windows Server e automazione', subtitle: 'Dal PC al server', topics: ['ruoli: AD, DNS, DHCP, file server', 'uno script che crea dieci account', 'attività pianificate, LAPS e minimo privilegio'] },
   { code: 'W9', title: 'Una settimana al supporto', subtitle: 'Il finale della campagna', topics: ['ticket, priorità e tempi di risposta', 'comunicare con l\'utente', 'documentare e passare il caso al livello superiore'] },
 ];

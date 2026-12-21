@@ -8,6 +8,7 @@ import type { WinSystem } from '../engine/pwsh';
 import { aclOf } from '../engine/winacl';
 import { isApipa, type LanInfo } from '../engine/winnet';
 import { bdeKeysFor, type WinApp } from '../engine/winmaint';
+import { primeAd, type AdEvent, type AdState, type AdUser } from '../engine/winad';
 import type { Ctx, Gen, Rng } from './drills';
 
 const FIRST = ['anna', 'bruno', 'carla', 'dario', 'elena', 'fabio', 'gina', 'irene', 'luca', 'marta', 'nico', 'olga', 'paolo', 'rita', 'sara', 'vera'];
@@ -1277,7 +1278,302 @@ export const GW6: Gen[] = [
   },
 ];
 
+// ---------------------------------------------------------------- W7 · Active Directory per l'help desk
+
+const AD_PEOPLE: [string, string][] = [
+  ['Marco', 'Riva'], ['Sara', 'Gatti'], ['Ivo', 'Bassi'], ['Nadia', 'Fontana'], ['Pietro', 'Leone'], ['Giada', 'Marini'],
+  ['Omar', 'Sartori'], ['Lia', 'Farina'], ['Ugo', 'Testa'], ['Clara', 'Pellegrini'], ['Teo', 'Caruso'], ['Mila', 'Ferrara'],
+];
+const AD_DEPTS = ['Vendite', 'Magazzino', 'Ordini'];
+const AD_DOMAINS = ['delta.local', 'vela.local', 'borea.local', 'faro.local'];
+
+interface AdPc {
+  spec: PcSpec;
+  ad: AdState;
+  users: AdUser[];
+  ouPc: string;
+}
+
+/** Un'azienda piccola in dominio: utenti in tre uffici, un gruppo per ufficio, le GPO della sede. */
+function adPc(c: Ctx, opts: { meIdx?: number; skew?: number; pcInComputers?: boolean; me?: string } = {}): AdPc {
+  const r = c.r;
+  const dns = r.pick(AD_DOMAINS);
+  const nb = dns.split('.')[0].toUpperCase();
+  const D = dns.split('.').map((x) => `DC=${x}`).join(',');
+  const SEDE = `OU=Sede,${D}`;
+  const UT = `OU=Utenti,${SEDE}`;
+  const ouPc = `OU=PC,${SEDE}`;
+  const people = r.shuffle(AD_PEOPLE).slice(0, 9);
+  const users: AdUser[] = people.map(([g, s], i) => {
+    const dept = AD_DEPTS[i % 3];
+    const sam = `${g[0]}${s}`.toLowerCase();
+    return {
+      sam, name: `${g} ${s}`, given: g, surname: s, ou: `OU=${dept},${UT}`, dept, enabled: true,
+      pwdSet: '01/11/2045 08:30:00', lastLogon: '16/12/2045 08:40:00', idle: 0,
+      phone: `int. ${210 + i}`, mobile: `+39 3${r.int(20, 49)} ${r.int(100, 999)} ${r.int(1000, 9999)}`,
+    };
+  });
+  const host = `PC-${nb}-${String(r.int(10, 40))}`;
+  const me = opts.me ?? (opts.meIdx !== undefined ? users[opts.meIdx].sam : 'helpdesk');
+  if (!opts.me && opts.meIdx === undefined) users.push({ sam: 'helpdesk', name: 'Help desk', given: 'Help', surname: 'desk', ou: `OU=Servizi,${D}`, enabled: true, pwdSet: '01/11/2045', lastLogon: '16/12/2045 08:00:00', idle: 0 });
+  const ad: AdState = {
+    dns, netbios: nb, dc: 'DC01', dcIp: '10.50.0.10', site: 'Sede',
+    ous: [['Sede', SEDE], ['Utenti', UT], ...AD_DEPTS.map((d) => [d, `OU=${d},${UT}`]), ['PC', ouPc], ['Gruppi', `OU=Gruppi,${SEDE}`], ['Servizi', `OU=Servizi,${D}`], ['Disabilitati', `OU=Disabilitati,${D}`]].map(([name, dn]) => ({ name, dn })),
+    users,
+    groups: [
+      ...AD_DEPTS.map((d) => ({ name: d, ou: `OU=Gruppi,${SEDE}`, scope: 'Global' as const, members: users.filter((u) => u.dept === d).map((u) => u.sam) })),
+      { name: 'Domain Admins', ou: `CN=Users,${D}`, scope: 'Global', members: [], protected: true },
+    ],
+    computers: [{ name: host, ou: opts.pcInComputers ? `CN=Computers,${D}` : ouPc, os: 'Windows 11 Pro', enabled: true, lastLogon: '16/12/2045 08:39:00' }],
+    gpos: [
+      { name: 'Default Domain Policy', kind: 'both', links: [D], settings: [] },
+      { name: 'Sicurezza PC', kind: 'computer', links: [ouPc], settings: ['Blocco dello schermo'] },
+      ...AD_DEPTS.map((d) => ({ name: `Unità ${d[0]}: ${d}`, kind: 'user' as const, links: [UT], filter: [d], settings: [], drive: { letter: `${d[0]}:`, remote: `\\\\FS01\\${d}` } })),
+    ],
+    policy: { threshold: r.pick([3, 5, 10]), duration: 30, window: 30, minLen: 12, maxAge: 90, history: 24 },
+    me,
+    delegated: [UT, ouPc, `OU=Gruppi,${SEDE}`, `CN=Computers,${D}`, `OU=Disabilitati,${D}`],
+    shareAcl: Object.fromEntries(AD_DEPTS.map((d) => [`\\\\FS01\\${d}`, [d]])),
+    log: [],
+    ntp: opts.skew ? 'local' : 'domhier',
+    synced: !opts.skew,
+    skew: opts.skew ? -opts.skew : 0,
+    tickets: [],
+  };
+  const spec = randomPc(r, { hostname: host, user: me });
+  spec.os.domain = dns;
+  spec.os.ad = primeAd(ad, host);
+  const fs = { ip: '10.50.0.20', ms: 1, ports: [445], shares: AD_DEPTS };
+  const dc = { ip: '10.50.0.10', ms: 1, ports: [53, 88, 389, 445] };
+  spec.os.adapters = [{ ...spec.os.adapters[0], ipv4: `10.50.0.${r.int(30, 99)}`, gw: '10.50.0.1', dns: ['10.50.0.10'], dhcpServer: '10.50.0.10' }];
+  spec.os.lan = { hosts: { dc01: dc, [`dc01.${dns}`]: dc, fs01: fs, [`fs01.${dns}`]: fs }, dnsUp: ['10.50.0.10'], dhcp: { ip: '', mask: '255.255.255.0', gw: '10.50.0.1', dns: ['10.50.0.10'], server: '10.50.0.10' }, drives: [], profile: 'DomainAuthenticated', networkName: dns };
+  return { spec, ad, users, ouPc };
+}
+
+const adOfSh = (sh: Shell): AdState | undefined => osOfSh(sh)?.ad;
+const lockEv = (when: string, who: string, from: string): AdEvent => ({ TimeCreated: when, Id: 4740, LevelDisplayName: 'Informazioni', LogName: 'Security', ProviderName: 'Microsoft-Windows-Security-Auditing', Message: `Un account utente è stato bloccato.\n\nAccount bloccato:\n\tNome account: ${who}\n\nInformazioni aggiuntive:\n\tNome computer chiamante: ${from}` });
+
+export const GW7: Gen[] = [
+  {
+    id: 'w-ad-lock',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const d = adPc(c);
+      const n = c.lv === 1 ? c.r.int(2, 5) : 1;
+      const locked = d.users.slice(0, n);
+      const device = `TEL-${locked[0].sam.toUpperCase()}`;
+      for (const u of locked) Object.assign(u, { locked: true, bad: d.ad.policy.threshold, lastBad: '16/12/2045 07:4' + c.r.int(0, 9) + ':10' });
+      d.ad.dcEvents = [lockEv('15/12/2045 07:45:12', locked[0].sam, device), lockEv('16/12/2045 07:45:40', locked[0].sam, device)];
+      const pc = pcOf(d.spec);
+      if (c.lv === 1)
+        return {
+          title: 'Quanti bloccati',
+          prompt: `Lunedì mattina, telefoni in fila. Quanti account del dominio sono **bloccati** adesso? Invia il numero con \`flag\`.`,
+          hints: ['Search-ADAccount cerca gli account in uno stato: quello dei bloccati.', 'Search-ADAccount -LockedOut'],
+          answer: [String(n)],
+          solve: ['Search-ADAccount -LockedOut'],
+          pc,
+          console: 'ps',
+        };
+      if (c.lv === 2)
+        return {
+          title: 'Da dove arriva',
+          prompt: `L'account **${locked[0].sam}** si blocca ogni mattina. Leggi gli eventi di blocco nel registro di sicurezza del controller **DC01**: quale dispositivo manda le password sbagliate? Invia il nome con \`flag\`.`,
+          hints: ['Get-WinEvent con -ComputerName DC01, il filtro sull\'evento 4740 e | Format-List per il messaggio intero.', "Get-WinEvent -ComputerName DC01 -FilterHashtable @{LogName='Security'; Id=4740} | Format-List"],
+          answer: [device.toLowerCase()],
+          solve: ["Get-WinEvent -ComputerName DC01 -FilterHashtable @{LogName='Security'; Id=4740} | Format-List"],
+          pc,
+          console: 'ps',
+        };
+      return {
+        title: 'Sblocca dopo la causa',
+        prompt: `L'utente **${locked[0].sam}** ha aggiornato la password sul telefono. Controlla quante password sbagliate ha contato il controller, poi **sblocca** l'account.`,
+        hints: ['Get-ADUser con -Properties LockedOut,BadLogonCount, poi il cmdlet che sblocca.', `Unlock-ADAccount ${locked[0].sam}`],
+        state: (sh: Shell) => adOfSh(sh)?.users.find((u) => u.sam === locked[0].sam)?.locked === false,
+        solve: [`Get-ADUser ${locked[0].sam} -Properties LockedOut,BadLogonCount`, `Unlock-ADAccount ${locked[0].sam}`],
+        pc,
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-ad-time',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const min = c.r.int(6, 14);
+      const skew = min * 60 + c.r.int(1, 59);
+      const d = adPc(c, { meIdx: 0, skew });
+      const pc = pcOf(d.spec);
+      if (c.lv === 1)
+        return {
+          title: 'Di quanto',
+          prompt: `Le cartelle condivise danno l'errore 1398. Misura la differenza di orario con **DC01**: di quanti **secondi** (interi) è indietro il PC? Invia il numero con \`flag\`. Poi pensa: quanti minuti sono, rispetto ai 5 che Kerberos tollera?`,
+          hints: ['w32tm /stripchart verso DC01, con pochi campioni: il numero prima della virgola del primo campione.', 'w32tm /stripchart /computer:DC01 /samples:3 /dataonly'],
+          answer: [String(skew), `+${skew}`],
+          solve: ['w32tm /stripchart /computer:DC01 /samples:3 /dataonly'],
+          pc,
+          console: 'cmd',
+        };
+      return {
+        title: 'L\'ora del dominio',
+        prompt: `Il PC prende l'ora dal suo orologio interno ed è indietro di ${min} minuti: Kerberos rifiuta tutto. Fallo sincronizzare con il **dominio**${c.lv === 3 ? ', poi collega l\'unità del suo ufficio' : ''}.`,
+        hints: ['w32tm: prima la configurazione con la gerarchia del dominio e /update, poi la risincronizzazione.', 'w32tm /config /syncfromflags:domhier /update e w32tm /resync'],
+        state: (sh: Shell) => !!adOfSh(sh)?.synced && (c.lv < 3 || (osOfSh(sh)?.lan?.drives ?? []).some((x) => x.letter === `${d.users[0].dept![0]}:`)),
+        solve: ['w32tm /query /status', 'w32tm /config /syncfromflags:domhier /update', 'w32tm /resync', ...(c.lv === 3 ? [`net use ${d.users[0].dept![0]}: \\\\FS01\\${d.users[0].dept}`] : [])],
+        pc,
+        console: 'cmd',
+      };
+    },
+  },
+  {
+    id: 'w-ad-caller',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const d = adPc(c);
+      const u = c.r.pick(d.users.slice(0, 9));
+      const pc = pcOf(d.spec);
+      if (c.lv === 1)
+        return {
+          title: 'Il numero giusto',
+          prompt: `Chiama "${u.name}" da un numero sconosciuto e chiede una password nuova. Prima di richiamare, trova il **cellulare** registrato nel suo account (**${u.sam}**) e invialo con \`flag\`.`,
+          hints: ['Get-ADUser con il nome dell\'account e -Properties MobilePhone.', `Get-ADUser ${u.sam} -Properties MobilePhone`],
+          answer: [u.mobile!.toLowerCase(), u.mobile!.replace(/\s/g, ''), u.mobile!.replace(/^\+39\s*/, '').replace(/\s/g, '')],
+          solve: [`Get-ADUser ${u.sam} -Properties MobilePhone`],
+          pc,
+          console: 'ps',
+        };
+      if (c.lv === 3) Object.assign(u, { locked: true, bad: d.ad.policy.threshold });
+      return {
+        title: 'Il reset fatto bene',
+        prompt: `Hai richiamato **${u.name}** al numero in directory: è lei o lui, e ha dimenticato la password. Reimpostala e fai in modo che **debba cambiarla** al primo accesso${c.lv === 3 ? '. Attenzione: l\'account è anche bloccato' : ''}.`,
+        hints: ['Set-ADAccountPassword con -Reset, poi Set-ADUser con -ChangePasswordAtLogon $true' + (c.lv === 3 ? ', poi lo sblocco.' : '.'), `Set-ADAccountPassword ${u.sam} -Reset; Set-ADUser ${u.sam} -ChangePasswordAtLogon $true`],
+        state: (sh: Shell) => {
+          const ad = adOfSh(sh);
+          const x = ad?.users.find((y) => y.sam === u.sam);
+          return !!ad?.log.includes(`reset:${u.sam}`) && !!x?.mustChange && !x.locked;
+        },
+        solve: [`Set-ADAccountPassword ${u.sam} -Reset`, `Set-ADUser ${u.sam} -ChangePasswordAtLogon $true`, ...(c.lv === 3 ? [`Unlock-ADAccount ${u.sam}`] : [])],
+        pc,
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-ad-leaver',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const d = adPc(c);
+      const u = c.r.pick(d.users.slice(0, 9));
+      const ticket = c.r.int(1000, 9999);
+      const dis = d.ad.ous.find((o) => o.name === 'Disabilitati')!.dn;
+      const pc = pcOf(d.spec);
+      const steps = [`Disable-ADAccount ${u.sam}`, `Set-ADUser ${u.sam} -Description "Uscita 16/12/2045 - ticket ${ticket}"`, `Get-ADUser ${u.sam} | Move-ADObject -TargetPath "${dis}"`];
+      return {
+        title: 'Chi se ne va',
+        prompt:
+          c.lv === 1
+            ? `**${u.name}** (${u.sam}) ha lasciato l'azienda ieri. Chiudi il suo accesso, senza cancellare l'account.`
+            : `**${u.name}** (${u.sam}) ha lasciato l'azienda ieri, ticket ${ticket}. Disattiva l'account, scrivi nella descrizione uscita e ticket${c.lv === 3 ? ', e spostalo nella OU **Disabilitati**' : ''}.`,
+        hints: ['Disable-ADAccount; poi Set-ADUser -Description "..."; per lo spostamento Get-ADUser | Move-ADObject -TargetPath.', steps.slice(0, c.lv).join('; ')],
+        state: (sh: Shell) => {
+          const x = adOfSh(sh)?.users.find((y) => y.sam === u.sam);
+          return !!x && !x.enabled && (c.lv < 2 || (x.desc ?? '').includes(String(ticket))) && (c.lv < 3 || x.ou === dis);
+        },
+        solve: steps.slice(0, c.lv),
+        pc,
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-ad-inactive',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const d = adPc(c);
+      const n = c.r.int(2, 4);
+      const idle = d.users.slice(0, n);
+      idle.forEach((u, i) => Object.assign(u, { idle: 95 + i * 30, lastLogon: `1${i}/0${i + 5}/2045 17:00:00`, desc: i === 0 ? 'Consulenza terminata a giugno 2045' : 'In aspettativa fino a febbraio 2046' }));
+      const pc = pcOf(d.spec);
+      if (c.lv === 1)
+        return {
+          title: 'Gli account fermi',
+          prompt: `Quanti account **attivi** non entrano da almeno **90 giorni**? Invia il numero con \`flag\`.`,
+          hints: ['Search-ADAccount con -AccountInactive e -TimeSpan.', 'Search-ADAccount -AccountInactive -TimeSpan 90'],
+          answer: [String(n)],
+          solve: ['Search-ADAccount -AccountInactive -TimeSpan 90'],
+          pc,
+          console: 'ps',
+        };
+      return {
+        title: 'Quale segnalare',
+        prompt: `Tra gli account attivi fermi da almeno 90 giorni, uno solo è di una persona che **non tornerà**. Leggi le descrizioni e invia con \`flag\` il suo nome account.`,
+        hints: ['Search-ADAccount -AccountInactive -TimeSpan 90, poi Get-ADUser NOME -Properties Description per ognuno.', 'Search-ADAccount -AccountInactive -TimeSpan 90'],
+        answer: [idle[0].sam],
+        solve: ['Search-ADAccount -AccountInactive -TimeSpan 90', ...idle.map((u) => `Get-ADUser ${u.sam} -Properties Description`)],
+        pc,
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-ad-gpo',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const d = adPc(c, { meIdx: 0, pcInComputers: c.lv !== 1 || c.r.next() < 0.5 });
+      const me = d.users[0];
+      const dept = c.r.pick(AD_DEPTS.filter((x) => x !== me.dept));
+      // la persona è appena passata a un altro ufficio: l'account è nella OU nuova, il gruppo no
+      me.ou = me.ou.replace(`OU=${me.dept}`, `OU=${dept}`);
+      me.dept = dept;
+      d.ad.token = undefined;
+      d.ad.applied = undefined;
+      primeAd(d.ad, d.spec.hostname);
+      const gpo = `Unità ${dept[0]}: ${dept}`;
+      const pc = pcOf(d.spec);
+      const host = d.spec.hostname;
+      if (c.lv === 1)
+        return {
+          title: 'La GPO filtrata',
+          prompt: `${me.name} è passato all'ufficio ${dept} e non vede la sua unità di rete. Nel riepilogo dei criteri, quale GPO **utente** risulta filtrata? Invia il nome con \`flag\`.`,
+          hints: ['Il riepilogo dei criteri di gruppo, parte IMPOSTAZIONI UTENTE.', 'gpresult /r'],
+          answer: [gpo.toLowerCase()],
+          solve: ['gpresult /r'],
+          pc,
+          console: 'ps',
+        };
+      if (c.lv === 2)
+        return {
+          title: 'Dove sta il PC',
+          prompt: `Su questo PC non arriva la GPO "Sicurezza PC". In quale contenitore si trova il computer? Leggi il suo DistinguishedName e invia con \`flag\` il nome del contenitore (quello subito dopo il nome del PC).`,
+          hints: ['Get-ADComputer con il nome del PC: guarda la parte dopo CN=NOME,', `Get-ADComputer ${host}`],
+          answer: ['computers', 'cn=computers'],
+          solve: [`Get-ADComputer ${host}`],
+          pc,
+          console: 'ps',
+        };
+      return {
+        title: 'Tutto al suo posto',
+        prompt: `${me.name} (${me.sam}) è passato all'ufficio **${dept}**: il responsabile chiede di dargli l'accesso. Il suo PC, appena consegnato, è ancora nel contenitore predefinito. Sistema gruppo e posizione del PC, riapplica i criteri e fai in modo che l'unità **${dept[0]}:** compaia.`,
+        hints: ['Add-ADGroupMember; Get-ADComputer | Move-ADObject -TargetPath sulla OU PC; gpupdate /force; poi un nuovo accesso.', `Add-ADGroupMember -Identity ${dept} -Members ${me.sam}; logoff`],
+        state: (sh: Shell) => {
+          const ad = adOfSh(sh);
+          return !!ad?.computers.find((x) => x.name === host && x.ou === d.ouPc) && (osOfSh(sh)?.lan?.drives ?? []).some((x) => x.letter === `${dept[0]}:`);
+        },
+        solve: [`Add-ADGroupMember -Identity ${dept} -Members ${me.sam}`, `Get-ADComputer ${host} | Move-ADObject -TargetPath "${d.ouPc}"`, 'gpupdate /force', 'logoff', 'net use'],
+        pc,
+        console: 'ps',
+      };
+    },
+  },
+];
+
 export const STORIES_WIN: Record<string, string[]> = {
+  'w-ad-lock': [`@ilse: Un account bloccato è un ticket. Tanti account bloccati insieme sono una domanda: chi sta provando?`, `@ilse: Prima la causa, poi lo sblocco. Il 4740 del controller dice da dove arrivano i tentativi.`],
+  'w-ad-time': [`@ilse: Errore 1398: prima di toccare i permessi, guarda l'orologio. Kerberos tollera cinque minuti.`, `@teo: L'ora giusta non si scrive a mano: si prende dal dominio.`],
+  'w-ad-caller': [`@ilse: La voce può essere quella giusta. Il numero lo controlli tu, nella directory.`, `@ilse: Password temporanea, da cambiare al primo accesso. Tu non la devi ricordare.`],
+  'w-ad-leaver': [`@ilse: Chi se ne va si disattiva, non si cancella. E chi legge l'account tra sei mesi deve capire perché.`, `@teo: Gli account dimenticati aperti sono le porte preferite di chi entra senza bussare.`],
+  'w-ad-inactive': [`@ilse: Inattivo non vuol dire da chiudere. Leggi, chiedi, poi segnala.`, `@teo: Uno stage finito a giugno e un account ancora acceso: succede più spesso di quanto credi.`],
+  'w-ad-gpo': [`@ilse: Le regole arrivano dove sono collegate. Un PC nel posto sbagliato non riceve niente.`, `@ilse: Il gruppo aggiunto vale al prossimo accesso: il token si rifà solo lì.`],
   'w-hotfix': [`@teo: "Si aggiorna da solo." Forse. La data dell'ultimo aggiornamento non ha opinioni.`, `@ilse: Un PC indietro di mesi è un PC con i buchi documentati. Prima di tutto, guarda la data.`],
   'w-wu': [`@teo: Il servizio di Windows Update spento da una guida trovata online. Lo rimettiamo com'era, e aggiorniamo.`, `@ilse: Installato non basta: finché non riavvii, l'aggiornamento è a metà.`],
   'w-win11': [`@ilse: "Non compatibile" non vuol dire niente. Trova cosa manca: alcune cose si accendono, altre no.`, `@teo: TPM, firmware, Secure Boot. Uno alla volta, e si sa cosa dire al cliente.`],

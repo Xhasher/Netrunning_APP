@@ -13,6 +13,7 @@ import type { WinDevice, WinHealth } from './winfix';
 import './winfix';
 import type { WinMaint } from './winmaint';
 import './winmaint';
+import { installAd, type AdState } from './winad';
 import { RIGHTS, aceText, aclOf, grant, removeWho, resolveWho, sharesOf, shortWho, stopInheritance, type Right } from './winacl';
 
 // ---------------------------------------------------------------- dati del PC
@@ -78,6 +79,8 @@ export interface WinOs {
   health?: WinHealth;
   /** manutenzione: aggiornamenti, firmware e TPM, app, volumi, BitLocker, backup (vedi winmaint.ts) */
   maint?: WinMaint;
+  /** il dominio Active Directory visto da questo PC (vedi winad.ts) */
+  ad?: AdState;
   /** nomi che il DNS risolve, e gli host che rispondono al ping (con i millisecondi) */
   dnsNames?: Record<string, string>;
   replies?: Record<string, number>;
@@ -813,13 +816,21 @@ function expandVars(sh: Shell, s: string): string {
     os: 'Windows_NT',
     processor_architecture: 'AMD64',
     temp: psPath(sh, `${sh.home}/AppData/Local/Temp`),
-    userdomain: os && os.domain !== 'WORKGROUP' ? os.domain.split('.')[0].toUpperCase() : sh.host,
+    userdomain: os?.ad ? os.ad.netbios : os && os.domain !== 'WORKGROUP' ? os.domain.split('.')[0].toUpperCase() : sh.host,
+    logonserver: os?.ad ? `\\\\${os.ad.dc}` : `\\\\${sh.host}`,
+    ...(os?.ad ? { userdnsdomain: os.ad.dns.toUpperCase() } : {}),
     cd: psPath(sh),
   };
   return s.replace(/%([a-z_]+)%/gi, (m, k: string) => v[k.toLowerCase()] ?? m);
 }
 
 const CMD_HELP: Record<string, string> = {
+  gpresult: 'Mostra quali criteri di gruppo (GPO) valgono per il computer e per l\'utente, e quali sono filtrati. /r riepilogo, /scope user o computer.',
+  gpupdate: 'Riapplica subito i criteri di gruppo invece di aspettare 90 minuti. /force li riapplica tutti.',
+  nltest: 'Prove sul dominio: /dsgetdc:DOMINIO trova il controller di dominio, /sc_query:DOMINIO controlla il canale sicuro.',
+  w32tm: 'Servizio Ora di Windows: /query /status, /stripchart /computer:DC01 /samples:3, /config /syncfromflags:domhier /update, /resync.',
+  klist: 'Mostra i ticket Kerberos dell\'utente; klist purge li cancella (Windows ne chiede di nuovi).',
+  logoff: 'Disconnette l\'utente (come shutdown /l). Al nuovo accesso il token riceve i gruppi aggiornati.',
   cleanmgr: 'Pulizia disco: file temporanei, Cestino, vecchi file di Windows Update. /d C: /verylowdisk pulisce con le scelte predefinite.',
   'manage-bde': 'BitLocker: -status mostra lo stato, -on C: -RecoveryPassword cifra il disco, -protectors -get C: mostra la chiave di ripristino.',
   mbr2gpt: 'Converte il disco di Windows da MBR a GPT senza cancellare i dati: /validate per controllare, /convert per farlo (/allowFullOS da Windows acceso).',
@@ -1506,3 +1517,6 @@ Object.assign(COMMANDS, {
     return 127;
   },
 });
+
+// Active Directory estende net, whoami e shutdown, che sono definiti qui sopra.
+installAd();

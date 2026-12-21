@@ -208,6 +208,14 @@ export const ENGLISH: Record<string, EnTerm[]> = {
     ['not responding', 'bloccato, non risponde', 'The application is not responding and must be closed.'],
     ['end of support', 'la fine del supporto, niente più aggiornamenti', 'Windows 10 reached end of support in October 2025.'],
   ],
+  chW7: [
+    ['domain controller', 'il controller di dominio', 'The client could not contact a domain controller for the domain.'],
+    ['account lockout', 'il blocco dell\'account', 'The account lockout threshold is 5 invalid logon attempts.'],
+    ['password reset', 'la reimpostazione della password', 'Verify the caller\'s identity before any password reset.'],
+    ['clock skew', 'la differenza tra gli orologi', 'Kerberos fails when the clock skew exceeds five minutes.'],
+    ['group policy', 'i criteri di gruppo', 'Run gpupdate /force to apply the new group policy.'],
+    ['security filtering', 'il filtro di sicurezza', 'The GPO was denied because of security filtering.'],
+  ],
   chW6: [
     ['cumulative update', 'l\'aggiornamento cumulativo del mese', 'Install the latest cumulative update and restart.'],
     ['pending restart', 'un riavvio in sospeso', 'The update is installed, pending restart.'],
