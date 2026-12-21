@@ -183,6 +183,103 @@ Un nome che finisce con **$** indica una condivisione **nascosta**: non compare 
       'Il $ nasconde la condivisione dall\'elenco, non la protegge.',
     ],
   },
+  chW9: {
+    epigraph: 'Un computer non si arrabbia, non ha fretta e non ha un\'udienza alle undici. Le persone sì. Il supporto è il mestiere di aggiustare i computer per le persone, e la seconda metà della frase è la più difficile.',
+    sections: [
+      {
+        title: 'Il ticket, le priorità e lo SLA',
+        text: `Ogni richiesta di aiuto diventa un **ticket**: chi chiede, cosa non va, cosa è stato fatto, come è finita. Serve a non perdere niente, a ricordare, a misurare. Gli strumenti più diffusi sono siti web (ServiceNow, Jira Service Management e altri); all'Officina è il modulo LumenDesk, con \`Get-Ticket\` e \`Set-Ticket\`.
+
+Un **incidente** è qualcosa che funzionava e adesso no; una **richiesta di servizio** è una cosa nuova (un programma, un accesso, un PC per chi arriva), di solito con un'approvazione.
+
+La **priorità** si calcola da due domande. **Impatto**: quanto lavoro è fermo, quante persone. **Urgenza**: quanto in fretta peggiora, c'è una scadenza. Alto con alta fa **P1**, basso con bassa **P4**: è il **triage**, come al pronto soccorso. Il tono del messaggio non conta: conta quello che c'è scritto dentro.
+
+Ogni priorità ha i suoi tempi nello **SLA**, il contratto con il cliente: **prima risposta** (l'utente sa che qualcuno sta lavorando) e **risoluzione**. \`Get-Ticket | Sort-Object DueMin\` mette in cima chi scade prima. Un ticket si **prende in carico** con lo stato InProgress e il proprio nome: un ticket di tutti è un ticket di nessuno. Gli stati fanno sempre lo stesso giro: New, InProgress, OnHold, Resolved.`,
+        street: "Lunedì alla Officina Lumen il P2 della Logistica Dama ha superato la sua prima risposta mentre era ancora \"da valutare\": nessuno l'aveva letto. Da quel giorno la prima cosa che fa chi apre l'help desk è Get-Ticket | Sort-Object DueMin, prima ancora del caffè.",
+        real: "Il modo di lavorare per incidenti, richieste e problemi viene da ITIL, la raccolta di buone pratiche per i servizi IT più usata al mondo. La matrice impatto per urgenza e i tempi di risposta per priorità sono nei contratti di quasi tutti i servizi di assistenza.",
+      },
+      {
+        title: 'Le persone dall\'altra parte',
+        text: `Dall'altra parte c'è una persona che non riesce a lavorare. Vuole sapere che è stata ascoltata, cosa succede adesso e quando. Con chi è arrabbiato: **non discutere**, non prenderla sul personale, **niente colpe** e niente promesse impossibili. Prima di rispondere si legge la storia: \`Get-Ticket -Caller Nome\`.
+
+Una buona **prima risposta**: il nome e un saluto; riconoscere il problema e quanto pesa; cosa hai capito, con le sue parole; cosa succede adesso; **quando** lo risenti (un orario, non "appena possibile"); cosa può fare intanto. E **niente gergo**: "il computer si scalda troppo e si spegne per proteggersi" lo capisce chiunque.
+
+Le **domande aperte** fanno raccontare ("cosa stava facendo quando...?"), quelle **chiuse** confermano un'ipotesi (sì o no). Prima di collegarsi a un PC si chiede il **permesso**, e si guarda solo quello che serve: è la **riservatezza**. Durante un intervento l'attenzione è del cliente: puntualità, niente telefonate personali, un linguaggio adatto.
+
+Quello che scopri va in una **nota di lavoro** (\`Add-TicketNote\`): fatti, non opinioni, e un'ipotesi. Se manca un'informazione che solo l'utente ha, si chiede e si mette il ticket **OnHold**: l'orologio dello SLA si ferma, ma solo quando aspetti davvero qualcosa che non dipende da te.`,
+        street: "Aldo Marchi aveva scritto in maiuscolo, per la terza volta. La risposta di due righe con un orario, \"alle 15 passa un tecnico\", ha fatto più di tre riavvii. Alle 15 il tecnico ha trovato il PC contro il termosifone, con la ventola piena di polvere.",
+        real: "Le prove CompTIA A+ dedicano un obiettivo intero alla comunicazione e alla professionalità: linguaggio adatto, niente gergo, ascolto attivo, puntualità, riservatezza, gestione dei clienti difficili. Nelle aziende la soddisfazione degli utenti dopo ogni ticket è uno dei numeri che si misurano di più.",
+      },
+      {
+        title: 'Documentare: chiusure, base di conoscenza e problemi',
+        text: `Un ticket chiuso con "sistemato" è un ticket che tornerà. Una **chiusura** che serve ha la **causa** (perché è successo), la **soluzione** (cosa hai fatto, con i comandi) e la **verifica** (come sai che adesso funziona). E prima di chiudere, l'utente riceve una risposta in parole semplici, con cosa fare se il problema torna. \`Close-Ticket -Id N -Cause "..." -Solution "..."\`.
+
+Nel ticket non vanno mai le **password**: lo leggono in tanti e resta per anni. Se un utente te la dice, la fai cambiare.
+
+La **base di conoscenza** raccoglie gli articoli sui problemi già risolti: sintomo, causa, soluzione, verifica. \`Search-KB\` cerca (i codici d'errore sono le parole migliori), \`Get-KBArticle\` legge, \`New-KBArticle\` scrive. Il titolo di un articolo dice il **sintomo** con le parole dell'utente, non il nome tecnico.
+
+Quando lo stesso guasto torna, dietro gli **incidenti** c'è un **problema**: una causa comune. \`Get-Ticket -State Resolved | Group-Object Category\` mostra dove si concentrano.
+
+Ogni modifica importante passa dalla **gestione delle modifiche**: cosa si cambia, perché, chi approva, quando, e il **piano di rollback** se va male. Anche l'**inventario** (che PC, di chi, con che garanzia) fa parte della documentazione.`,
+        street: "Cinque ticket in un mese, tutti \"non stampa da un solo PC\". Nessuno li aveva mai messi in fila. Dopo l'articolo scritto mercoledì, il venerdì la stampa di Mario Rossi è ripartita in due minuti, dal server, senza andare in magazzino.",
+        real: "Molte aziende misurano la percentuale di ticket risolti al primo contatto, e una base di conoscenza ben scritta è il modo più semplice per alzarla. ITIL distingue la gestione degli incidenti (ripristinare il servizio) dalla gestione dei problemi (trovare la causa perché non succeda più).",
+      },
+      {
+        title: 'Escalation, fornitori e il Mac',
+        text: `L'help desk lavora a **livelli**: il primo (L1) risponde a tutti e risolve i casi comuni; il secondo (L2: sistemisti, rete, sicurezza) i casi più difficili o con permessi speciali; il terzo e i **fornitori** quello che riguarda il prodotto e la garanzia. Passare il caso sopra è l'**escalation**, e non è una sconfitta.
+
+Si passa quando serve un permesso che non hai, quando c'è un sospetto di **attacco** (subito, senza toccare le prove), quando il pezzo è in **garanzia**, quando lo SLA sta per scadere e da solo non ce la fai. \`Move-Ticket -Id N -Group Sicurezza -Note "..."\`. La **nota** dice cosa succede, cosa hai già fatto e con quale risultato, chi è l'utente: chi la riceve riparte da lì. E l'utente va avvisato.
+
+Per il fornitore servono modello, **numero di serie**, data di acquisto e sintomo. Prima di spedire un PC si salvano i dati, e se possibile si offre un portatile sostitutivo.
+
+Sul **Mac** le idee sono le stesse, cambiano i nomi: **Finder** (Esplora file), **Impostazioni di Sistema** (con l'Aggiornamento Software), **Spotlight** (Cmd+Spazio), **Monitoraggio Attività** (Gestione attività), **Utility Disco**, **Time Machine** (il backup automatico), **FileVault** (la cifratura, come BitLocker), **Portachiavi** (le password), il **Terminale** con i comandi che conosci dai capitoli Linux.`,
+        street: "L'allarme delle tre di notte su PC-ORSA-07 è arrivato alla sicurezza con una nota di quattro righe: account, orari, computer, \"non ho sbloccato niente\". Dieci minuti dopo il PC era isolato. Il tecnico di primo livello non ha risolto niente, ed è stato il lavoro più importante della giornata.",
+        real: "Nei centri di assistenza si distingue l'escalation funzionale (a chi ha le competenze) da quella gerarchica (a chi ha l'autorità di decidere). Le prove CompTIA A+ chiedono di conoscere anche gli strumenti di base di macOS, perché in molti uffici i Mac convivono con i PC Windows.",
+      },
+      {
+        title: 'Il turno: il metodo e i no',
+        text: `Un turno da soli segue lo stesso metodo per ogni ticket: **ordina** la coda per scadenza; **leggi** tutto, anche la storia; **capisci la causa** prima di toccare; **risolvi**; **verifica**; **rispondi** all'utente; **chiudi** con causa, soluzione e verifica.
+
+Non tutte le richieste si eseguono. I **permessi** li decide il responsabile, non chi li chiede e non il tecnico: è il minimo privilegio. Le richieste che toccano la **privacy** (controllare un dipendente, leggere la posta di un altro) hanno regole precise, e vanno passate a chi decide. La risposta giusta è un **no gentile** con il perché e la strada per arrivarci: "serve l'approvazione del tuo responsabile, le ho scritto io".
+
+A fine turno si fa il conto: risolti, aperti, in attesa (\`Get-Ticket -State Resolved | Measure-Object\`). Il numero serve per il rapporto della settimana: se metà dei ticket parla della stessa cosa, il problema non sono i ticket.`,
+        street: "Piero Neri, autista, voleva entrare nel gruppo Amministrazione \"per i suoi giri\". Il comando era una riga. La risposta di Laura Ferri, un'ora dopo: \"Gli servono solo gli indirizzi di consegna\". Con quella riga eseguita, un autista avrebbe visto i fatturati di tutti i clienti della Logistica Dama.",
+        real: "In Italia il controllo a distanza dei lavoratori è regolato dallo Statuto dei lavoratori (articolo 4) e dal GDPR: non si può fare di nascosto. Nei servizi di assistenza i rapporti periodici al cliente, con i numeri dei ticket e i problemi ricorrenti, fanno parte del contratto.",
+      },
+    ],
+    mistakes: [
+      'Dare la priorità a chi grida di più invece che a impatto e urgenza.',
+      'Lasciare i ticket "da valutare": le scadenze non si vedono, ma passano.',
+      'Rispondere con il gergo: driver, servizio, DNS, firmware.',
+      'Scrivere "appena possibile" invece di un orario.',
+      'Cercare il colpevole nella risposta all\'utente.',
+      'Chiudere con "sistemato", senza causa, passi e verifica.',
+      'Chiudere un ticket senza dirlo all\'utente.',
+      'Scrivere una password in una nota.',
+      'Mettere un ticket OnHold solo per non farlo scadere.',
+      'Sbloccare account bloccati in massa durante un sospetto attacco.',
+      'Passare un caso con una nota di una riga.',
+      'Aprire un portatile in garanzia.',
+      'Dare un permesso perché "tanto è un comando".',
+    ],
+    remember: [
+      'Ticket: chi, cosa, cosa è stato fatto, come è finita. Incidente = rotto; richiesta = cosa nuova.',
+      'Priorità = impatto × urgenza. Alto+alta = P1, basso+bassa = P4.',
+      'SLA: prima risposta e risoluzione. Get-Ticket | Sort-Object DueMin.',
+      'Stati: New, InProgress, OnHold (orologio fermo, solo se aspetti l\'utente), Resolved.',
+      'Prima risposta: nome, riconosci, cosa hai capito, cosa succede, quando, cosa fare intanto.',
+      'Niente gergo, niente colpe, niente promesse impossibili.',
+      'Domande aperte per capire, chiuse per confermare. Permesso prima di collegarti.',
+      'Nota di lavoro: fatti, non opinioni. Mai password.',
+      'Chiusura: causa, soluzione con i passi, verifica. Prima la risposta all\'utente.',
+      'Base di conoscenza: Search-KB (codici d\'errore), titolo = sintomo.',
+      'Incidenti che si ripetono = un problema: Group-Object Category.',
+      'Modifiche: approvazione, piano di rollback, avvisi.',
+      'Escalation: permessi, sicurezza, garanzia, SLA. Nota completa e utente avvisato.',
+      'Mac: Finder, Impostazioni di Sistema, Spotlight, Monitoraggio Attività, Time Machine, FileVault, Portachiavi.',
+      'I permessi li decide il responsabile. Un no gentile, con il perché e la strada.',
+    ],
+  },
   chW8: {
     epigraph: 'Un PC rotto ferma una persona. Un server rotto ferma un ufficio intero. E un server senza regole non si rompe: lavora per qualcun altro, in silenzio, finché qualcuno non guarda.',
     sections: [

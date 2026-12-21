@@ -740,6 +740,4 @@ shutdown /r /t 0
 };
 
 /** I capitoli in arrivo della campagna di supporto IT. */
-export const PLANNED_IT: PlannedChapter[] = [
-  { code: 'W9', title: 'Una settimana al supporto', subtitle: 'Il finale della campagna', topics: ['ticket, priorità e tempi di risposta', 'comunicare con l\'utente', 'documentare e passare il caso al livello superiore'] },
-];
+export const PLANNED_IT: PlannedChapter[] = [];

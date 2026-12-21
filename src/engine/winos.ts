@@ -15,7 +15,9 @@ import type { WinMaint } from './winmaint';
 import './winmaint';
 import { installAd, type AdState } from './winad';
 import type { Defender, SrvState } from './winsrv';
+import type { DeskState } from './windesk';
 import './winsrv';
+import './windesk';
 import { RIGHTS, aceText, aclOf, grant, removeWho, resolveWho, sharesOf, shortWho, stopInheritance, type Right } from './winacl';
 
 // ---------------------------------------------------------------- dati del PC
@@ -87,6 +89,8 @@ export interface WinOs {
   srv?: SrvState;
   /** Microsoft Defender (vedi winsrv.ts); se manca, un Defender sano */
   defender?: Defender;
+  /** il gestionale dei ticket dell'help desk (vedi windesk.ts) */
+  desk?: DeskState;
   /** nomi che il DNS risolve, e gli host che rispondono al ping (con i millisecondi) */
   dnsNames?: Record<string, string>;
   replies?: Record<string, number>;

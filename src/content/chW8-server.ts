@@ -188,7 +188,7 @@ Write-Output "Backup notturno completato"
 `;
 
 /** Il server di Logistica Dama. Ogni missione ne riceve uno nuovo, con i ritocchi della sua storia. */
-function srv01(tweak: (os: WinOs) => void = () => {}): ReturnType<typeof makePc> {
+export function srv01(tweak: (os: WinOs) => void = () => {}): ReturnType<typeof makePc> {
   const ad = dama();
   const srv: SrvState = {
     features: [

@@ -9,6 +9,7 @@ import type { WinSystem } from '../engine/pwsh';
 import type { ShellEvent } from '../engine/types';
 import type { Markup } from '../game/types';
 import { GW1, GW2, GW3, GW4, GW5, GW6, GW7, GW8, STORIES_WIN } from './drills-win';
+import { GW9, STORIES_W9 } from './drills-w9';
 
 export type Level = 1 | 2 | 3;
 
@@ -1163,6 +1164,7 @@ export const REPAIRS: Gen[] = [
 
 export const STORIES: Record<string, string[]> = {
   ...STORIES_WIN,
+  ...STORIES_W9,
   'rip-cartella': [`@mama: Il backup non funziona da tre giorni. Luca è in ferie, di nuovo.`, `@nyx: Un backup che fallisce in silenzio è un disastro che aspetta. Leggi l'errore, è tutto lì.`],
   'rip-posto': [`@mama: Il sito dice "pagina non trovata"! Ieri andava.`, `@nyx: Qualcuno ha spostato un file nel posto sbagliato. Il log del server ti dice dove lo cerca.`],
   'rip-eseguibile': [`@rook: Il lavoro di pulizia notturno non gira più. Il log dice una sola cosa.`, `@nyx: "Permission denied" su uno script: lo conosci già.`],
@@ -1402,6 +1404,7 @@ export const GENERATORS: Record<string, Gen[]> = {
   chW6: GW6,
   chW7: GW7,
   chW8: GW8,
+  chW9: GW9,
 };
 
 export const LEVELS: Record<Level, { name: string; count: number; hints: 'free' | 'cost' | 'none'; xp: number }> = {

@@ -208,6 +208,14 @@ export const ENGLISH: Record<string, EnTerm[]> = {
     ['not responding', 'bloccato, non risponde', 'The application is not responding and must be closed.'],
     ['end of support', 'la fine del supporto, niente più aggiornamenti', 'Windows 10 reached end of support in October 2025.'],
   ],
+  chW9: [
+    ['priority', 'la priorità (P1-P4)', 'Set the priority from impact and urgency, not from the tone of the email.'],
+    ['first response', 'la prima risposta all\'utente', 'The SLA requires a first response within 15 minutes for P1.'],
+    ['on hold', 'in attesa (l\'orologio dello SLA si ferma)', 'The ticket is on hold, waiting for the user\'s reply.'],
+    ['knowledge base', 'la base di conoscenza', 'Search the knowledge base before starting from scratch.'],
+    ['root cause', 'la causa vera, all\'origine del guasto', 'Write the root cause and the steps in the resolution notes.'],
+    ['to escalate', 'passare il caso al livello superiore', 'Escalate to the security team and do not unlock the accounts.'],
+  ],
   chW8: [
     ['scope', 'l\'ambito DHCP, la fila di indirizzi da prestare', 'The DHCP scope is full: no free addresses left.'],
     ['DNS record', 'il record DNS, una riga che lega un nome a un dato', 'Remove the stale DNS record before adding the new one.'],

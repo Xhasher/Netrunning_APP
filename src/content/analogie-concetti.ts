@@ -232,6 +232,17 @@ export const ANALOGIE_CONCETTI: Record<string, string> = {
   'modalità provvisoria': 'È aprire il negozio con le luci di emergenza e la porta socchiusa: niente vetrina, niente musica, niente clienti, ma puoi entrare a sistemare quello che si è rotto.',
   'Registro di sistema': 'È lo schedario dell\'ufficio con migliaia di cartelline: ogni programma ci tiene le sue istruzioni. Togliere la cartellina giusta sistema un problema; togliere il cassetto intero ne crea dieci.',
   'prenotazione DHCP': 'È il posto auto con il nome scritto sopra: ogni mattina trovi lo stesso stallo, e chi ti cerca sa dove andare.',
+  'richiesta di servizio': 'Al ristorante, un incidente è il piatto arrivato freddo; una richiesta è chiedere il menù dei dolci. Tutti e due vanno serviti, ma il primo ha più fretta.',
+  'prima risposta': 'È il cameriere che passa e dice "arrivo subito" quando il locale è pieno: il piatto non c\'è ancora, ma sai che qualcuno ti ha visto e non te ne vai.',
+  'base di conoscenza': 'È il ricettario di famiglia: la nonna non c\'è, ma la torta viene uguale. Ogni guasto risolto e scritto bene è una ricetta in più per chi viene dopo.',
+  'gestione dei problemi': 'Se il secchio sotto il soffitto si riempie ogni volta che piove, svuotarlo è gestire l\'incidente. Salire sul tetto a cercare la tegola rotta è gestire il problema.',
+  ITIL: 'È il manuale di cucina dei ristoranti grandi: non dice cosa cucinare, ma come si organizza la brigata, chi prende gli ordini, come si passa un piatto e cosa si fa se brucia.',
+  'nota di lavoro': 'È il foglio del passaggio di consegne tra infermieri a fine turno: cosa è successo, cosa è stato fatto, cosa tenere d\'occhio. Chi arriva dopo parte da lì, non da zero.',
+  'domanda aperta': 'È il medico che chiede "mi racconti come sta" prima di "le fa male qui?". La prima fa uscire i dettagli che non sapevi di dover cercare, la seconda li conferma.',
+  macOS: 'È la stessa città con i cartelli in un\'altra lingua: ci sono le stesse strade, gli stessi negozi e gli stessi uffici, solo con nomi diversi. Una volta capito il trucco, ti orienti.',
+  'Time Machine': 'È un fotografo che passa ogni ora e fotografa la tua scrivania. Se un giorno perdi un foglio, sfogli le foto e lo ritrovi com\'era a quell\'ora.',
+  FileVault: 'È la cassaforte con dentro tutto il disco: chi ruba il Mac spento si porta via un blocco di metallo che non si apre. La chiave di ripristino è la combinazione di riserva.',
+  Portachiavi: 'È il mazzo di chiavi del portiere, chiuso in un cassetto che si apre con la tua password: tiene le chiavi di tutti i siti e le reti al posto tuo.',
   build: 'È il numero di serie della ricetta: due torte con lo stesso nome possono avere ingredienti diversi. Il numero di build dice esattamente quale versione di Windows hai, con quali aggiornamenti dentro.',
 };
 
