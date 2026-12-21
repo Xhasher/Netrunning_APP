@@ -183,6 +183,70 @@ Un nome che finisce con **$** indica una condivisione **nascosta**: non compare 
       'Il $ nasconde la condivisione dall\'elenco, non la protegge.',
     ],
   },
+  chW5: {
+    epigraph: 'Ogni PC che smette di funzionare ha una storia: qualcosa è cambiato, e Windows l\'ha scritto da qualche parte. Il tecnico non indovina: legge, fa un\'ipotesi, la verifica, e solo allora tocca.',
+    sections: [
+      {
+        title: 'Il metodo e la schermata blu',
+        text: `Il supporto segue sempre **sei passi**: identificare il problema (domande, registri, copia dei dati), formulare un'ipotesi sulla causa più probabile, verificarla, fare un piano e applicarlo, controllare che tutto funzioni e prevenire che ricapiti, documentare. Saltare il terzo passo è il modo più comune di "riparare" la cosa sbagliata.
+
+La **schermata blu** è l'arresto di emergenza del kernel: Windows trova un errore troppo grave, salva un file di dump e riparte. Due cose da leggere: il **codice di arresto** (DRIVER_IRQL_NOT_LESS_OR_EQUAL, MEMORY_MANAGEMENT, CRITICAL_PROCESS_DIED, INACCESSIBLE_BOOT_DEVICE...) e, quando c'è, il file indicato da "Operazione non riuscita". I file \`.sys\` sono quasi sempre driver.
+
+Il **Registro eventi**, registro System, conserva la storia: l'evento **41 di Kernel-Power** dice solo che il PC si è spento male, all'accensione successiva; l'evento **1001** accanto porta il codice di arresto; l'**Id 19 di WindowsUpdateClient** dice cosa ha installato Windows Update. \`Get-WinEvent -FilterHashtable @{LogName='System'; Id=41}\` filtra per numero, con \`Level=1\` solo i critici, con \`ProviderName\` per fonte. **Monitoraggio affidabilità** (\`perfmon /rel\`) mette tutto in fila giorno per giorno.`,
+        street: "Alla Ferramenta Ferri il primo tecnico aveva cambiato l'alimentatore, perché \"Kernel-Power vuol dire corrente\". Le schermate blu sono continuate. Teo ha letto il 1001 accanto, il giorno prima ha trovato un driver Wi-Fi nuovo, e ha chiuso il ticket in mezz'ora.",
+        real: "La metodologia in sei passi è un obiettivo d'esame di CompTIA A+. Per l'analisi dei file di dump i tecnici usano WinDbg di Microsoft: il comando !analyze -v indica il modulo più probabile.",
+      },
+      {
+        title: 'Driver e punti di ripristino',
+        text: `**Gestione dispositivi** (\`devmgmt.msc\`) mostra l'hardware per categoria: il **triangolo giallo** indica un problema, con un codice (10: non si avvia; 28: driver non installato; 43: fermato da Windows), la freccia in giù un dispositivo disattivato. \`Get-PnpDevice -Status Error\` mostra solo i dispositivi con un problema.
+
+Per un driver nuovo che fa danni si va dal più leggero al più pesante: **Ripristina driver** (Proprietà, scheda Driver), poi il **punto di ripristino**, poi la disinstallazione del dispositivo, e solo alla fine la reinstallazione di Windows. Un punto di ripristino riporta indietro driver, programmi, Registro e impostazioni; **non tocca i documenti**, e per questo non è un backup.
+
+\`Get-ComputerRestorePoint\` elenca i punti con il numero (SequenceNumber); \`Restore-Computer -RestorePoint N\` torna a quel momento. Prima di una modifica rischiosa si crea un punto con \`Checkpoint-Computer -Description "..."\`. Se la **Protezione del sistema** è spenta non esistono punti: si attiva con \`Enable-ComputerRestore -Drive "C:\\"\`.`,
+        street: "Gino della ferramenta ha chiesto a Teo se il ripristino gli avrebbe cancellato le fatture di novembre. Teo gli ha mostrato che il punto 37 era del 26/11 e che i documenti non si toccano. Gino ha detto di sì, ma ha voluto lo stesso la chiavetta con la copia.",
+        real: "Windows crea da solo un punto di ripristino prima di installare un driver o un aggiornamento importante, se la protezione è attiva. Su molti PC nuovi è spenta: attivarla è tra le prime cose che si fanno quando si prepara un PC per un cliente.",
+      },
+      {
+        title: 'File di sistema e disco',
+        text: `I **file di sistema** si rovinano per un aggiornamento interrotto, un disco con settori difettosi o un malware. I sintomi: menu Start che non si apre, Impostazioni che si chiudono, errori di file mancanti. \`sfc /scannow\`, da un prompt come amministratore, confronta i file protetti con le copie buone e li sostituisce.
+
+Le copie buone stanno nell'**archivio dei componenti** (\`C:\\Windows\\WinSxS\`). Se è rovinato anche lui, sfc "non riesce a correggerne alcuni". Allora si usa \`DISM /Online /Cleanup-Image\` con \`/CheckHealth\` (veloce), \`/ScanHealth\` (completo) o \`/RestoreHealth\` (ripara scaricando da Windows Update). L'ordine è sempre **prima DISM, poi sfc**.
+
+\`chkdsk C:\` controlla il file system **senza toccare niente**. \`chkdsk C: /f\` corregge gli errori, \`/r\` cerca anche i settori danneggiati. Il disco di Windows è in uso, quindi la correzione viene **programmata al riavvio**: il risultato finisce nel registro Applicazione, fonte Wininit, Id 1001. Settori danneggiati che aumentano vogliono dire un disco che muore: copia dei dati e disco nuovo.`,
+        street: "Alla Tabaccheria Neri un blackout durante un aggiornamento aveva rovinato file, magazzino dei ricambi e indice del disco. DISM, sfc e chkdsk, in quest'ordine, e un riavvio. Poi Teo ha lasciato in negozio il preventivo per un gruppo di continuità.",
+        real: "sfc scrive il dettaglio di ogni file controllato nel file `CBS.log`, nella cartella dei log di Windows. DISM /RestoreHealth può usare anche un'immagine di Windows locale, con l'opzione /Source, quando il PC non raggiunge Windows Update.",
+      },
+      {
+        title: 'Avvio, modalità provvisoria e Registro',
+        text: `La **modalità provvisoria** avvia Windows con il minimo: driver e servizi di Microsoft, niente programmi all'avvio, niente driver di altri produttori. Esiste minima, con rete e con prompt dei comandi. Ci si entra da **Maiusc + Riavvia** (l'ambiente di ripristino, WinRE: Risoluzione dei problemi, Opzioni avanzate, Impostazioni di avvio), da \`msconfig\` (scheda Avvio, Avvio sicuro) o con \`bcdedit /set {current} safeboot minimal\`. Con bcdedit e msconfig **ogni** riavvio resta in provvisoria finché non si toglie l'opzione: \`bcdedit /deletevalue {current} safeboot\`.
+
+Molti programmi partono con Windows perché sono scritti nel **Registro di sistema**, nelle chiavi **Run**: \`HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\` per l'utente collegato, la stessa sotto **HKLM** per tutti gli utenti. \`reg query CHIAVE\` le legge; \`reg delete CHIAVE /v NOME /f\` cancella un solo valore. Il Registro non ha Cestino: non si cancella mai la chiave intera.
+
+Un programma che si fa rilanciare da un altro processo non si ferma con \`taskkill\`: si toglie dall'avvio in modalità provvisoria, poi si disinstalla e si fa una scansione antimalware. Gli **scareware**, i falsi ottimizzatori che spaventano con centinaia di "problemi", sono il caso più comune.`,
+        street: "Alla Pasticceria Orlando TurboPC Pro era rinato tre volte sotto gli occhi della titolare. In modalità provvisoria non è partito, e Teo l'ha tolto dalla chiave Run in un minuto. Al nipote ha lasciato un biglietto: \"Prima di installare, chiedi\".",
+        real: "Oltre alle chiavi Run, i programmi possono partire da attività pianificate, servizi e cartella Esecuzione automatica. Lo strumento Autoruns di Microsoft Sysinternals le mostra tutte insieme ed è tra i più usati dal supporto.",
+      },
+    ],
+    mistakes: [
+      'Prendere l\'evento Kernel-Power 41 per la causa, invece che per il sintomo.',
+      'Cambiare pezzi o reinstallare prima di aver verificato un\'ipotesi.',
+      'Fare un ripristino senza un punto di ripristino nuovo e senza avvisare il cliente.',
+      'Rilanciare sfc all\'infinito invece di riparare prima l\'archivio con DISM.',
+      'Lanciare chkdsk /r su un disco che sta morendo prima di averne copiato i dati.',
+      'Lasciare il PC in modalità provvisoria dimenticando di togliere safeboot.',
+      'Cancellare tutta la chiave Run invece del solo valore del programma.',
+    ],
+    remember: [
+      'Sei passi: identificare, ipotesi, verifica, piano, controllo e prevenzione, documentazione.',
+      'Kernel-Power 41 = spento male. BugCheck 1001 = codice di arresto. WindowsUpdateClient 19 = cosa è stato installato.',
+      'Get-PnpDevice -Status Error: solo i dispositivi con il triangolo giallo.',
+      'Ripristina driver, poi punto di ripristino: i documenti restano. Checkpoint-Computer prima di toccare.',
+      'Prima DISM /Online /Cleanup-Image /RestoreHealth, poi sfc /scannow.',
+      'chkdsk C: guarda; /f corregge al riavvio; /r cerca i settori.',
+      'Provvisoria: bcdedit /set {current} safeboot minimal, e alla fine /deletevalue.',
+      'reg query e reg delete /v sulle chiavi Run di HKCU (utente) e HKLM (computer).',
+    ],
+  },
   chW4: {
     epigraph: 'Il cliente dice "Internet non va". Il tecnico non ci crede e non lo smentisce: chiede al PC, un passo alla volta, dal cavo fino al sito. La risposta è sempre in uno di quei passi.',
     sections: [

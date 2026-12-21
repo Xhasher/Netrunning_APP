@@ -67,9 +67,9 @@ registerPc(() => ({
   }),
 }));
 
-// PC-RIVA: l'agenzia immobiliare Riva. Il DNS scritto a mano punta a un server che non c'è più.
+// PC-AGENZIA: l'agenzia immobiliare Riva. Il DNS scritto a mano punta a un server che non c'è più.
 registerPc(() => ({
-  hostname: 'PC-RIVA',
+  hostname: 'PC-AGENZIA',
   user: 'mriva',
   os: os('Agenzia immobiliare Riva', [eth({ ipv4: '192.168.30.40', mask: '255.255.255.0', gw: '192.168.30.1', dns: ['192.168.30.250'], dnsManual: true, dhcpServer: '192.168.30.1' })], {
     hosts: { router: { ip: '192.168.30.1', ms: 1, ports: [80] }, ...INTERNET },
@@ -272,7 +272,7 @@ export const CHW4: Chapter = {
       title: 'I siti non si aprono',
       tagline: "All'agenzia Riva \"Internet c'è\", ma nessun sito si apre. Il problema è un nome.",
       xp: 85,
-      pc: 'PC-RIVA',
+      pc: 'PC-AGENZIA',
       console: 'ps',
       steps: [
         {

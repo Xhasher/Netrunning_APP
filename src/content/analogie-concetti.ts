@@ -215,6 +215,11 @@ export const ANALOGIE_CONCETTI: Record<string, string> = {
   'profilo di rete': 'È come ti comporti in un posto: a casa lasci la porta socchiusa, al bar tieni la borsa sulle ginocchia. Windows fa lo stesso con le reti Private e Public.',
   'unità di rete': 'È una scorciatoia sulla tastiera del telefono: premi Z e chiami l\'archivio. Se l\'archivio cambia numero e nessuno aggiorna la scorciatoia, squilla a vuoto.',
   'cache DNS': 'È il foglietto con i numeri più chiamati attaccato al telefono: comodo, finché qualcuno non cambia numero. Allora si butta il foglietto e si richiama l\'elenco.',
+  'schermata blu': 'È il salvavita dell\'impianto elettrico: quando c\'è un corto stacca tutto. Fastidioso, ma evita l\'incendio. Il guasto non è il salvavita che scatta, è il corto da qualche parte.',
+  'punto di ripristino': 'È il "salva partita" prima del boss: se va male, ricominci da lì. Ma vale per il gioco, non per le foto che hai fatto nel frattempo: quelle restano dove sono.',
+  'archivio dei componenti': 'È il magazzino dei ricambi dell\'officina: il meccanico sostituisce il pezzo rotto con uno buono. Se anche i ricambi sono rotti, prima si rifornisce il magazzino.',
+  'modalità provvisoria': 'È aprire il negozio con le luci di emergenza e la porta socchiusa: niente vetrina, niente musica, niente clienti, ma puoi entrare a sistemare quello che si è rotto.',
+  'Registro di sistema': 'È lo schedario dell\'ufficio con migliaia di cartelline: ogni programma ci tiene le sue istruzioni. Togliere la cartellina giusta sistema un problema; togliere il cassetto intero ne crea dieci.',
   'prenotazione DHCP': 'È il posto auto con il nome scritto sopra: ogni mattina trovi lo stesso stallo, e chi ti cerca sa dove andare.',
   build: 'È il numero di serie della ricetta: due torte con lo stesso nome possono avere ingredienti diversi. Il numero di build dice esattamente quale versione di Windows hai, con quali aggiornamenti dentro.',
 };

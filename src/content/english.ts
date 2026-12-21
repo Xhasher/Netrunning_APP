@@ -208,6 +208,14 @@ export const ENGLISH: Record<string, EnTerm[]> = {
     ['not responding', 'bloccato, non risponde', 'The application is not responding and must be closed.'],
     ['end of support', 'la fine del supporto, niente più aggiornamenti', 'Windows 10 reached end of support in October 2025.'],
   ],
+  chW5: [
+    ['stop code', 'il codice di arresto', 'Write down the stop code before the PC restarts.'],
+    ['restore point', 'un punto di ripristino', 'Create a restore point before installing the driver.'],
+    ['to roll back', 'tornare alla versione di prima', 'Roll back the driver if the device stops working.'],
+    ['safe mode', 'la modalità provvisoria', 'Boot into safe mode to remove the startup program.'],
+    ['corrupted', 'danneggiato, rovinato', 'Windows Resource Protection found corrupt files.'],
+    ['root cause', 'la causa vera, all\'origine', 'Document the root cause in the ticket.'],
+  ],
   chW4: [
     ['lease', 'il "prestito" di un indirizzo da parte del DHCP', 'The DHCP lease expires after eight hours.'],
     ['default gateway', 'il router che porta fuori dalla rete', 'Ping the default gateway first.'],

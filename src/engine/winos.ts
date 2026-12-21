@@ -9,6 +9,8 @@ import { WIN_PCS, WINHOOKS, psPath, winAbs, type Out, type WinSystem } from './p
 import { COMMANDS, Shell } from './shell';
 import { Vfs, basename, dirname, type VNode } from './vfs';
 import { activeAdapter, isApipa, isIp, nameOf, reach, release, renew, resolve, route, sharesAt, workingDns, type LanInfo } from './winnet';
+import type { WinDevice, WinHealth } from './winfix';
+import './winfix';
 import { RIGHTS, aceText, aclOf, grant, removeWho, resolveWho, sharesOf, shortWho, stopInheritance, type Right } from './winacl';
 
 // ---------------------------------------------------------------- dati del PC
@@ -37,6 +39,11 @@ export interface WinStartup {
   Publisher: string;
   Status: 'Abilitato' | 'Disabilitato';
   Impact: 'Alto' | 'Medio' | 'Basso' | 'Non misurato';
+  /** dove sta nel Registro (chiave Run) e cosa lancia: vedi reg query */
+  Key?: 'HKCU' | 'HKLM';
+  /** il nome del valore nella chiave Run, se diverso dal nome visibile */
+  Value?: string;
+  Command?: string;
 }
 
 export interface WinOs {
@@ -64,7 +71,9 @@ export interface WinOs {
   disk: { totalGb: number; freeGb: number; label: string; serial: string };
   startup: WinStartup[];
   apps?: { Name: string; Publisher: string; Version: string; SizeMb: number }[];
-  devices?: { cat: string; name: string; problem?: string }[];
+  devices?: WinDevice[];
+  /** salute di Windows: file di sistema, disco, avvio, punti di ripristino (vedi winfix.ts) */
+  health?: WinHealth;
   /** nomi che il DNS risolve, e gli host che rispondono al ping (con i millisecondi) */
   dnsNames?: Record<string, string>;
   replies?: Record<string, number>;
@@ -165,6 +174,8 @@ export function makePc(spec: PcSpec): WinSystem {
 /** Registra un PC tra quelli raggiungibili dalle missioni (e da Enter-PSSession). */
 export function registerPc(spec: () => PcSpec): void {
   const name = spec().hostname.toUpperCase();
+  // due clienti con lo stesso nome di PC si sovrascriverebbero in silenzio
+  if (WIN_PCS[name]) throw new Error(`PC già registrato: ${name}`);
   WIN_PCS[name] = () => makePc(spec());
 }
 
@@ -395,9 +406,16 @@ EXE.taskkill = (sh, a, o) => {
       err(o, 'Motivo: il processo non risponde. Può essere terminato solo forzatamente (con l\'opzione /F).');
       continue;
     }
+    out(o, force ? `OPERAZIONE RIUSCITA: il processo "${procName(p.Name)}" con PID ${p.Id} è stato terminato.` : `OPERAZIONE RIUSCITA: inviato il segnale di chiusura al processo "${procName(p.Name)}" con PID ${p.Id}.`);
+    if (p.Respawn) {
+      p.Id += 412;
+      info(o, `(due secondi dopo) ${procName(p.Name)} è di nuovo in esecuzione, con il PID ${p.Id}: lo rilancia un suo processo di controllo. Chiuderlo non basta: va tolto dall'avvio.`);
+      o.events.push({ type: 'command', name: 'win:respawn', args: [p.Name, String(p.Id)], ok: true });
+      okAny = true;
+      continue;
+    }
     w.processes.splice(w.processes.indexOf(p), 1);
     w.conns = w.conns.filter((x) => x.OwningProcess !== p.Id);
-    out(o, force ? `OPERAZIONE RIUSCITA: il processo "${procName(p.Name)}" con PID ${p.Id} è stato terminato.` : `OPERAZIONE RIUSCITA: inviato il segnale di chiusura al processo "${procName(p.Name)}" con PID ${p.Id}.`);
     o.events.push({ type: 'command', name: 'win:killed', args: [p.Name, String(p.Id)], ok: true });
     okAny = true;
   }
@@ -524,6 +542,7 @@ EXE.shutdown = (sh, a, o) => {
       p.Load = 0.5;
     }
   } else if (os && s) info(o, 'Con l\'avvio rapido attivo, "Arresta" non svuota tutto: il tempo di avvio del sistema non cambia. Per ripartire da zero serve "Riavvia".');
+  if (r) WINHOOKS.reboot?.(sh, o);
   ev(o, 'shutdown', a);
 };
 
@@ -568,6 +587,42 @@ const GUIS: Record<string, Gui> = {
         'Scheda Avvio (programmi che partono all\'accensione)',
         ...table([['Nome', 'Stato', 'Impatto'], ...(os?.startup ?? []).map((s) => [s.Name, s.Status, s.Impact])], [24, 13]),
       ];
+    },
+  },
+  msconfig: {
+    title: 'Configurazione di sistema',
+    what: 'come parte Windows: avvio normale, diagnostico o in modalità provvisoria (scheda Avvio, "Avvio sicuro").',
+    body: (sh) => {
+      const h = osOf(sh)?.health;
+      return [
+        'Generale',
+        `  (${h?.safeboot ? ' ' : '•'}) Avvio normale   ( ) Avvio diagnostico   (${h?.safeboot ? '•' : ' '}) Avvio selettivo`,
+        'Avvio',
+        `  [${h?.safeboot ? 'x' : ' '}] Avvio sicuro:  (${h?.safeboot === 'Minimal' ? '•' : ' '}) Minimo   (${h?.safeboot === 'Network' ? '•' : ' '}) Rete`,
+        'Servizi · Avvio (rimanda a Gestione attività) · Strumenti',
+      ];
+    },
+  },
+  perfmon: {
+    title: 'Monitoraggio affidabilità',
+    what: 'la storia del PC giorno per giorno: arresti anomali, programmi che si chiudono, aggiornamenti e driver installati.',
+    body: (sh) => {
+      const ev = sysOf(sh)!.win.events.filter((e) => /crit|err/i.test(e.LevelDisplayName) && /^(System|Application)$/.test(e.LogName));
+      const pts = osOf(sh)?.health?.restore ?? [];
+      const rows = [
+        ...ev.map((e) => `${e.TimeCreated.slice(0, 16).padEnd(17)} ✖ ${(e.ProviderName ?? e.LogName).replace('Microsoft-Windows-', '')} ${e.Id}`),
+        ...pts.filter((p) => p.type !== 'MODIFY_SETTINGS').map((p) => `${p.date.slice(0, 16).padEnd(17)} ℹ ${p.desc}`),
+      ].sort((a, b) => a.slice(6, 10).localeCompare(b.slice(6, 10)) || a.slice(3, 5).localeCompare(b.slice(3, 5)) || a.slice(0, 2).localeCompare(b.slice(0, 2)) || a.localeCompare(b));
+      return rows.length ? ['Indice di stabilità: ' + Math.max(1, 10 - ev.length).toFixed(1).replace('.', ','), ...rows] : ['Indice di stabilità: 10,0', 'Nessun evento critico negli ultimi giorni.'];
+    },
+  },
+  rstrui: {
+    title: 'Ripristino configurazione di sistema',
+    what: 'riporta programmi, driver e impostazioni a un momento in cui il PC funzionava. Documenti e foto non vengono toccati.',
+    body: (sh) => {
+      const h = osOf(sh)?.health;
+      if (h?.protection === false && !h.restore?.length) return ['La protezione del sistema è disattivata su questo PC:', 'non ci sono punti di ripristino.'];
+      return ['N.   Data e ora         Descrizione', ...(h?.restore ?? []).map((p) => `${String(p.n).padEnd(4)} ${p.date.padEnd(18)} ${p.desc}`)];
     },
   },
   msinfo32: {
@@ -625,7 +680,7 @@ const GUIS: Record<string, Gui> = {
     what: 'l\'hardware del PC e i suoi driver: un triangolo giallo vuol dire che qualcosa non va.',
     body: (sh) => {
       const d = osOf(sh)?.devices ?? [];
-      return d.length ? d.map((x) => `${x.problem ? '⚠' : ' '} ${x.cat.padEnd(18)} ${x.name}${x.problem ? `  (${x.problem})` : ''}`) : ['Nessun dispositivo con problemi.'];
+      return d.length ? d.map((x) => `${x.problem ? '⚠' : ' '} ${x.cat.padEnd(18)} ${x.name}${x.driver ? `  · driver ${x.driver.ver} del ${x.driver.date}` : ''}${x.problem ? `  (${x.problem})` : ''}`) : ['Nessun dispositivo con problemi.'];
     },
   },
   'services.msc': {
@@ -695,7 +750,7 @@ const GUIS: Record<string, Gui> = {
   },
 };
 // i nomi con cui si lanciano anche senza estensione
-const GUI_ALIAS: Record<string, string> = { eventvwr: 'eventvwr.msc', devmgmt: 'devmgmt.msc', 'services': 'services.msc', compmgmt: 'compmgmt.msc', diskmgmt: 'diskmgmt.msc', ncpa: 'ncpa.cpl', appwiz: 'appwiz.cpl', sysdm: 'sysdm.cpl', lusrmgr: 'lusrmgr.msc', gpedit: 'gpedit.msc', 'regedit.exe': 'regedit', 'taskmgr.exe': 'taskmgr', 'msinfo32.exe': 'msinfo32', 'winver.exe': 'winver', 'control.exe': 'control', 'explorer.exe': 'explorer', 'ms-settings': 'ms-settings:' };
+const GUI_ALIAS: Record<string, string> = { 'msconfig.exe': 'msconfig', 'perfmon.exe': 'perfmon', 'rstrui.exe': 'rstrui', eventvwr: 'eventvwr.msc', devmgmt: 'devmgmt.msc', 'services': 'services.msc', compmgmt: 'compmgmt.msc', diskmgmt: 'diskmgmt.msc', ncpa: 'ncpa.cpl', appwiz: 'appwiz.cpl', sysdm: 'sysdm.cpl', lusrmgr: 'lusrmgr.msc', gpedit: 'gpedit.msc', 'regedit.exe': 'regedit', 'taskmgr.exe': 'taskmgr', 'msinfo32.exe': 'msinfo32', 'winver.exe': 'winver', 'control.exe': 'control', 'explorer.exe': 'explorer', 'ms-settings': 'ms-settings:' };
 
 /** Apre una "finestra": il titolo, a cosa serve e il contenuto principale come testo. */
 function openGui(sh: Shell, key: string, o: Out): void {

@@ -683,6 +683,18 @@ Basato sulla ricerca sull'apprendimento: Dunlosky e colleghi (2013) su ripasso a
 - **Esame simulato A+**: nella sezione Esami c'è la terza simulazione, 90 domande in 90 minuti, con la copertura degli obiettivi. Tre obiettivi sono ancora scoperti (installare e aggiornare Windows, strumenti di macOS, ambiente e smaltimento): arrivano con i prossimi capitoli.
 - **Prossimi capitoli**: W2 PowerShell da zero, W3 Utenti, gruppi e permessi, W4 La rete vista dal supporto, W5 Quando il PC non va, W6 Manutenzione, W7 Active Directory per l'help desk, W8 Windows Server e automazione, W9 Una settimana al supporto.
 
+## Aggiunto nella 1.66 (capitolo W5 · Quando il PC non va)
+
+- **Quattro missioni** con il metodo in sei passi del supporto (identificare, ipotesi, verifica, piano, controllo, documentazione):
+  - **La schermata blu** (Ferramenta Ferri, PowerShell): codice di arresto e file colpevole, Monitoraggio affidabilità (`perfmon /rel`), `Get-WinEvent` con `-FilterHashtable` per Id, livello e fonte, `| Format-List` per leggere i messaggi interi. Kernel-Power 41 è il sintomo, il 1001 accanto porta il codice, il 19 di Windows Update dice cosa è cambiato.
+  - **Il driver nuovo** (ancora la ferramenta): Gestione dispositivi e il triangolo giallo, `Get-PnpDevice -Status Error`, Ripristina driver, i punti di ripristino con `Get-ComputerRestorePoint`, `Checkpoint-Computer` prima di toccare e `Restore-Computer`.
+  - **File di sistema e disco** (Tabaccheria Neri, prompt): `sfc /scannow` che non riesce, l'archivio dei componenti e `DISM /Online /Cleanup-Image` con `/CheckHealth` e `/RestoreHealth`, di nuovo sfc, poi `chkdsk C:` in sola lettura e `chkdsk C: /f` al riavvio.
+  - **La modalità provvisoria** (Pasticceria Orlando, prompt): uno scareware che si rilancia dopo `taskkill`, `bcdedit /set {current} safeboot minimal`, le chiavi Run di HKCU e HKLM con `reg query` e `reg delete /v`, e il ritorno all'avvio normale.
+- **Nuovi comandi sul PC Windows**: `sfc`, `DISM`, `chkdsk`, `bcdedit`, `reg` (chiavi Run), le finestre `msconfig`, `perfmon /rel` e `rstrui`; in PowerShell `Get-PnpDevice`, `Get-ComputerRestorePoint`, `Checkpoint-Computer`, `Enable-ComputerRestore`, `Restore-Computer`, e `Get-WinEvent` filtra anche per `Level` e `ProviderName`. Il riavvio simulato esegue chkdsk, entra ed esce dalla modalità provvisoria e lascia partire solo i programmi ancora all'avvio. Schede nuove nel Manuale per `sfc`, `dism`, `chkdsk`, `bcdedit`, `reg` e `msconfig`.
+- **Come gli altri capitoli**: dispensa del Manuale del Runner con voci collegate, 20 domande nella banca, sei parole di inglese tecnico, nuovi termini nel glossario con le analogie (schermata blu, codice di arresto, punto di ripristino, archivio dei componenti, modalità provvisoria, Registro di sistema, scareware, DISM, HKLM, HKCU, UPS), la chiavetta di ripristino di Teo nella collezione, e sei tipi di simulazione per la verifica di fine capitolo.
+- **Correzione**: nella 1.65 il PC dell'agenzia del capitolo W4 aveva lo stesso nome di quello del capitolo W1 ("Perché è lento") e lo sostituiva. Ora ha un nome suo, e due PC con lo stesso nome non si possono più registrare.
+- **Esame A+**: il capitolo copre gli obiettivi su strumenti e comandi di Windows, risoluzione dei problemi di Windows e sintomi di un PC compromesso.
+
 ## Aggiunto nella 1.65 (capitolo W4 · La rete vista dal supporto)
 
 - **Quattro missioni** su "internet non va", dal sintomo alla causa:

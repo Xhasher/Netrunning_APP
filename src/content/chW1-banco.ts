@@ -741,7 +741,6 @@ shutdown /r /t 0
 
 /** I capitoli in arrivo della campagna di supporto IT. */
 export const PLANNED_IT: PlannedChapter[] = [
-  { code: 'W5', title: 'Quando il PC non va', subtitle: 'Il metodo per risolvere i problemi', topics: ['i sei passi del troubleshooting', 'Visualizzatore eventi', 'sfc, DISM, chkdsk, modalità provvisoria e schermata blu'] },
   { code: 'W6', title: 'Manutenzione', subtitle: 'Aggiornamenti, driver, dischi e backup', topics: ['Windows Update e driver', 'winget e le app', 'dischi, backup e la chiave di BitLocker'] },
   { code: 'W7', title: 'Active Directory per l\'help desk', subtitle: 'Il dominio aziendale dal primo livello', topics: ['domini, OU, utenti e gruppi', 'sblocco e reset della password, verificando chi chiama', 'criteri di gruppo: gpupdate e gpresult'] },
   { code: 'W8', title: 'Windows Server e automazione', subtitle: 'Dal PC al server', topics: ['ruoli: AD, DNS, DHCP, file server', 'uno script che crea dieci account', 'attività pianificate, LAPS e minimo privilegio'] },

@@ -257,6 +257,94 @@ doc('tracert', {
   see: ['ping', 'nslookup'],
 });
 
+doc('sfc', {
+  win: true,
+  cat: WIN,
+  short: 'controlla e ripara i file di sistema di Windows',
+  synopsis: 'sfc /scannow · sfc /verifyonly',
+  description: [
+    'Controllo file di sistema: confronta i file protetti di Windows con le copie buone dell\'archivio dei componenti e sostituisce quelli danneggiati. Va lanciato da un prompt come amministratore e ci mette da 5 a 20 minuti.',
+    'Le tre risposte possibili: nessuna violazione di integrità (tutto a posto), file danneggiati ripristinati correttamente (riparato: riavvia), oppure file danneggiati che non è riuscito a correggere. Nell\'ultimo caso si ripara prima l\'archivio con DISM, poi si rilancia sfc.',
+  ],
+  options: [['/scannow', 'controlla e ripara'], ['/verifyonly', 'controlla senza riparare']],
+  examples: [['sfc /scannow', 'il controllo completo']],
+  notes: ['Il dettaglio di ogni file controllato è in C:\\Windows\\Logs\\CBS\\CBS.log.'],
+  see: ['dism', 'chkdsk'],
+});
+
+doc('dism', {
+  win: true,
+  cat: WIN,
+  short: 'controlla e ripara l\'immagine di Windows e l\'archivio dei componenti',
+  synopsis: 'DISM /Online /Cleanup-Image /CheckHealth | /ScanHealth | /RestoreHealth',
+  description: [
+    'Deployment Image Servicing and Management. Con /Online lavora sul Windows acceso; con /Cleanup-Image controlla e ripara l\'archivio dei componenti (C:\\Windows\\WinSxS), il magazzino da cui sfc prende le copie buone dei file.',
+    'L\'ordine quando sfc non ripara: prima DISM /RestoreHealth, poi di nuovo sfc /scannow.',
+  ],
+  options: [['/CheckHealth', 'occhiata veloce: l\'archivio è già segnato come danneggiato?'], ['/ScanHealth', 'controllo completo, qualche minuto'], ['/RestoreHealth', 'ripara scaricando i pezzi buoni da Windows Update']],
+  examples: [['DISM /Online /Cleanup-Image /CheckHealth', 'il controllo veloce']],
+  notes: ['Senza Internet, /RestoreHealth può prendere i pezzi da un\'immagine di Windows con /Source.'],
+  see: ['sfc'],
+});
+
+doc('chkdsk', {
+  win: true,
+  cat: WIN,
+  short: 'controlla e corregge il file system di un disco',
+  synopsis: 'chkdsk C: [/f] [/r]',
+  description: [
+    'Senza opzioni guarda e basta: controlla l\'indice del file system (NTFS) e dice se ci sono errori, senza toccare niente.',
+    'Con /f corregge gli errori; con /r fa lo stesso e cerca anche i settori danneggiati, e può durare ore. Il disco di Windows è sempre in uso: la correzione viene programmata al prossimo riavvio, prima che Windows parta.',
+  ],
+  options: [['/f', 'corregge gli errori del file system'], ['/r', 'come /f, più la ricerca dei settori danneggiati']],
+  examples: [['chkdsk C:', 'controllo in sola lettura']],
+  notes: ['Il risultato del controllo al riavvio è nel Visualizzatore eventi, registro Applicazione, origine Wininit, ID 1001.', 'Su un disco che sta morendo, prima si copiano i dati, poi si lancia /r.'],
+  see: ['sfc'],
+});
+
+doc('bcdedit', {
+  win: true,
+  cat: WIN,
+  short: 'le opzioni di avvio di Windows (anche la modalità provvisoria)',
+  synopsis: 'bcdedit · bcdedit /set {current} safeboot minimal · bcdedit /deletevalue {current} safeboot',
+  description: [
+    'Legge e modifica la configurazione di avvio. {current} è il Windows acceso adesso. Si usa dal prompt come amministratore.',
+    'Con safeboot impostato, ogni riavvio è in modalità provvisoria: minimal senza rete, network con la rete. Alla fine del lavoro si toglie con /deletevalue, altrimenti il PC resta in provvisoria.',
+  ],
+  options: [['/enum', 'mostra le voci di avvio'], ['/set {current} safeboot minimal', 'prossimo avvio in provvisoria'], ['/deletevalue {current} safeboot', 'torna l\'avvio normale']],
+  examples: [['bcdedit', 'le voci di avvio del PC']],
+  notes: ['In PowerShell {current} va tra virgolette: \'{current}\'. Lo stesso si fa da msconfig, scheda Avvio, casella Avvio sicuro.'],
+  see: ['msconfig', 'shutdown'],
+});
+
+doc('reg', {
+  win: true,
+  cat: WIN,
+  short: 'legge e modifica il Registro di sistema dal prompt',
+  synopsis: 'reg query CHIAVE · reg delete CHIAVE /v NOME /f',
+  description: [
+    'Il Registro è l\'archivio delle impostazioni di Windows, diviso in chiavi: HKCU (HKEY_CURRENT_USER) per l\'utente collegato, HKLM (HKEY_LOCAL_MACHINE) per tutto il computer.',
+    'I programmi che partono con Windows sono spesso nelle chiavi Run: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run e la stessa sotto HKLM. reg query le legge; reg delete con /v cancella un solo valore, /f senza chiedere conferma.',
+  ],
+  options: [['query CHIAVE', 'mostra i valori della chiave'], ['delete CHIAVE /v NOME', 'cancella un valore'], ['/f', 'non chiede conferma']],
+  examples: [['reg query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', 'i programmi all\'avvio dell\'utente']],
+  notes: ['Il Registro non ha Cestino: si cancella solo il valore che si conosce, mai la chiave intera. Nel gioco si leggono solo le chiavi Run.'],
+  see: ['msconfig', 'taskmgr'],
+});
+
+doc('msconfig', {
+  win: true,
+  cat: GUI,
+  short: 'Configurazione di sistema: avvio normale, diagnostico, provvisorio',
+  synopsis: 'msconfig · perfmon /rel · rstrui',
+  description: [
+    'msconfig apre Configurazione di sistema: la scheda Avvio ha la casella Avvio sicuro, che fa ripartire Windows in modalità provvisoria finché non la togli.',
+    'Due strumenti vicini: perfmon /rel apre Monitoraggio affidabilità, la storia del PC giorno per giorno (arresti anomali, installazioni); rstrui apre Ripristino configurazione di sistema, con i punti di ripristino.',
+  ],
+  examples: [['msconfig', 'Configurazione di sistema'], ['perfmon /rel', 'Monitoraggio affidabilità'], ['rstrui', 'i punti di ripristino']],
+  see: ['bcdedit', 'mmc'],
+});
+
 // i nomi delle console portano alla stessa scheda
 export const WIN_ALIASES: Record<string, string> = {
   'compmgmt.msc': 'mmc',
@@ -269,6 +357,8 @@ export const WIN_ALIASES: Record<string, string> = {
   'ncpa.cpl': 'control',
   'appwiz.cpl': 'control',
   'sysdm.cpl': 'control',
+  perfmon: 'msconfig',
+  rstrui: 'msconfig',
 };
 
 Object.assign(ALIASES, WIN_ALIASES);

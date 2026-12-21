@@ -10,6 +10,7 @@ import { sha256 } from './sha256';
 import type { Line, LineClass, ShellEvent } from './types';
 import type { VNode } from './vfs';
 import { activeAdapter, isApipa, isIp, reach, resolve, route, tcpOpen, workingDns, type NetAdapter, type NetOs } from './winnet';
+import type { WinDevice, WinHealth } from './winfix';
 import { SHARE_RIGHT, aclOf, ownerOf, resolveWho, sharesOf, shortWho, type AclEntry, type WinShare } from './winacl';
 
 type Val = string | number | boolean | null;
@@ -33,13 +34,17 @@ export interface WinData {
     Hung?: boolean;
     /** perde memoria: con un riavvio torna normale */
     Leak?: boolean;
+    /** parte con la voce di avvio con questo nome (vedi winfix.ts): senza la voce, al riavvio non c'è più */
+    Startup?: string;
+    /** un suo "guardiano" lo rilancia subito dopo taskkill */
+    Respawn?: boolean;
   }[];
   services: { Name: string; DisplayName: string; Status: string; StartType: string }[];
   tasks: { TaskName: string; TaskPath: string; State: string; Author: string; Action: string; Trigger: string }[];
   conns: { LocalAddress: string; LocalPort: number; RemoteAddress: string; RemotePort: number; State: string; OwningProcess: number }[];
   users: { Name: string; Enabled: boolean; LastLogon: string; Description: string; FullName?: string; PasswordLastSet?: string }[];
   groups: Record<string, { Name: string; ObjectClass: string; PrincipalSource: string }[]>;
-  events: { TimeCreated: string; Id: number; LevelDisplayName: string; LogName: string; Message: string }[];
+  events: { TimeCreated: string; Id: number; LevelDisplayName: string; LogName: string; Message: string; ProviderName?: string }[];
   /** permessi NTFS espliciti, per percorso (vedi winacl.ts) */
   acls?: Record<string, AclEntry>;
   /** cartelle condivise create (quelle amministrative ci sono sempre) */
@@ -57,6 +62,10 @@ export interface WinSystem extends RemoteSystem {
 /** Estensioni registrate da winos.ts: il prompt dei comandi (cmd) e i programmi .exe di Windows. */
 export const WINHOOKS: {
   cmd?: (sh: Shell, line: string, o: Out) => void;
+  /** quello che succede a un riavvio (winfix.ts): chkdsk all'avvio, modalità provvisoria, programmi all'avvio */
+  reboot?: (sh: Shell, o: Out) => void;
+  /** Ripristino configurazione di sistema a un punto (winfix.ts) */
+  restore?: (sh: Shell, o: Out, n: number) => boolean;
   exe: Record<string, (sh: Shell, args: string[], o: Out) => string[] | void>;
 } = { exe: {} };
 
@@ -1027,6 +1036,68 @@ const CMDLETS: Record<string, Cmdlet> = {
     return on ? [] : ['AVVISO: il firewall è spento. Un PC senza firewall accetta connessioni da chiunque sulla rete: riaccendilo appena hai finito la prova.'];
   },
 
+  'get-pnpdevice'(c) {
+    needWin(c, 'Get-PnpDevice');
+    const os = (c.sh.system as WinSystem).os as FixOs | undefined;
+    const a = parseArgs(c.toks, ['PresentOnly']);
+    const st = a.named.status?.toLowerCase();
+    const cls = a.named.class?.toLowerCase();
+    const fn = a.named.friendlyname ?? a.pos[0]?.t;
+    const re = fn ? new RegExp('^' + fn.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i') : null;
+    const rows = (os?.devices ?? []).map((d, i) =>
+      obj(
+        { Status: d.problem ? 'Error' : 'OK', Class: d.cls ?? classOf(d.cat), FriendlyName: d.name, InstanceId: d.id ?? `PCI\\VEN_8086&DEV_${(4000 + i * 37).toString(16).toUpperCase()}\\3&11583659&0&${(i * 8).toString(16).toUpperCase().padStart(2, '0')}`, Problem: d.problem ? 'CM_PROB_FAILED_START' : 'CM_PROB_NONE', ProblemDescription: d.problem ?? '', DriverVersion: d.driver?.ver ?? '', DriverDate: d.driver?.date ?? '', DriverProvider: d.driver?.provider ?? '' },
+        ['Status', 'Class', 'FriendlyName', 'InstanceId'],
+      ),
+    );
+    const res = rows.filter((r) => (!st || String(r.Status).toLowerCase() === st) && (!cls || String(r.Class).toLowerCase() === cls) && (!re || re.test(String(r.FriendlyName))));
+    c.o.events.push({ type: 'command', name: 'ps:pnp', args: [st ?? '', cls ?? '', fn ?? '', String(res.length)], ok: true });
+    return res;
+  },
+
+  'get-computerrestorepoint'(c) {
+    needWin(c, 'Get-ComputerRestorePoint');
+    const h = fixOf(c);
+    if (h.protection === false && !(h.restore ?? []).length) return [];
+    return (h.restore ?? []).map((p) => obj({ CreationTime: p.date, Description: p.desc, SequenceNumber: p.n, EventType: 'BEGIN_SYSTEM_CHANGE', RestorePointType: p.type }, ['CreationTime', 'Description', 'SequenceNumber', 'EventType', 'RestorePointType']));
+  },
+
+  'checkpoint-computer'(c) {
+    needWin(c, 'Checkpoint-Computer');
+    const h = fixOf(c);
+    const a = parseArgs(c.toks, []);
+    const desc = a.named.description ?? a.pos[0]?.t;
+    if (!desc) throw new PsError('Checkpoint-Computer: serve -Description "cosa stai per fare", così domani si capisce a cosa serve il punto.');
+    if (h.protection === false) throw new PsError('Checkpoint-Computer: impossibile creare il punto di ripristino perché la Protezione del sistema è disattivata su C:. Attivala con Enable-ComputerRestore -Drive "C:\\".');
+    const list = (h.restore ??= []);
+    const n = (list.at(-1)?.n ?? 0) + 1;
+    list.push({ n, date: 'oggi', desc, type: (a.named.restorepointtype ?? 'MODIFY_SETTINGS').toUpperCase() });
+    c.o.events.push({ type: 'command', name: 'ps:checkpoint', args: [desc, String(n)], ok: true });
+    return ['Creazione di un punto di ripristino... completata.'];
+  },
+
+  'enable-computerrestore'(c) {
+    needWin(c, 'Enable-ComputerRestore');
+    const a = parseArgs(c.toks, []);
+    const d = (a.named.drive ?? a.pos[0]?.t ?? '').toUpperCase();
+    if (!/^C:\\?$/.test(d)) throw new PsError('Enable-ComputerRestore: indica il disco di Windows, -Drive "C:\\".');
+    fixOf(c).protection = true;
+    c.o.events.push({ type: 'command', name: 'ps:enable-restore', args: ['C:'], ok: true });
+    return [];
+  },
+
+  'restore-computer'(c) {
+    needWin(c, 'Restore-Computer');
+    const a = parseArgs(c.toks, ['Confirm']);
+    const n = Number(a.named.restorepoint ?? a.pos[0]?.t);
+    const h = fixOf(c);
+    if (!n || !h.restore?.some((p) => p.n === n)) throw new PsError(`Restore-Computer: il punto di ripristino ${n || '?'} non esiste. Guarda i numeri con Get-ComputerRestorePoint (colonna SequenceNumber).`);
+    const sink = { lines: [] as { text: string; cls?: string }[], events: [] as ShellEvent[] };
+    WINHOOKS.restore?.(c.sh, sink as Out, n);
+    c.o.events.push({ type: 'command', name: 'ps:restore', args: [String(n)], ok: true });
+    return sink.lines.map((l) => l.text);
+  },
+
   'get-printer'(c) {
     const { os } = netOf(c, 'Get-Printer');
     const ports = os.lan?.printerPorts ?? {};
@@ -1098,6 +1169,8 @@ const CMDLETS: Record<string, Cmdlet> = {
     const a = parseArgs(c.toks, []);
     let log = a.named.logname ?? a.pos[0]?.t ?? '';
     let ids: number[] = [];
+    let levels: number[] = [];
+    let provider = '';
     const fh = a.named.filterhashtable;
     if (fh) {
       const body = fh.replace(/^@\{|\}$/g, '');
@@ -1106,15 +1179,18 @@ const CMDLETS: Record<string, Cmdlet> = {
         if (!k || v === undefined) continue;
         if (/^logname$/i.test(k)) log = v.replace(/['"]/g, '');
         if (/^id$/i.test(k)) ids = v.split(',').map((x) => Number(x.trim()));
+        if (/^level$/i.test(k)) levels = v.split(',').map((x) => Number(x.trim()));
+        if (/^providername$/i.test(k)) provider = v.replace(/['"]/g, '').toLowerCase();
       }
     }
     if (!log) throw new PsError("Get-WinEvent: indica il registro, es. -LogName Security oppure -FilterHashtable @{LogName='Security'; Id=4625}");
-    let ev = w.events.filter((e) => e.LogName.toLowerCase() === log.toLowerCase() && (!ids.length || ids.includes(e.Id)));
+    const lv = (e: { LevelDisplayName: string }) => (/crit/i.test(e.LevelDisplayName) ? 1 : /err/i.test(e.LevelDisplayName) ? 2 : /warn|avviso/i.test(e.LevelDisplayName) ? 3 : 4);
+    let ev = w.events.filter((e) => e.LogName.toLowerCase() === log.toLowerCase() && (!ids.length || ids.includes(e.Id)) && (!levels.length || levels.includes(lv(e))) && (!provider || (e.ProviderName ?? '').toLowerCase() === provider));
     if (!ev.length) throw new PsError('Get-WinEvent: No events were found that match the specified selection criteria.');
     ev = [...ev].reverse(); // dal più recente, come il vero Get-WinEvent
     const max = Number(a.named.maxevents ?? 0);
     if (max) ev = ev.slice(0, max);
-    return ev.map((e) => obj({ ...e }, ['TimeCreated', 'Id', 'LevelDisplayName', 'Message']));
+    return ev.map((e) => obj({ ...e, ProviderName: e.ProviderName ?? '' }, ['TimeCreated', 'Id', 'LevelDisplayName', 'Message']));
   },
 
   'enter-pssession'(c) {
@@ -1418,6 +1494,7 @@ function sourceOf(k: string): string {
   if (/dns/.test(k)) return 'DnsClient';
   if (/firewall/.test(k)) return 'NetSecurity';
   if (/printer/.test(k)) return 'PrintManagement';
+  if (/pnpdevice/.test(k)) return 'PnpDevice';
   if (/netconnectionprofile/.test(k)) return 'NetConnection';
   if (/^(test-netconnection|get-netipconfiguration)$/.test(k)) return 'NetTCPIP';
   if (k === 'get-acl') return 'Microsoft.PowerShell.Security';
@@ -1519,6 +1596,17 @@ function serviceOp(c: Ctx, cmd: string, to: 'Running' | 'Stopped'): Item[] {
 const CRITICAL_SVC = ['eventlog', 'windefend', 'rpcss'];
 
 /** La rete del PC Windows a cui sei collegato. */
+// ---------------------------------------------------------------- dispositivi e ripristino (capitolo W5)
+
+type FixOs = { devices?: WinDevice[]; health?: WinHealth };
+function fixOf(c: Ctx): WinHealth {
+  const os = (c.sh.system as WinSystem).os as FixOs | undefined;
+  if (!os) return {};
+  return (os.health ??= {});
+}
+const CLASS_OF: Record<string, string> = { 'Schede video': 'Display', 'Schede di rete': 'Net', 'Unità disco': 'DiskDrive', 'Bluetooth': 'Bluetooth', 'Dispositivi audio': 'MEDIA', 'Stampanti': 'Printer', 'Tastiere': 'Keyboard', 'Mouse e altri dispositivi di puntamento': 'Mouse', 'Fotocamere': 'Camera', 'Controller USB': 'USB' };
+const classOf = (cat: string) => CLASS_OF[cat] ?? 'System';
+
 function netOf(c: Ctx, cmd: string): { os: NetOs; ad: NetAdapter | undefined } {
   needWin(c, cmd);
   const os = (c.sh.system as WinSystem).os as NetOs | undefined;
@@ -1606,6 +1694,9 @@ const NICE: Record<string, string> = Object.fromEntries(
       .replace('Printerport', 'PrinterPort')
       .replace('Pssession', 'PSSession')
       .replace('Computerinfo', 'ComputerInfo')
+      .replace('Pnpdevice', 'PnpDevice')
+      .replace('Computerrestorepoint', 'ComputerRestorePoint')
+      .replace('Computerrestore', 'ComputerRestore')
       .replace('-Item', '-Item')
       .replace('Test-Path', 'Test-Path'),
   ]),
@@ -1668,6 +1759,11 @@ const HELP: Record<string, string> = {
   'get-netfirewallprofile': 'i tre profili del firewall e se sono attivi.',
   'set-netfirewallprofile': 'accende o spegne il firewall per un profilo (spegnerlo non è mai la soluzione).',
   'get-printer': 'le stampanti installate, con la porta e lo stato.',
+  'get-pnpdevice': 'i dispositivi del PC come in Gestione dispositivi: -Status Error mostra solo quelli con il triangolo giallo.',
+  'get-computerrestorepoint': 'i punti di ripristino del sistema, con il numero (SequenceNumber) e la descrizione.',
+  'checkpoint-computer': 'crea un punto di ripristino prima di una modifica rischiosa: -Description "cosa stai per fare".',
+  'enable-computerrestore': 'attiva la Protezione del sistema (i punti di ripristino) su un disco: -Drive "C:\\".',
+  'restore-computer': 'riporta Windows a un punto di ripristino: programmi, driver e impostazioni tornano indietro, i documenti no.',
   'get-printerport': 'le porte delle stampanti, con l\'indirizzo IP.',
   'add-printerport': 'crea una porta TCP/IP verso l\'indirizzo di una stampante.',
   'set-printer': 'cambia le impostazioni di una stampante, per esempio la porta.',
@@ -1686,6 +1782,10 @@ const HELP: Record<string, string> = {
 
 /** Esempi di Get-Help -Examples. */
 const EXAMPLES: Record<string, [string, string][]> = {
+  'get-pnpdevice': [['Get-PnpDevice -Status Error', 'Solo i dispositivi con un problema, come il triangolo giallo di Gestione dispositivi.']],
+  'get-computerrestorepoint': [['Get-ComputerRestorePoint', 'I punti di ripristino, dal più vecchio: il numero serve a Restore-Computer.']],
+  'checkpoint-computer': [['Checkpoint-Computer -Description "Prima del driver nuovo"', 'Un punto di ripristino prima di una modifica rischiosa.']],
+  'restore-computer': [['Restore-Computer -RestorePoint 12', 'Torna al punto 12. Windows si riavvia.']],
   'get-localgroupmember': [['Get-LocalGroupMember -Group Administrators', 'Chi ha i poteri di amministratore sul PC.']],
   'remove-localgroupmember': [['Remove-LocalGroupMember -Group Administrators -Member mario', 'mario non è più amministratore.']],
   'get-acl': [['Get-Acl C:\Dati\Clienti | Format-List', 'Proprietario e permessi della cartella, uno per riga.']],
@@ -1744,7 +1844,7 @@ const EXAMPLES: Record<string, [string, string][]> = {
 const ALIAS_OF = (k: string) => Object.entries(ALIAS).filter(([, v]) => v === k).map(([a]) => a);
 
 /** I parametri che non vogliono un valore (per la sintassi di Get-Help). */
-const SWITCHES = new Set(['Recurse', 'Force', 'File', 'Directory', 'SimpleMatch', 'CaseSensitive', 'NotMatch', 'Unique', 'Descending', 'NoElement', 'Sum', 'Average', 'Maximum', 'Minimum', 'Line', 'AutoSize', 'WhatIf', 'Examples', 'Append', 'PassThru', 'NoTypeInformation', 'Quiet', 'TraceRoute', 'ResetServerAddresses']);
+const SWITCHES = new Set(['Recurse', 'Force', 'File', 'Directory', 'SimpleMatch', 'CaseSensitive', 'NotMatch', 'Unique', 'Descending', 'NoElement', 'Sum', 'Average', 'Maximum', 'Minimum', 'Line', 'AutoSize', 'WhatIf', 'Examples', 'Append', 'PassThru', 'NoTypeInformation', 'Quiet', 'TraceRoute', 'ResetServerAddresses', 'PresentOnly', 'Confirm']);
 
 const ALIAS: Record<string, string> = {
   ls: 'get-childitem',
@@ -1932,6 +2032,11 @@ const PARAMS: Record<string, string[]> = {
   'disable-localuser': ['Name'],
   'get-localgroupmember': ['Group'],
   'get-winevent': ['LogName', 'FilterHashtable', 'MaxEvents'],
+  'get-pnpdevice': ['FriendlyName', 'Status', 'Class', 'PresentOnly'],
+  'get-computerrestorepoint': [],
+  'checkpoint-computer': ['Description', 'RestorePointType'],
+  'enable-computerrestore': ['Drive'],
+  'restore-computer': ['RestorePoint', 'Confirm'],
   'enter-pssession': ['ComputerName'],
   'set-location': ['Path'],
   'get-help': ['Name', 'Examples'],
@@ -1985,6 +2090,9 @@ function paramValues(sh: Shell, cmdlet: string, param: string): string[] {
   if (!w) return [];
   if (p === 'taskname') return w.tasks.map((t) => t.TaskName);
   if (p === 'group') return Object.keys(w.groups);
+  if (p === 'status' && cmdlet === 'get-pnpdevice') return ['OK', 'Error', 'Unknown'];
+  if (p === 'restorepointtype') return ['APPLICATION_INSTALL', 'DEVICE_DRIVER_INSTALL', 'MODIFY_SETTINGS'];
+  if (p === 'restorepoint') return (((sh.system as WinSystem).os as FixOs | undefined)?.health?.restore ?? []).map((x) => String(x.n));
   {
     const os = (sh.system as WinSystem | null)?.os as NetOs | undefined;
     if (p === 'interfacealias') return os?.adapters?.map((x) => x.name) ?? [];

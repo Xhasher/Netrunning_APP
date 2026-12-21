@@ -1,7 +1,7 @@
 // Simulazioni della campagna di supporto IT: ogni sfida costruisce un PC Windows diverso,
 // con dati casuali, e si gioca nella sua console. Niente file nel deck: tutto sta sul PC.
 
-import { baseProcesses, baseServices, makePc, type PcSpec, type WinOs } from '../engine/winos';
+import { baseProcesses, baseServices, makePc, type PcSpec, type WinOs, type WinStartup } from '../engine/winos';
 import type { Shell } from '../engine/shell';
 import type { ShellEvent } from '../engine/types';
 import type { WinSystem } from '../engine/pwsh';
@@ -854,7 +854,215 @@ export const GW4: Gen[] = [
   },
 ];
 
+// ---------------------------------------------------------------- W5 · quando il PC non va
+
+const STOPS = [
+  ['0x000000d1', 'DRIVER_IRQL_NOT_LESS_OR_EQUAL'],
+  ['0x0000001a', 'MEMORY_MANAGEMENT'],
+  ['0x0000003b', 'SYSTEM_SERVICE_EXCEPTION'],
+  ['0x000000ef', 'CRITICAL_PROCESS_DIED'],
+  ['0x00000050', 'PAGE_FAULT_IN_NONPAGED_AREA'],
+] as const;
+const KP = 'Il sistema è stato riavviato senza prima arrestarsi correttamente. Questo errore può essere causato da un blocco del sistema, da una perdita di alimentazione o da un arresto anomalo.';
+const sysEv = (TimeCreated: string, Id: number, LevelDisplayName: string, ProviderName: string, Message: string) => ({ TimeCreated, Id, LevelDisplayName, LogName: 'System', ProviderName, Message });
+
+/** Un registro System con n schermate blu (41 + 1001) mescolate a eventi normali. */
+function crashLog(c: Ctx, n: number, code: readonly [string, string]) {
+  const ev: ReturnType<typeof sysEv>[] = [sysEv('18/11/2045 08:00:12', 7036, 'Informazioni', 'Service Control Manager', 'Il servizio Spooler di stampa è stato avviato.')];
+  const days = c.r.shuffle([19, 20, 21, 22, 23, 24, 25, 26, 27, 28]).slice(0, n).sort((a, b) => a - b);
+  for (const d of days) {
+    const h = `${String(c.r.int(8, 18)).padStart(2, '0')}:${String(c.r.int(10, 59))}`;
+    ev.push(sysEv(`${d}/11/2045 ${h}:02`, 41, 'Critico', 'Microsoft-Windows-Kernel-Power', KP));
+    ev.push(sysEv(`${d}/11/2045 ${h}:20`, 1001, 'Errore', 'Microsoft-Windows-WER-SystemErrorReporting', `Il computer è stato riavviato dopo un controllo bug. Il controllo bug era: ${code[0]} (${code[1]}). Un dump è stato salvato in: C:\\Windows\\MEMORY.DMP.`));
+    if (c.r.next() < 0.5) ev.push(sysEv(`${d}/11/2045 ${h}:40`, 7036, 'Informazioni', 'Service Control Manager', 'Il servizio Windows Update è stato avviato.'));
+  }
+  return ev;
+}
+
+const BAD_DEVICES = [
+  { cat: 'Schede di rete', cls: 'Net', name: 'Realtek RTL8852BE WiFi 6 PCIe Adapter', maker: 'Realtek Semiconductor Corp.' },
+  { cat: 'Schede video', cls: 'Display', name: 'NVIDIA GeForce RTX 3050 Laptop GPU', maker: 'NVIDIA' },
+  { cat: 'Dispositivi audio', cls: 'MEDIA', name: 'Realtek(R) Audio', maker: 'Realtek Semiconductor Corp.' },
+  { cat: 'Bluetooth', cls: 'Bluetooth', name: 'Intel(R) Wireless Bluetooth(R)', maker: 'Intel Corporation' },
+];
+const JUNK = [
+  ['TurboPC Pro', 'TurboPC', 'Turbo Software Ltd'],
+  ['PCBooster', 'PCBooster', 'Booster Labs'],
+  ['SuperCleaner 2045', 'SuperCleaner', 'Clean Media Inc.'],
+  ['DriverFix Ultra', 'DriverFixU', 'DFX Software'],
+] as const;
+
+export const GW5: Gen[] = [
+  {
+    id: 'w-bsod-conta',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const n = c.r.int(2, 7);
+      const spec = { ...randomPc(c.r), events: crashLog(c, n, c.r.pick(STOPS)) };
+      return {
+        title: 'Quante volte',
+        prompt: `Il cliente dice che il PC "ogni tanto si spegne da solo". Quante volte si è spento **senza arrestarsi correttamente**, secondo il registro System? Invia il numero con \`flag\`.`,
+        hints: ['L\'evento Kernel-Power con l\'Id 41, contato con Measure-Object.', "Get-WinEvent -FilterHashtable @{LogName='System'; Id=41} | Measure-Object"],
+        answer: [String(n)],
+        solve: ["Get-WinEvent -FilterHashtable @{LogName='System'; Id=41} | Measure-Object"],
+        pc: pcOf(spec),
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-bsod-codice',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const code = c.r.pick(STOPS);
+      const spec = { ...randomPc(c.r), events: crashLog(c, c.r.int(1, 4), code) };
+      const byName = c.lv > 1 && c.r.next() < 0.5;
+      return {
+        title: 'Il codice di arresto',
+        prompt: byName
+          ? `Le schermate blu di questo PC hanno sempre lo stesso codice. Qual è il suo **nome** (in maiuscolo, con i trattini bassi)? Invialo con \`flag\`.`
+          : `Le schermate blu di questo PC hanno sempre lo stesso codice. Qual è il **numero** esadecimale (comincia con 0x)? Invialo con \`flag\`.`,
+        hints: ['Gli eventi 1001 del registro System riportano il controllo bug. | Format-List mostra il messaggio intero.', "Get-WinEvent -FilterHashtable @{LogName='System'; Id=1001} | Format-List"],
+        answer: byName ? [code[1].toLowerCase()] : [code[0], code[0].replace(/^0x0+/, '0x')],
+        solve: ["Get-WinEvent -FilterHashtable @{LogName='System'; Id=1001} | Format-List"],
+        pc: pcOf(spec),
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-driver',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const bad = c.r.pick(BAD_DEVICES);
+      const spec = randomPc(c.r);
+      const n0 = c.r.int(10, 80);
+      const dd = c.r.int(10, 25);
+      spec.os.devices = [
+        { cat: 'Unità disco', cls: 'DiskDrive', name: 'SAMSUNG MZVL2512HCJQ', driver: { ver: '10.0.26100.1', date: '21/06/2006', provider: 'Microsoft' } },
+        { cat: bad.cat, cls: bad.cls, name: bad.name, problem: 'Impossibile avviare il dispositivo. (Codice 10)', driver: { ver: '2045.11.1.0', date: `${dd}/11/2045`, provider: bad.maker }, prev: { ver: '2045.5.2.0', date: '02/05/2045' } },
+      ];
+      spec.os.health = {
+        protection: true,
+        restore: [
+          { n: n0, date: `0${c.r.int(1, 9)}/11/2045 03:10:00`, desc: 'Windows Update', type: 'WINDOWS_UPDATE' },
+          { n: n0 + 1, date: `${dd - 2}/11/2045 15:20:00`, desc: `Installato ${c.r.pick(['Gestionale 7.2', 'Adobe Reader', 'Zoom'])}`, type: 'APPLICATION_INSTALL' },
+          { n: n0 + 2, date: `${dd}/11/2045 10:04:00`, desc: `Device Driver Package Install: ${bad.maker} ${bad.cls}`, type: 'DEVICE_DRIVER_INSTALL', fixes: [bad.name] },
+        ],
+      };
+      const ask = c.lv === 1 ? 'class' : c.r.pick(['class', 'point', 'fix'] as const);
+      const base = { pc: pcOf(spec), console: 'ps' as const };
+      if (ask === 'class')
+        return { ...base, title: 'Il triangolo giallo', prompt: `Un dispositivo del PC ha smesso di funzionare. Di che **classe** è (Net, Display...)? Inviala con \`flag\`.`, hints: ['Get-PnpDevice con il filtro sullo stato.', 'Get-PnpDevice -Status Error'], answer: [bad.cls.toLowerCase()], solve: ['Get-PnpDevice -Status Error'] };
+      if (ask === 'point')
+        return { ...base, title: 'Il punto giusto', prompt: `Il dispositivo con il problema ha un driver nuovo. Qual è il **numero** del punto di ripristino creato subito prima della sua installazione? Invialo con \`flag\`.`, hints: ['Get-ComputerRestorePoint: cerca il tipo DEVICE_DRIVER_INSTALL.', 'Get-ComputerRestorePoint'], answer: [String(n0 + 2)], solve: ['Get-PnpDevice -Status Error', 'Get-ComputerRestorePoint'] };
+      return {
+        ...base,
+        title: 'Indietro nel tempo',
+        prompt: `Il driver installato il ${dd}/11 ha rotto **${bad.name}**. Il cliente è d'accordo: crea prima un punto di ripristino, poi riporta Windows al punto creato prima del driver.`,
+        hints: ['Checkpoint-Computer -Description, poi Get-ComputerRestorePoint e Restore-Computer -RestorePoint.', `Restore-Computer -RestorePoint ${n0 + 2}`],
+        state: (sh: Shell) => {
+          const os = osOfSh(sh);
+          const d = os?.devices?.find((x) => x.name === bad.name);
+          return !!d && !d.problem && (os?.health?.restore?.length ?? 0) > 3;
+        },
+        solve: ['Checkpoint-Computer -Description "Prima del ripristino del driver"', 'Get-ComputerRestorePoint', `Restore-Computer -RestorePoint ${n0 + 2}`],
+      };
+    },
+  },
+  {
+    id: 'w-sfc',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const spec = randomPc(c.r);
+      const store = c.lv > 1;
+      spec.os.health = { files: store ? 'store' : 'fixable' };
+      return {
+        title: 'File di Windows rovinati',
+        prompt: store
+          ? `Il menu Start non si apre e le Impostazioni si chiudono da sole. Ripara i **file di sistema** di Windows. Attento: se il primo tentativo non basta, ripara prima il magazzino delle copie buone.`
+          : `Dopo un aggiornamento interrotto, alcune finestre di Windows si chiudono da sole. Ripara i **file di sistema** di Windows.`,
+        hints: store ? ['Prima sfc; se non ripara, DISM /Online /Cleanup-Image /RestoreHealth e di nuovo sfc.', 'DISM /Online /Cleanup-Image /RestoreHealth, poi sfc /scannow'] : ['Il controllo dei file di sistema.', 'sfc /scannow'],
+        state: (sh: Shell) => osOfSh(sh)?.health?.files === 'ok',
+        solve: store ? ['sfc /scannow', 'DISM /Online /Cleanup-Image /RestoreHealth', 'sfc /scannow'] : ['sfc /scannow'],
+        pc: pcOf(spec),
+        console: 'cmd',
+      };
+    },
+  },
+  {
+    id: 'w-chkdsk',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const spec = randomPc(c.r);
+      const err = c.r.next() < (c.lv === 1 ? 1 : 0.6);
+      spec.os.health = { fsErrors: err };
+      if (c.lv > 1 && c.r.next() < 0.4)
+        return {
+          title: 'Il disco è a posto?',
+          prompt: `Prima di chiudere il ticket, controlla il file system del disco C: **senza modificare niente**. Ci sono errori? Invia **si** o **no** con \`flag\`.`,
+          hints: ['chkdsk con la lettera, senza opzioni.', 'chkdsk C:'],
+          answer: [err ? 'si' : 'no', err ? 'sì' : 'no'],
+          check: (ev: ShellEvent) => ev.type === 'command' && ev.name === 'win:chkdsk' && ev.args[1] === (err ? 'errors' : 'clean'),
+          solve: ['chkdsk C:'],
+          pc: pcOf(spec),
+          console: 'cmd',
+        };
+      spec.os.health.fsErrors = true;
+      return {
+        title: 'L\'indice del disco',
+        prompt: `Dopo uno spegnimento forzato, il registro dice che il file system di C: è danneggiato. Fai correggere gli errori e **riavvia** perché la correzione avvenga.`,
+        hints: ['chkdsk C: /f programma la correzione; poi un riavvio.', 'chkdsk C: /f e poi shutdown /r /t 0'],
+        state: (sh: Shell) => {
+          const h = osOfSh(sh)?.health;
+          return !!h && !h.fsErrors && !h.chkdskAtBoot;
+        },
+        solve: ['chkdsk C:', 'chkdsk C: /f', 'shutdown /r /t 0'],
+        pc: pcOf(spec),
+        console: 'cmd',
+      };
+    },
+  },
+  {
+    id: 'w-avvio',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const [name, exe, pub] = c.r.pick(JUNK);
+      const hive = c.lv === 1 ? 'HKLM' : c.r.pick(['HKLM', 'HKCU'] as const);
+      const spec = randomPc(c.r);
+      const keep: WinStartup = { Name: 'Windows Security notification', Publisher: 'Microsoft Corporation', Status: 'Abilitato', Impact: 'Basso', Key: 'HKLM', Value: 'SecurityHealth', Command: '%windir%\\system32\\SecurityHealthSystray.exe' };
+      const od: WinStartup = { Name: 'Microsoft OneDrive', Publisher: 'Microsoft Corporation', Status: 'Abilitato', Impact: 'Medio', Key: 'HKCU', Value: 'OneDrive', Command: '"C:\\Users\\utente\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe" /background' };
+      const junk: WinStartup = { Name: name, Publisher: pub, Status: 'Abilitato', Impact: 'Alto', Key: hive, Command: `"C:\\Program Files (x86)\\${exe}\\${exe}.exe" /tray` };
+      spec.os.startup = c.r.shuffle([keep, od, junk]);
+      spec.processes = [...baseProcesses(), { Name: exe, Id: c.r.int(3000, 9000), CPU: 300, WS: 400, Path: `C:\\Program Files (x86)\\${exe}\\${exe}.exe`, Parent: 'explorer', CommandLine: junk.Command!, Company: pub, Load: 20, Startup: name, Respawn: true }];
+      spec.os.health = {};
+      const key = `${hive}\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`;
+      const value = name.replace(/[^A-Za-z0-9]/g, '');
+      return {
+        title: 'Il programma che non se ne va',
+        prompt: `**${exe}.exe** si riapre ogni volta che lo chiudi. Toglilo dall'avvio di Windows${hive === 'HKCU' && c.lv > 1 ? ' (parte solo per l\'utente collegato)' : ' (parte per tutti gli utenti)'}, lasciando gli altri programmi, e riavvia in modo **normale**: dopo il riavvio non deve più girare.`,
+        hints: [`reg query ${hive}\\Software\\Microsoft\\Windows\\CurrentVersion\\Run, poi reg delete con /v e /f; poi shutdown /r /t 0.`, `reg delete ${key} /v ${value} /f`],
+        state: (sh: Shell) => {
+          const os = osOfSh(sh);
+          const st = os?.startup ?? [];
+          const h = os?.health ?? {};
+          return !st.some((x) => x.Name === name) && st.length === 2 && !h.safeboot && !h.safeMode && !winSys(sh)?.win.processes.some((p) => p.Name === exe);
+        },
+        solve: ['bcdedit /set {current} safeboot minimal', 'shutdown /r /t 0', `reg query ${key}`, `reg delete ${key} /v ${value} /f`, 'bcdedit /deletevalue {current} safeboot', 'shutdown /r /t 0'],
+        pc: pcOf(spec),
+        console: 'cmd',
+      };
+    },
+  },
+];
+
 export const STORIES_WIN: Record<string, string[]> = {
+  'w-bsod-conta': [`@teo: "Ogni tanto si spegne" vuol dire una volta o venti? Il registro lo sa. Conta.`, `@ilse: Un numero nel ticket vale più di un "spesso". E dopo la riparazione serve per dire se è finita.`],
+  'w-bsod-codice': [`@teo: Il codice di arresto è la prima riga della diagnosi. Driver, memoria o file di Windows: cambia tutto.`, `@ilse: Il cliente non ha fatto la foto alla schermata blu. Per fortuna Windows ha scritto tutto nel registro.`],
+  'w-driver': [`@teo: Il PC andava, poi è arrivato un driver nuovo, e adesso no. La storia più vecchia del supporto.`, `@ilse: Prima del ripristino, un punto nuovo. Sempre. Anche quando sei sicuro.`],
+  'w-sfc': [`@teo: Windows stesso è rovinato. Si ripara dall'interno, con i ricambi giusti.`, `@ilse: Se sfc non ce la fa, non insistere: ripara prima il magazzino con DISM.`],
+  'w-chkdsk': [`@teo: Prima di ogni altra cosa, guarda il disco. Se l'indice è rovinato, si rovina tutto il resto.`, `@ilse: chkdsk senza opzioni guarda e basta. Con /f corregge, ma solo al riavvio.`],
+  'w-avvio': [`@teo: Chiuderlo non serve, si rialza. Va tolto da dove parte, e il posto più comune è la chiave Run.`, `@ilse: Cancella il valore, non la chiave. E togli la provvisoria prima di riconsegnare il PC.`],
   'w-apipa': [`@teo: Un indirizzo che comincia con 169.254 è il PC che dice "ho chiesto, nessuno mi ha risposto". Fallo chiedere di nuovo.`, `@ilse: Dopo un blackout succede sempre: i PC si accendono prima del router. Non serve riavviare tutto.`],
   'w-dns-manuale': [`@ilse: Se i numeri funzionano e i nomi no, il colpevole è il DNS. Guarda chi l'ha scritto a mano.`, `@teo: Un DNS scritto a mano anni fa è una bomba a orologeria: funziona finché quel server esiste.`],
   'w-profilo': [`@teo: Rete pubblica in ufficio vuol dire PC invisibile ai colleghi. Il firewall non si spegne: si sceglie il profilo giusto.`, `@ilse: Gli aggiornamenti a volte azzerano il profilo di rete. Controlla prima di toccare altro.`],

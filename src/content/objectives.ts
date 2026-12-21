@@ -182,8 +182,8 @@ export const CERTS: Cert[] = [
           o('1.1', 'Tipi di sistema operativo, file system e ciclo di vita', ['chW1', 'ch01', 'ch03'], ['ntfs', 'fat32', 'exfat', 'file system', 'fine del supporto', 'end of life', 'sistema operativo', 'ext4']),
           o('1.2', 'Installare e aggiornare il sistema operativo', [], ['installazion', 'avvio da usb', 'partizion', 'gpt', 'mbr', 'aggiornamento sul posto', 'immagine']),
           o('1.3', 'Le edizioni di Windows e le loro differenze', ['chW1'], ['home', 'pro', 'enterprise', 'edizion', 'bitlocker', 'gpedit', 'dominio', 'winver']),
-          o('1.4', 'Strumenti e console di Windows', ['chW1', 'chW2', 'ch12'], ['gestione attività', 'taskmgr', 'msc', 'console', 'visualizzatore eventi', 'eventvwr', 'gestione computer', 'msinfo32', 'servizi']),
-          o('1.5', 'Comandi di Windows da prompt', ['chW1', 'chW2', 'chW3', 'chW4', 'ch12'], ['powershell', 'cmdlet', 'net user', 'icacls', 'ipconfig', 'tasklist', 'taskkill', 'systeminfo', 'dir', 'prompt', 'cmd', 'whoami', 'hostname', 'shutdown']),
+          o('1.4', 'Strumenti e console di Windows', ['chW1', 'chW2', 'chW5', 'ch12'], ['gestione attività', 'taskmgr', 'msc', 'gestione dispositivi', 'msconfig', 'affidabilità', 'console', 'visualizzatore eventi', 'eventvwr', 'gestione computer', 'msinfo32', 'servizi']),
+          o('1.5', 'Comandi di Windows da prompt', ['chW1', 'chW2', 'chW3', 'chW4', 'chW5', 'ch12'], ['powershell', 'cmdlet', 'sfc', 'chkdsk', 'dism', 'bcdedit', 'net user', 'icacls', 'ipconfig', 'tasklist', 'taskkill', 'systeminfo', 'dir', 'prompt', 'cmd', 'whoami', 'hostname', 'shutdown']),
           o('1.6', 'Impostazioni e Pannello di controllo', ['chW1'], ['impostazioni', 'pannello di controllo', 'ms-settings', 'control', 'avvio rapido', 'app di avvio']),
           o('1.7', 'Rete in Windows', ['chW4', 'ch02'], ['ipconfig', 'gateway', 'dns', 'dhcp', 'apipa', '169.254', 'ping']),
           o('1.8', 'Strumenti e funzioni di macOS', [], ['macos', 'finder', 'time machine', 'spotlight', 'keychain']),
@@ -215,10 +215,10 @@ export const CERTS: Cert[] = [
         name: 'Risoluzione dei problemi software',
         weight: 23,
         objectives: [
-          o('3.1', 'Problemi di Windows: lentezza, avvio, blocchi', ['chW1', 'chAM', 'ch12'], ['lento', 'lentezza', 'blocc', 'non risponde', 'riavvi', 'avvio', 'cpu', 'memoria', 'schermata blu']),
+          o('3.1', 'Problemi di Windows: lentezza, avvio, blocchi', ['chW1', 'chW5', 'chAM', 'ch12'], ['modalità provvisoria', 'driver', 'file di sistema', 'lento', 'lentezza', 'blocc', 'non risponde', 'riavvi', 'avvio', 'cpu', 'memoria', 'schermata blu']),
           o('3.2', 'Problemi di app e sistemi dei dispositivi mobili', ['chWL'], ['telefono', 'batteria', 'app', 'aggiornament', 'mobile']),
           o('3.3', 'Problemi di sicurezza dei dispositivi mobili', ['chWL'], ['telefono', 'permessi', 'spyware', 'traffico', 'app']),
-          o('3.4', 'Sintomi di un PC compromesso', ['ch08', 'ch04', 'ch12'], ['popup', 'reindirizz', 'certificat', 'processo sconosciut', 'antivirus disattivat', 'infett']),
+          o('3.4', 'Sintomi di un PC compromesso', ['ch08', 'ch04', 'ch12', 'chW5'], ['scareware', 'popup', 'reindirizz', 'certificat', 'processo sconosciut', 'antivirus disattivat', 'infett']),
         ],
       },
       {
