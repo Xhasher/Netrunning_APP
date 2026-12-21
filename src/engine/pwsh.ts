@@ -9,6 +9,7 @@ import { COMMANDS, Shell, type RemoteSystem } from './shell';
 import { sha256 } from './sha256';
 import type { Line, LineClass, ShellEvent } from './types';
 import type { VNode } from './vfs';
+import { SHARE_RIGHT, aclOf, ownerOf, resolveWho, sharesOf, shortWho, type AclEntry, type WinShare } from './winacl';
 
 type Val = string | number | boolean | null;
 export type PsObj = Record<string, Val> & { __cols?: never };
@@ -35,9 +36,13 @@ export interface WinData {
   services: { Name: string; DisplayName: string; Status: string; StartType: string }[];
   tasks: { TaskName: string; TaskPath: string; State: string; Author: string; Action: string; Trigger: string }[];
   conns: { LocalAddress: string; LocalPort: number; RemoteAddress: string; RemotePort: number; State: string; OwningProcess: number }[];
-  users: { Name: string; Enabled: boolean; LastLogon: string; Description: string }[];
+  users: { Name: string; Enabled: boolean; LastLogon: string; Description: string; FullName?: string; PasswordLastSet?: string }[];
   groups: Record<string, { Name: string; ObjectClass: string; PrincipalSource: string }[]>;
   events: { TimeCreated: string; Id: number; LevelDisplayName: string; LogName: string; Message: string }[];
+  /** permessi NTFS espliciti, per percorso (vedi winacl.ts) */
+  acls?: Record<string, AclEntry>;
+  /** cartelle condivise create (quelle amministrative ci sono sempre) */
+  shares?: WinShare[];
 }
 
 export interface WinSystem extends RemoteSystem {
@@ -359,7 +364,12 @@ const show = (v: Val) => (v === null ? '' : typeof v === 'boolean' ? (v ? 'True'
 function formatTable(o: Out, items: PsObj[], cols?: string[]): void {
   if (!items.length) return;
   const c = cols ?? colsOf(items[0]);
-  const w = c.map((k) => Math.min(70, Math.max(k.length, ...items.map((it) => show(cellOf(it, k)).length))));
+  // in tabella un valore su più righe mostra solo la prima, con i puntini (come PowerShell)
+  const one = (v: Val) => {
+    const t = show(v);
+    return t.includes('\n') ? t.split('\n')[0] + '…' : t;
+  };
+  const w = c.map((k) => Math.min(70, Math.max(k.length, ...items.map((it) => one(cellOf(it, k)).length))));
   const numeric = c.map((k) => items.every((it) => typeof cellOf(it, k) === 'number'));
   const cell = (s: string, i: number) => {
     const t = s.length > w[i] ? s.slice(0, w[i] - 1) + '…' : s;
@@ -368,7 +378,7 @@ function formatTable(o: Out, items: PsObj[], cols?: string[]): void {
   print(o, '');
   print(o, c.map((k, i) => cell(k, i)).join(' ').trimEnd(), 'dim');
   print(o, c.map((k, i) => cell('-'.repeat(k.length), i)).join(' ').trimEnd(), 'dim');
-  for (const it of items) print(o, c.map((k, i) => cell(show(cellOf(it, k)), i)).join(' ').trimEnd());
+  for (const it of items) print(o, c.map((k, i) => cell(one(cellOf(it, k)), i)).join(' ').trimEnd());
   print(o, '');
 }
 
@@ -377,7 +387,11 @@ function formatList(o: Out, items: PsObj[], props?: string[]): void {
     const keys = props && !(props.length === 1 && props[0] === '*') ? props : Object.keys(it);
     const w = Math.max(...keys.map((k) => k.length));
     print(o, '');
-    for (const k of keys) print(o, `${k.padEnd(w)} : ${show(getProp(it, k))}`);
+    for (const k of keys) {
+      const [first, ...rest] = show(getProp(it, k)).split('\n');
+      print(o, `${k.padEnd(w)} : ${first}`);
+      for (const r of rest) print(o, `${''.padEnd(w)}   ${r}`);
+    }
   }
   print(o, '');
 }
@@ -723,7 +737,133 @@ const CMDLETS: Record<string, Cmdlet> = {
 
   'get-localuser'(c) {
     const w = needWin(c, 'Get-LocalUser');
-    return w.users.map((u) => obj({ ...u }, ['Name', 'Enabled', 'Description']));
+    const a = parseArgs(c.toks, []);
+    const name = a.named.name ?? a.pos[0]?.t;
+    const sel = w.users.filter((u) => !name || wildcard(name).test(u.Name));
+    if (name && !/[*?]/.test(name) && !sel.length) throw new PsError(`Get-LocalUser: User ${name} was not found.`);
+    return sel.map((u) =>
+      obj(
+        { Name: u.Name, Enabled: u.Enabled, FullName: u.FullName ?? '', Description: u.Description, LastLogon: u.LastLogon, PasswordLastSet: u.PasswordLastSet ?? '12/03/2044 10:15:02' },
+        ['Name', 'Enabled', 'Description'],
+        { type: 'Microsoft.PowerShell.Commands.LocalUser' },
+      ),
+    );
+  },
+
+  'enable-localuser'(c) {
+    const w = needWin(c, 'Enable-LocalUser');
+    const a = parseArgs(c.toks, []);
+    const name = a.named.name ?? a.pos[0]?.t ?? '';
+    const u = w.users.find((x) => x.Name.toLowerCase() === name.toLowerCase());
+    if (!u) throw new PsError(`Enable-LocalUser: User ${name} was not found.`);
+    u.Enabled = true;
+    return [];
+  },
+
+  'new-localuser'(c) {
+    const w = needWin(c, 'New-LocalUser');
+    const sys = c.sh.system as WinSystem;
+    const a = parseArgs(c.toks, ['nopassword']);
+    const name = a.named.name ?? a.pos[0]?.t;
+    if (!name) throw new PsError('New-LocalUser: manca -Name, es. New-LocalUser -Name mario');
+    if (w.users.some((x) => x.Name.toLowerCase() === name.toLowerCase())) throw new PsError(`New-LocalUser: User ${name} already exists.`);
+    if (!a.switches.has('nopassword')) {
+      if (a.named.password !== undefined && !/^\$|read-host/i.test(a.named.password))
+        throw new PsError('New-LocalUser: -Password vuole una SecureString, non un testo in chiaro. Togli -Password: la console te la chiede senza mostrarla.');
+      print(c.o, 'Password per il nuovo account: ************', 'dim');
+    }
+    const u = { Name: name, Enabled: true, LastLogon: '', Description: a.named.description ?? '', FullName: a.named.fullname ?? '', PasswordLastSet: a.switches.has('nopassword') ? '' : 'oggi' };
+    w.users.push(u);
+    (w.groups.Users ??= []).push({ ObjectClass: 'User', Name: `${sys.hostname}\\${name}`, PrincipalSource: 'Local' });
+    return [obj({ Name: u.Name, Enabled: true, Description: u.Description }, ['Name', 'Enabled', 'Description'], { type: 'Microsoft.PowerShell.Commands.LocalUser' })];
+  },
+
+  'remove-localuser'(c) {
+    const w = needWin(c, 'Remove-LocalUser');
+    const a = parseArgs(c.toks, ['whatif']);
+    const name = a.named.name ?? a.pos[0]?.t ?? '';
+    const u = w.users.find((x) => x.Name.toLowerCase() === name.toLowerCase());
+    if (!u) throw new PsError(`Remove-LocalUser: User ${name} was not found.`);
+    if (a.switches.has('whatif')) return [`What if: Performing the operation "Remove local user" on target "${u.Name}".`];
+    w.users.splice(w.users.indexOf(u), 1);
+    for (const g of Object.values(w.groups)) g.splice(0, g.length, ...g.filter((m) => shortWho(m.Name).toLowerCase() !== u.Name.toLowerCase()));
+    return [];
+  },
+
+  'get-localgroup'(c) {
+    const w = needWin(c, 'Get-LocalGroup');
+    const a = parseArgs(c.toks, []);
+    const name = a.named.name ?? a.pos[0]?.t;
+    const DESC: Record<string, string> = {
+      Administrators: 'Gli amministratori hanno accesso completo e illimitato al computer',
+      Users: 'Gli utenti non possono apportare modifiche al sistema',
+      Guests: 'Accesso ospite, con i permessi minimi',
+    };
+    return Object.keys(w.groups)
+      .filter((g) => !name || wildcard(name).test(g))
+      .sort()
+      .map((g) => obj({ Name: g, Description: DESC[g] ?? '' }, ['Name', 'Description'], { type: 'Microsoft.PowerShell.Commands.LocalGroup' }));
+  },
+
+  'add-localgroupmember'(c) {
+    return groupChange(c, 'Add-LocalGroupMember', true);
+  },
+
+  'remove-localgroupmember'(c) {
+    return groupChange(c, 'Remove-LocalGroupMember', false);
+  },
+
+  'get-acl'(c) {
+    needWin(c, 'Get-Acl');
+    const sys = c.sh.system as WinSystem;
+    const a = parseArgs(c.toks, []);
+    const p = a.named.path ?? a.pos[0]?.t ?? '.';
+    const abs = toAbs(c.sh, p);
+    if (!c.sh.fs.get(abs)) throw new PsError(`Get-Acl: Cannot find path '${psPath(c.sh, abs)}' because it does not exist.`);
+    const NAMES: Record<string, string> = { F: 'FullControl', M: 'Modify, Synchronize', RX: 'ReadAndExecute, Synchronize', R: 'Read, Synchronize', W: 'Write, Synchronize' };
+    const access = aclOf(sys, abs)
+      .map((x) => `${x.who} ${x.deny ? 'Deny ' : 'Allow'}  ${NAMES[x.rights]}${x.inherited ? '' : '   (esplicito)'}`)
+      .join('\n');
+    return [obj({ Path: psPath(c.sh, abs), Owner: ownerOf(sys, abs), Access: access }, ['Path', 'Owner', 'Access'], { type: 'System.Security.AccessControl.DirectorySecurity' })];
+  },
+
+  'get-smbshare'(c) {
+    needWin(c, 'Get-SmbShare');
+    const a = parseArgs(c.toks, []);
+    const name = a.named.name ?? a.pos[0]?.t;
+    const sel = sharesOf(c.sh.system as WinSystem).filter((x) => !name || wildcard(name).test(x.Name));
+    if (name && !/[*?]/.test(name) && !sel.length) throw new PsError(`Get-SmbShare: No MSFT_SMBShare objects found with property 'Name' equal to '${name}'.`);
+    return sel.map((x) => obj({ Name: x.Name, ScopeName: '*', Path: x.Path, Description: x.Description }, ['Name', 'ScopeName', 'Path', 'Description'], { type: 'MSFT_SmbShare' }));
+  },
+
+  'get-smbshareaccess'(c) {
+    return shareRows(shareOf(c, 'Get-SmbShareAccess'));
+  },
+
+  'grant-smbshareaccess'(c) {
+    const x = shareOf(c, 'Grant-SmbShareAccess');
+    const sys = c.sh.system as WinSystem;
+    const a = parseArgs(c.toks, ['force']);
+    const who = resolveWho(sys, a.named.accountname ?? '');
+    if (!who) throw new PsError(`Grant-SmbShareAccess: No mapping between account names and security IDs was done. (${a.named.accountname ?? '?'})`);
+    const right = SHARE_RIGHT[(a.named.accessright ?? '').toLowerCase()];
+    if (!right) throw new PsError('Grant-SmbShareAccess: -AccessRight vuole Full, Change o Read.');
+    x.access = x.access.filter((y) => y.who !== who);
+    x.access.push({ who, right });
+    c.o.events.push({ type: 'command', name: 'ps:share-grant', args: [x.Name, shortWho(who), right], ok: true });
+    return shareRows(x);
+  },
+
+  'revoke-smbshareaccess'(c) {
+    const x = shareOf(c, 'Revoke-SmbShareAccess');
+    const sys = c.sh.system as WinSystem;
+    const a = parseArgs(c.toks, ['force']);
+    const who = resolveWho(sys, a.named.accountname ?? '');
+    if (!who) throw new PsError(`Revoke-SmbShareAccess: No mapping between account names and security IDs was done. (${a.named.accountname ?? '?'})`);
+    if (!x.access.some((y) => y.who === who)) throw new PsError(`Revoke-SmbShareAccess: ${shortWho(who)} non ha permessi su ${x.Name}.`);
+    x.access = x.access.filter((y) => y.who !== who);
+    c.o.events.push({ type: 'command', name: 'ps:share-revoke', args: [x.Name, shortWho(who)], ok: true });
+    return shareRows(x);
   },
 
   'disable-localuser'(c) {
@@ -1067,6 +1207,8 @@ const METHODS: Record<string, [string, string][]> = {
 /** Il modulo da cui arriva un cmdlet, come lo mostra Get-Command nella colonna Source. */
 function sourceOf(k: string): string {
   if (/localuser|localgroup/.test(k)) return 'Microsoft.PowerShell.LocalAccounts';
+  if (/smbshare/.test(k)) return 'SmbShare';
+  if (k === 'get-acl') return 'Microsoft.PowerShell.Security';
   if (/scheduledtask/.test(k)) return 'ScheduledTasks';
   if (/nettcp/.test(k)) return 'NetTCPIP';
   if (/winevent/.test(k)) return 'Microsoft.PowerShell.Diagnostics';
@@ -1164,6 +1306,53 @@ function serviceOp(c: Ctx, cmd: string, to: 'Running' | 'Stopped'): Item[] {
 
 const CRITICAL_SVC = ['eventlog', 'windefend', 'rpcss'];
 
+function groupChange(c: Ctx, cmd: string, add: boolean): Item[] {
+  const w = needWin(c, cmd);
+  const sys = c.sh.system as WinSystem;
+  const a = parseArgs(c.toks, ['whatif']);
+  const g = a.named.group ?? a.named.name ?? a.pos[0]?.t ?? '';
+  const key = Object.keys(w.groups).find((k) => k.toLowerCase() === g.toLowerCase());
+  if (!key) throw new PsError(`${cmd}: Group ${g} was not found.`);
+  const members = (a.named.member ?? a.pos[1]?.t ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
+  if (!members.length) throw new PsError(`${cmd}: manca -Member, es. ${cmd} -Group ${key} -Member nome`);
+  const out: Item[] = [];
+  for (const m of members) {
+    const who = resolveWho(sys, m);
+    if (!who) throw new PsError(`${cmd}: Principal ${m} was not found.`);
+    const i = w.groups[key].findIndex((x) => x.Name.toLowerCase() === who.toLowerCase());
+    if (a.switches.has('whatif')) {
+      out.push(`What if: Performing the operation "${add ? 'Add member' : 'Remove member'}" on target "${who}" (gruppo ${key}).`);
+      continue;
+    }
+    if (add) {
+      if (i >= 0) throw new PsError(`${cmd}: ${who} is already a member of group ${key}.`);
+      const isUser = w.users.some((u) => u.Name.toLowerCase() === shortWho(who).toLowerCase());
+      w.groups[key].push({ ObjectClass: isUser ? 'User' : 'Group', Name: who, PrincipalSource: 'Local' });
+    } else {
+      if (i < 0) throw new PsError(`${cmd}: ${who} was not found in group ${key}.`);
+      w.groups[key].splice(i, 1);
+    }
+  }
+  return out;
+}
+
+function shareOf(c: Ctx, cmd: string): WinShare {
+  needWin(c, cmd);
+  const a = parseArgs(c.toks, ['force']);
+  const name = a.named.name ?? a.pos[0]?.t ?? '';
+  const x = sharesOf(c.sh.system as WinSystem).find((y) => y.Name.toLowerCase() === name.toLowerCase());
+  if (!x) throw new PsError(`${cmd}: No MSFT_SMBShare objects found with property 'Name' equal to '${name}'.`);
+  return x;
+}
+
+const shareRows = (x: WinShare): Item[] =>
+  x.access.map((ac) =>
+    obj({ Name: x.Name, ScopeName: '*', AccountName: ac.who, AccessControlType: 'Allow', AccessRight: ac.right }, ['Name', 'ScopeName', 'AccountName', 'AccessControlType', 'AccessRight']),
+  );
+
 const NICE: Record<string, string> = Object.fromEntries(
   Object.keys(CMDLETS).map((k) => [
     k,
@@ -1177,6 +1366,9 @@ const NICE: Record<string, string> = Object.fromEntries(
       .replace('Nettcpconnection', 'NetTCPConnection')
       .replace('Localuser', 'LocalUser')
       .replace('Localgroupmember', 'LocalGroupMember')
+      .replace('Localgroup', 'LocalGroup')
+      .replace('Smbshareaccess', 'SmbShareAccess')
+      .replace('Smbshare', 'SmbShare')
       .replace('Winevent', 'WinEvent')
       .replace('Pssession', 'PSSession')
       .replace('Computerinfo', 'ComputerInfo')
@@ -1230,10 +1422,27 @@ const HELP: Record<string, string> = {
   'set-service': 'cambia come parte un servizio: -StartupType Automatic, Manual o Disabled.',
   'export-csv': 'salva gli oggetti in un file CSV, che si apre con Excel (alias epcsv).',
   'out-file': 'salva in un file quello che vedresti a schermo.',
+  'enable-localuser': 'riattiva un account locale disattivato.',
+  'new-localuser': 'crea un account locale; la password la chiede la console, senza mostrarla.',
+  'remove-localuser': 'cancella un account locale (meglio disattivarlo prima, e cancellarlo dopo).',
+  'get-localgroup': 'i gruppi locali del PC.',
+  'add-localgroupmember': 'aggiunge un utente a un gruppo: -Group Administrators -Member nome.',
+  'remove-localgroupmember': 'toglie un utente da un gruppo: -Group Administrators -Member nome.',
+  'get-acl': 'i permessi NTFS di un file o una cartella: proprietario e chi può fare cosa.',
+  'get-smbshare': 'le cartelle condivise in rete del PC, comprese quelle nascoste con il $.',
+  'get-smbshareaccess': 'chi può entrare in una condivisione e con che diritto (Full, Change, Read).',
+  'grant-smbshareaccess': 'dà un diritto su una condivisione: -AccountName Segreteria -AccessRight Change.',
+  'revoke-smbshareaccess': 'toglie i diritti di qualcuno su una condivisione.',
 };
 
 /** Esempi di Get-Help -Examples. */
 const EXAMPLES: Record<string, [string, string][]> = {
+  'get-localgroupmember': [['Get-LocalGroupMember -Group Administrators', 'Chi ha i poteri di amministratore sul PC.']],
+  'remove-localgroupmember': [['Remove-LocalGroupMember -Group Administrators -Member mario', 'mario non è più amministratore.']],
+  'get-acl': [['Get-Acl C:\Dati\Clienti | Format-List', 'Proprietario e permessi della cartella, uno per riga.']],
+  'get-smbshareaccess': [['Get-SmbShareAccess -Name Scansioni', 'Chi entra nella condivisione Scansioni, e con che diritto.']],
+  'grant-smbshareaccess': [['Grant-SmbShareAccess -Name Scansioni -AccountName Segreteria -AccessRight Change -Force', 'La segreteria può leggere e scrivere nella condivisione.']],
+  'revoke-smbshareaccess': [['Revoke-SmbShareAccess -Name Scansioni -AccountName Everyone -Force', "Toglie l'accesso a tutti."]],
   'get-command': [
     ['Get-Command -Noun Service', 'Tutti i cmdlet che lavorano sui servizi.'],
     ['Get-Command -Verb Stop', 'Tutti i cmdlet che fermano qualcosa.'],
@@ -1491,6 +1700,18 @@ const PARAMS: Record<string, string[]> = {
   'restart-service': ['Name', 'Force', 'PassThru', 'WhatIf'],
   'set-service': ['Name', 'StartupType', 'WhatIf'],
   'export-csv': ['Path', 'Append', 'NoTypeInformation'],
+  'get-localuser': ['Name'],
+  'enable-localuser': ['Name'],
+  'new-localuser': ['Name', 'FullName', 'Description', 'NoPassword'],
+  'remove-localuser': ['Name', 'WhatIf'],
+  'get-localgroup': ['Name'],
+  'add-localgroupmember': ['Group', 'Member', 'WhatIf'],
+  'remove-localgroupmember': ['Group', 'Member', 'WhatIf'],
+  'get-acl': ['Path'],
+  'get-smbshare': ['Name'],
+  'get-smbshareaccess': ['Name'],
+  'grant-smbshareaccess': ['Name', 'AccountName', 'AccessRight', 'Force'],
+  'revoke-smbshareaccess': ['Name', 'AccountName', 'Force'],
   'out-file': ['FilePath', 'Append'],
 };
 
@@ -1509,7 +1730,10 @@ function paramValues(sh: Shell, cmdlet: string, param: string): string[] {
   if (p === 'name' && /-service$/.test(cmdlet)) return w.services.map((x) => x.Name);
   if (p === 'startuptype') return ['Automatic', 'Disabled', 'Manual'];
   if (p === 'itemtype') return ['Directory', 'File'];
-  if (p === 'name' && cmdlet === 'disable-localuser') return w.users.map((x) => x.Name);
+  if (p === 'name' && /localuser$/.test(cmdlet)) return w.users.map((x) => x.Name);
+  if (p === 'member' || p === 'accountname') return w.users.map((x) => x.Name);
+  if (p === 'accessright') return ['Change', 'Full', 'Read'];
+  if (p === 'name' && /smbshare/.test(cmdlet)) return (w.shares ?? []).map((x) => x.Name);
   return [];
 }
 

@@ -182,6 +182,65 @@ doc('control', {
   see: ['mmc'],
 });
 
+doc('net', {
+  win: true,
+  cat: WIN,
+  short: 'account, gruppi e condivisioni del PC (Windows)',
+  synopsis: 'net user [NOME [/active:no|yes] [/add] [/delete]]  ·  net localgroup [GRUPPO [NOME /add|/delete]]  ·  net share [NOME]',
+  description: [
+    'Un comando antico, che funziona su tutte le edizioni di Windows, anche le Home. "net user" elenca gli account locali; con un nome mostra la scheda: se è attivo, quando è cambiata la password, l\'ultimo accesso e i gruppi.',
+    '"net localgroup" elenca i gruppi, o i membri di un gruppo, e con /add o /delete aggiunge e toglie qualcuno. "net share" elenca le cartelle condivise in rete, comprese quelle nascoste che finiscono con $.',
+  ],
+  options: [
+    ['/active:no', 'disattiva l\'account senza cancellarlo (/active:yes lo riattiva)'],
+    ['/add', 'crea un account, o aggiunge un membro a un gruppo'],
+    ['/delete', 'cancella un account, o toglie un membro da un gruppo'],
+    ['*', 'dopo il nome: chiede una password nuova senza mostrarla'],
+  ],
+  examples: [
+    ['net user', 'gli account del PC'],
+    ['net user Guest', 'la scheda dell\'ospite: è attivo?'],
+    ['net user Guest /active:no', 'disattiva l\'account ospite'],
+    ['net localgroup Administrators', 'chi è amministratore'],
+    ['net share', 'le cartelle condivise in rete'],
+  ],
+  notes: [
+    'Mai scrivere la password nel comando (net user mario Segreta1 /add): resta nella cronologia. Con * la chiede senza mostrarla.',
+    'Chi se ne va si disattiva subito; si cancella dopo, quando i suoi file sono stati salvati.',
+  ],
+  see: ['icacls', 'pwsh'],
+});
+
+doc('icacls', {
+  win: true,
+  cat: WIN,
+  short: 'legge e cambia i permessi NTFS (Windows)',
+  synopsis: 'icacls PERCORSO [/grant[:r] NOME:(OI)(CI)PERM] [/remove NOME] [/deny NOME:PERM] [/inheritance:e|d|r]',
+  description: [
+    'Senza opzioni mostra la lista dei permessi (ACL) di un file o di una cartella: una riga per ogni utente o gruppo, nella forma NOME:(segni)(PERMESSO).',
+    'I permessi sono F (controllo completo), M (modifica), RX (lettura ed esecuzione), R (lettura) e W (scrittura). (I) vuol dire ereditato dalla cartella sopra; (OI) e (CI) che il permesso scende a file e sottocartelle.',
+  ],
+  options: [
+    ['/grant', 'aggiunge un permesso (/grant:r sostituisce quelli che la persona aveva)'],
+    ['/remove', 'toglie i permessi espliciti di qualcuno'],
+    ['/deny', 'aggiunge un divieto, che vince su ogni permesso'],
+    ['/inheritance:d', 'ferma l\'ereditarietà copiando i permessi ereditati'],
+    ['/inheritance:r', 'ferma l\'ereditarietà e cancella i permessi ereditati'],
+    ['/inheritance:e', 'riattiva l\'ereditarietà'],
+  ],
+  examples: [
+    ['icacls Documents', 'chi può fare cosa sulla cartella'],
+    ['icacls Documents /grant Users:(OI)(CI)RX', 'gli utenti del PC possono leggere, anche file e sottocartelle'],
+    ['icacls Documents /remove Users', 'toglie il permesso appena dato'],
+    ['icacls Documents /inheritance:d', 'la cartella smette di ricevere permessi dall\'alto'],
+  ],
+  notes: [
+    'Un permesso con (I) non si toglie con /remove: arriva dalla cartella sopra. Si toglie lì, o si ferma l\'ereditarietà con /inheritance:d.',
+    'In PowerShell le parentesi hanno un significato loro: scrivi il permesso tra virgolette, "Segreteria:(OI)(CI)M". Nel prompt classico non serve.',
+  ],
+  see: ['net', 'pwsh'],
+});
+
 // i nomi delle console portano alla stessa scheda
 export const WIN_ALIASES: Record<string, string> = {
   'compmgmt.msc': 'mmc',

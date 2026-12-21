@@ -203,6 +203,13 @@ export const ANALOGIE_CONCETTI: Record<string, string> = {
   'carattere jolly': 'È il jolly delle carte: vale qualunque carta ti serva. *.pdf vuol dire "qualunque nome, purché finisca con .pdf", come una carta che può essere qualsiasi seme.',
   alias: 'È un soprannome: in famiglia ti chiamano "Bea", all\'anagrafe sei Beatrice. Alla console va bene il soprannome; nei documenti ufficiali, cioè negli script, si scrive il nome intero.',
   AppData: 'È lo sgabuzzino di ogni appartamento: ognuno ci mette quello che vuole senza chiedere al portinaio. Comodo per gli scatoloni di casa, e proprio per questo il posto dove qualcuno nasconde quello che non dovrebbe esserci.',
+  UAC: 'È il campanello della porta blindata: chi è di casa preme e conferma, l\'ospite deve chiamare chi ha le chiavi. Un virus che bussa da un account standard resta sul pianerottolo.',
+  ACL: 'È la lista appesa alla porta del magazzino: "Segreteria: entra e sposta. Tirocinante: no". Il disco la legge ogni volta che qualcuno prova ad aprire.',
+  'account locale': 'È la chiave di un solo appartamento: apre quella porta e basta. L\'account di dominio invece è il badge aziendale, che vale in tutti gli uffici.',
+  'utente standard': 'È il dipendente con il badge normale: entra in ufficio, usa la scrivania e il telefono, ma per aprire il quadro elettrico deve chiamare il capo.',
+  ereditarietà: 'È il regolamento del condominio: vale per tutti gli appartamenti, senza riscriverlo su ogni porta. Se un appartamento vuole regole sue, deve staccarsi dal regolamento e scriverle da sé.',
+  condivisione: 'È la bacheca nell\'atrio del palazzo: chiunque passi la vede. Per questo ci si appende solo quello che serve, e con il lucchetto giusto.',
+  Everyone: 'È lasciare la chiave sotto lo zerbino: ci entra il postino, ci entra il vicino, ci entra chiunque sappia dove guardare.',
   build: 'È il numero di serie della ricetta: due torte con lo stesso nome possono avere ingredienti diversi. Il numero di build dice esattamente quale versione di Windows hai, con quali aggiornamenti dentro.',
 };
 

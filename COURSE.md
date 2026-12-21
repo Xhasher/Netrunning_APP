@@ -683,6 +683,17 @@ Basato sulla ricerca sull'apprendimento: Dunlosky e colleghi (2013) su ripasso a
 - **Esame simulato A+**: nella sezione Esami c'è la terza simulazione, 90 domande in 90 minuti, con la copertura degli obiettivi. Tre obiettivi sono ancora scoperti (installare e aggiornare Windows, strumenti di macOS, ambiente e smaltimento): arrivano con i prossimi capitoli.
 - **Prossimi capitoli**: W2 PowerShell da zero, W3 Utenti, gruppi e permessi, W4 La rete vista dal supporto, W5 Quando il PC non va, W6 Manutenzione, W7 Active Directory per l'help desk, W8 Windows Server e automazione, W9 Una settimana al supporto.
 
+## Aggiunto nella 1.64 (capitolo W3 · Utenti, gruppi e permessi)
+
+- **Quattro missioni** su chi può entrare in un PC e cosa può fare:
+  - **Chi entra in questo PC** (Ottica Moro, prompt dei comandi): `net user`, la scheda di un account, l'ospite rimasto attivo con un accesso a negozio chiuso, la stagista andata via a giugno. Chi se ne va si disattiva con `/active:no` e si cancella solo dopo.
+  - **Gli amministratori** (Autoscuola Vela, PowerShell): `Get-LocalUser`, `Get-LocalGroupMember`, l'account condiviso tra gli amministratori, l'UAC e il minimo privilegio, `New-LocalUser`, `Add-` e `Remove-LocalGroupMember`, due account per chi amministra e l'ordine giusto per non restare chiusi fuori.
+  - **Permessi NTFS** (Studio dentistico Bassi, prompt): `icacls`, le lettere F, M, RX, R e W, i segni `(I)`, `(OI)` e `(CI)`, le schede dei pazienti aperte a Everyone, `/grant`, `/remove` e `/inheritance:d`.
+  - **Cartelle condivise** (ancora lo studio Bassi, PowerShell): le due serrature di condivisione e NTFS, `Get-SmbShare`, `Get-SmbShareAccess`, `Grant-` e `Revoke-SmbShareAccess`, le condivisioni nascoste con il `$`.
+- **Nuovi comandi sul PC Windows**: `net user`, `net localgroup`, `net share` e `icacls` nel prompt; in PowerShell `Get-LocalUser -Name`, `Enable-`, `New-` e `Remove-LocalUser`, `Get-LocalGroup`, `Add-` e `Remove-LocalGroupMember`, `Get-Acl`, `Get-SmbShare`, `Get-SmbShareAccess`, `Grant-` e `Revoke-SmbShareAccess`. Schede nuove nel Manuale per `net` e `icacls`.
+- **Come gli altri capitoli**: dispensa del Manuale del Runner con voci collegate, 20 domande nella banca, sei parole di inglese tecnico, nuovi termini nel glossario con le analogie (UAC, NTFS, ACL, account locale, utente standard, ereditarietà, condivisione, Everyone), il mazzo di chiavi etichettate nella collezione, e sette tipi di simulazione per la verifica di fine capitolo.
+- **Esame A+**: il capitolo copre gli obiettivi su sicurezza logica, impostazioni di sicurezza di Windows e protezione della postazione.
+
 ## Aggiunto nella 1.63 (capitolo W2 · PowerShell da zero)
 
 - **Quattro missioni in PowerShell**, con Ilse e Teo:

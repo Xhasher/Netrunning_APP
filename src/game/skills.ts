@@ -48,7 +48,7 @@ export const MODULES: { id: string; name: string; core: boolean; skills: string[
   { id: 'M8', name: 'SOC: sorvegliare e rispondere', core: true, skills: ['ufw', 'tcpdump', 'pwsh'] },
   { id: 'M9', name: 'Strumenti di rete', core: false, skills: ['nmap', 'nc'] },
   { id: 'M10', name: 'Vulnerability assessment e hardening', core: false, skills: ['whois', 'crtsh', 'exiftool', 'cve'] },
-  { id: 'MW', name: 'Supporto Windows', core: false, skills: ['winver', 'mmc', 'control', 'dir', 'type', 'copy', 'ver', 'systeminfo', 'ipconfig', 'taskmgr', 'msinfo32', 'tasklist', 'taskkill', 'shutdown'] },
+  { id: 'MW', name: 'Supporto Windows', core: false, skills: ['winver', 'mmc', 'control', 'dir', 'type', 'copy', 'ver', 'systeminfo', 'ipconfig', 'taskmgr', 'msinfo32', 'tasklist', 'taskkill', 'shutdown', 'net', 'icacls'] },
   { id: 'M5b', name: 'Shell e produttività', core: false, skills: ['alias', 'unalias', 'cheat', 'exit', 'date', 'lsb_release'] },
 ];
 
@@ -78,7 +78,7 @@ export function skillsInLine(line: string): string[] {
   if (/^\s*if\s/.test(line) || /;\s*if\s/.test(line)) out.add('if');
   if (/\$\w|\$\{/.test(line) && !/\$_/.test(line)) out.add('variabili');
   // un cmdlet di PowerShell (Verbo-Nome) vale come pratica di pwsh
-  if (/(^|[|\s"])(get|set|select|where|sort|group|measure|format|stop|disable|enter|exit|new|copy|move|rename|remove|test|start|restart|export|out)-[a-z]+/i.test(line)) out.add('pwsh');
+  if (/(^|[|\s"])(get|set|select|where|sort|group|measure|format|stop|disable|enter|exit|new|copy|move|rename|remove|test|start|restart|export|out|enable|add|grant|revoke)-[a-z]+/i.test(line)) out.add('pwsh');
   if (/(^|\s)[^\s"'|]*[*?][^\s"'|]*/.test(line.replace(/grep.*|find.*/, ''))) out.add('jolly');
   return [...out];
 }

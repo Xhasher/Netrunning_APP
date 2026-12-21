@@ -8,6 +8,7 @@
 import { WIN_PCS, WINHOOKS, psPath, winAbs, type Out, type WinSystem } from './pwsh';
 import { COMMANDS, Shell } from './shell';
 import { Vfs, basename, dirname, type VNode } from './vfs';
+import { RIGHTS, aceText, aclOf, grant, removeWho, resolveWho, sharesOf, shortWho, stopInheritance, type Right } from './winacl';
 
 // ---------------------------------------------------------------- dati del PC
 
@@ -80,6 +81,8 @@ export interface PcSpec {
   users?: WinSystem['win']['users'];
   groups?: WinSystem['win']['groups'];
   events?: WinSystem['win']['events'];
+  acls?: WinSystem['win']['acls'];
+  shares?: WinSystem['win']['shares'];
 }
 
 /** I processi che ci sono su ogni Windows. Load = percentuale di CPU in questo momento. */
@@ -148,6 +151,8 @@ export function makePc(spec: PcSpec): WinSystem {
         Users: [{ ObjectClass: 'Group', Name: 'NT AUTHORITY\\Authenticated Users', PrincipalSource: 'Unknown' }],
       },
       events: spec.events ?? [],
+      acls: spec.acls ? JSON.parse(JSON.stringify(spec.acls)) : undefined,
+      shares: spec.shares ? JSON.parse(JSON.stringify(spec.shares)) : undefined,
     },
   };
 }
@@ -1003,6 +1008,252 @@ function runCmd(sh: Shell, raw: string, o: Out): void {
     text.forEach((t) => out(o, t));
   } else o.lines.push(...sink.lines);
 }
+
+
+// ---------------------------------------------------------------- utenti, gruppi, permessi, condivisioni
+
+const OK = 'Esecuzione comando riuscita.';
+const cols3 = (names: string[]) => {
+  const rows: string[] = [];
+  for (let i = 0; i < names.length; i += 3) rows.push(names.slice(i, i + 3).map((n) => n.padEnd(25)).join('').trimEnd());
+  return rows;
+};
+const memberOf = (sys: WinSystem, user: string) =>
+  Object.entries(sys.win.groups)
+    .filter(([, m]) => m.some((x) => shortWho(x.Name).toLowerCase() === user.toLowerCase()))
+    .map(([g]) => g);
+
+EXE.net = (sh, a, o) => {
+  const sys = sysOf(sh);
+  const sub = (a[0] ?? '').toLowerCase();
+  if (!sys) return err(o, 'net: disponibile solo sul PC Windows.');
+  const w = sys.win;
+  const sw = a.filter((x) => x.startsWith('/')).map((x) => x.toLowerCase());
+  const pos = a.slice(1).filter((x) => !x.startsWith('/'));
+  if (sub === 'user' || sub === 'users') {
+    if (!pos.length) {
+      out(o, '');
+      out(o, `Account utente per \\\\${sys.hostname}`);
+      out(o, '');
+      out(o, '-'.repeat(79));
+      cols3(w.users.map((u) => u.Name).sort((x, y) => x.localeCompare(y))).forEach((r) => out(o, r));
+      out(o, OK);
+      return ev(o, 'net-user', []);
+    }
+    const name = pos[0];
+    const u = w.users.find((x) => x.Name.toLowerCase() === name.toLowerCase());
+    if (sw.includes('/add')) {
+      if (u) {
+        err(o, `L'account ${name} esiste già.`);
+        return ev(o, 'net-user-add', [name], false);
+      }
+      w.users.push({ Name: name, Enabled: true, LastLogon: '', Description: '', PasswordLastSet: 'oggi' });
+      (w.groups.Users ??= []).push({ ObjectClass: 'User', Name: `${sys.hostname}\\${name}`, PrincipalSource: 'Local' });
+      if (pos[1] && pos[1] !== '*') info(o, 'Attenzione: una password scritta nel comando resta nella cronologia della console. Meglio "net user NOME *", che la chiede senza mostrarla.');
+      out(o, OK);
+      return ev(o, 'net-user-add', [name]);
+    }
+    if (!u) {
+      err(o, 'Impossibile trovare il nome utente.');
+      info(o, 'Più guida è disponibile digitando NET HELPMSG 2221.');
+      return ev(o, 'net-user', [name], false);
+    }
+    if (sw.includes('/delete')) {
+      w.users.splice(w.users.indexOf(u), 1);
+      for (const g of Object.values(w.groups)) g.splice(0, g.length, ...g.filter((m) => shortWho(m.Name).toLowerCase() !== u.Name.toLowerCase()));
+      out(o, OK);
+      return ev(o, 'net-user-delete', [u.Name]);
+    }
+    const act = sw.find((x) => x.startsWith('/active:'));
+    if (act) {
+      const yes = /:(yes|si|sì)$/.test(act);
+      if (!yes && !/:no$/.test(act)) return err(o, 'Sintassi: net user NOME /active:no (oppure /active:yes)');
+      u.Enabled = yes;
+      out(o, OK);
+      return ev(o, 'net-user-active', [u.Name, yes ? 'yes' : 'no']);
+    }
+    if (pos[1] === '*') {
+      out(o, 'Digitare una password per l\'utente: ********');
+      out(o, 'Ridigitare la password per conferma: ********');
+      u.PasswordLastSet = 'oggi';
+      out(o, OK);
+      return ev(o, 'net-user-password', [u.Name]);
+    }
+    const groups = memberOf(sys, u.Name);
+    const row = (k: string, v: string) => out(o, `${k.padEnd(29)}${v}`);
+    row('Nome utente', u.Name);
+    row('Nome completo', u.FullName ?? '');
+    row('Commento', u.Description);
+    row('Account attivo', u.Enabled ? 'Sì' : 'No');
+    row('Scadenza account', 'Mai');
+    out(o, '');
+    row('Ultima impostazione password', u.PasswordLastSet ?? '12/03/2044 10:15:02');
+    row('Password modificabile', 'Sì');
+    out(o, '');
+    row('Ultimo accesso', u.LastLogon || 'Mai');
+    out(o, '');
+    row('Appartenenza a gruppi locali', groups.length ? groups.map((g) => `*${g}`).join('  ') : '*Nessuno');
+    out(o, OK);
+    return ev(o, 'net-user', [u.Name]);
+  }
+  if (sub === 'localgroup') {
+    if (!pos.length) {
+      out(o, '');
+      out(o, `Alias per \\\\${sys.hostname}`);
+      out(o, '');
+      out(o, '-'.repeat(79));
+      for (const g of Object.keys(w.groups).sort()) out(o, `*${g}`);
+      out(o, OK);
+      return ev(o, 'net-localgroup', []);
+    }
+    const gk = Object.keys(w.groups).find((k) => k.toLowerCase() === pos[0].toLowerCase());
+    if (!gk) {
+      err(o, 'Il gruppo locale specificato non esiste.');
+      return ev(o, 'net-localgroup', [pos[0]], false);
+    }
+    const members = w.groups[gk];
+    if (sw.includes('/add') || sw.includes('/delete')) {
+      const who = pos[1];
+      if (!who) return err(o, `Sintassi: net localgroup ${gk} NOME ${sw.includes('/add') ? '/add' : '/delete'}`);
+      const canon = resolveWho(sys, who);
+      if (!canon) {
+        err(o, 'Impossibile trovare l\'utente o il gruppo specificato.');
+        return ev(o, 'net-localgroup-change', [gk, who], false);
+      }
+      const has = members.findIndex((m) => m.Name.toLowerCase() === canon.toLowerCase());
+      if (sw.includes('/add')) {
+        if (has >= 0) return err(o, `Errore di sistema 1378. L'account specificato fa già parte del gruppo.`);
+        members.push({ ObjectClass: 'User', Name: canon, PrincipalSource: 'Local' });
+      } else {
+        if (has < 0) return err(o, 'Errore di sistema 1377. L\'account specificato non fa parte del gruppo.');
+        members.splice(has, 1);
+      }
+      out(o, OK);
+      return ev(o, sw.includes('/add') ? 'net-localgroup-add' : 'net-localgroup-delete', [gk, shortWho(canon)]);
+    }
+    out(o, `Nome alias     ${gk}`);
+    out(o, `Commento       ${gk === 'Administrators' ? 'Gli amministratori hanno accesso completo e illimitato al computer' : gk === 'Users' ? 'Gli utenti non possono apportare modifiche accidentali o intenzionali al sistema' : ''}`);
+    out(o, '');
+    out(o, 'Membri');
+    out(o, '');
+    out(o, '-'.repeat(79));
+    for (const m of members) out(o, shortWho(m.Name) === m.Name || /^(NT AUTHORITY|BUILTIN)/.test(m.Name) ? m.Name : shortWho(m.Name));
+    out(o, OK);
+    return ev(o, 'net-localgroup', [gk]);
+  }
+  if (sub === 'share') {
+    const shares = sharesOf(sys);
+    if (!pos.length) {
+      out(o, '');
+      out(o, `${'Nome condivisione'.padEnd(19)}${'Risorsa'.padEnd(32)}Commento`);
+      out(o, '');
+      out(o, '-'.repeat(79));
+      for (const x of shares) out(o, `${x.Name.padEnd(19)}${x.Path.padEnd(32)}${x.Description}`);
+      out(o, OK);
+      return ev(o, 'net-share', []);
+    }
+    const x = shares.find((y) => y.Name.toLowerCase() === pos[0].toLowerCase());
+    if (!x) {
+      err(o, 'Il nome della condivisione non esiste.');
+      return ev(o, 'net-share', [pos[0]], false);
+    }
+    const row = (k: string, v: string) => out(o, `${k.padEnd(20)}${v}`);
+    row('Nome condivisione', x.Name);
+    row('Percorso', x.Path);
+    row('Commento', x.Description);
+    row('Utenti massimi', 'Nessun limite');
+    row('Caching', 'Caching manuale di documenti');
+    out(o, 'Autorizzazione');
+    for (const ac of x.access) out(o, `${''.padEnd(20)}${ac.who}, ${ac.right.toUpperCase()}`);
+    out(o, '');
+    out(o, OK);
+    return ev(o, 'net-share', [x.Name]);
+  }
+  if (sub === 'use') {
+    out(o, 'Le nuove connessioni verranno memorizzate.');
+    out(o, '');
+    out(o, 'Non ci sono voci nell\'elenco.');
+    return ev(o, 'net-use', pos);
+  }
+  out(o, 'La sintassi del comando è:');
+  out(o, '');
+  out(o, 'NET [ ACCOUNTS | COMPUTER | CONFIG | CONTINUE | FILE | GROUP | HELP |');
+  out(o, '      HELPMSG | LOCALGROUP | PAUSE | SESSION | SHARE | START |');
+  out(o, '      STATISTICS | STOP | TIME | USE | USER | VIEW ]');
+  info(o, 'Nel deck: net user, net localgroup, net share.');
+};
+
+EXE.icacls = (sh, a, o) => {
+  const sys = sysOf(sh);
+  if (!sys) return err(o, 'icacls: disponibile solo sul PC Windows.');
+  const path = a.find((x) => !x.startsWith('/'));
+  if (!path) {
+    out(o, 'ICACLS nome [/grant[:r] Sid:perm[...]] [/deny Sid:perm [...]] [/remove[:g|:d]] Sid[...]] [/inheritance:e|d|r]');
+    info(o, 'Esempio: icacls C:\\Dati\\Clienti /grant Segreteria:(OI)(CI)M');
+    return;
+  }
+  const abs = winAbs(sh, path);
+  const node = sh.fs.get(abs);
+  const shown = psPath(sh, abs);
+  if (!node) {
+    err(o, `${shown}: Impossibile trovare il file specificato.`);
+    out(o, 'Elaborazione completata per 0 file; elaborazione non riuscita per 1 file');
+    return ev(o, 'icacls', [abs], false);
+  }
+  const isDir = node.type === 'dir';
+  const i = a.findIndex((x) => /^\/(grant|deny|remove)(:[rgd])?$/i.test(x) || /^\/inheritance:[edr]$/i.test(x));
+  if (i < 0) {
+    const aces = aclOf(sys, abs);
+    aces.forEach((x, k) => out(o, `${k === 0 ? shown : ' '.repeat(shown.length)} ${aceText(x, isDir)}`));
+    out(o, '');
+    out(o, 'Elaborazione completata per 1 file; elaborazione non riuscita per 0 file');
+    return ev(o, 'icacls', [abs]);
+  }
+  const op = a[i].toLowerCase();
+  const targets = a.slice(i + 1).filter((x) => !x.startsWith('/'));
+  if (op.startsWith('/inheritance')) {
+    if (op.endsWith(':d') || op.endsWith(':r')) stopInheritance(sys, abs, op.endsWith(':d'));
+    else if (sys.win.acls?.[abs]) sys.win.acls[abs].noInherit = false;
+    out(o, `File elaborato: ${shown}`);
+    out(o, 'Elaborazione completata per 1 file; elaborazione non riuscita per 0 file');
+    return ev(o, 'icacls-inheritance', [abs, op.slice(-1)]);
+  }
+  if (!targets.length) return err(o, `Parametro mancante dopo ${a[i]}: chi? Es. ${a[i]} Segreteria${op.startsWith('/remove') ? '' : ':M'}`);
+  for (const t of targets) {
+    const rx = /^(.+?):((?:\((?:OI|CI|IO|NP)\))*)\(?([A-Z]+)\)?$/i.exec(t);
+    const m = op.startsWith('/remove') ? { who: t, perm: '' } : rx ? { who: rx[1], perm: rx[3] } : null;
+    if (!m) {
+      err(o, `Parametro non valido: ${t}. Forma: NOME:PERMESSO, es. Segreteria:M o Segreteria:(OI)(CI)M`);
+      return ev(o, 'icacls-change', [abs, t], false);
+    }
+    const canon = resolveWho(sys, m.who);
+    if (!canon) {
+      err(o, `${m.who}: Nessun mapping tra nomi account e ID di sicurezza eseguito.`);
+      out(o, 'Elaborazione completata per 0 file; elaborazione non riuscita per 1 file');
+      return ev(o, 'icacls-change', [abs, m.who], false);
+    }
+    if (op.startsWith('/remove')) {
+      const n = removeWho(sys, abs, canon);
+      if (!n && aclOf(sys, abs).some((x) => x.who === canon)) info(o, `${shortWho(canon)} ha solo permessi ereditati (I): si tolgono sulla cartella da cui arrivano, o disattivando l'ereditarietà.`);
+      ev(o, 'icacls-remove', [abs, shortWho(canon)]);
+    } else {
+      const right = m.perm.toUpperCase() as Right;
+      if (!RIGHTS.includes(right)) {
+        err(o, `Permesso non valido: ${m.perm}. Usa F, M, RX, R o W.`);
+        return ev(o, 'icacls-change', [abs, t], false);
+      }
+      const deny = op === '/deny';
+      grant(sys, abs, { who: canon, rights: right, deny, inherit: isDir });
+      if (op === '/grant:r') {
+        const e = sys.win.acls![abs];
+        e.aces = e.aces.filter((x) => x.who !== canon || x.rights === right || x.deny);
+      }
+      ev(o, deny ? 'icacls-deny' : 'icacls-grant', [abs, shortWho(canon), right]);
+    }
+  }
+  out(o, `File elaborato: ${shown}`);
+  out(o, 'Elaborazione completata per 1 file; elaborazione non riuscita per 0 file');
+};
 
 WINHOOKS.cmd = runCmd;
 

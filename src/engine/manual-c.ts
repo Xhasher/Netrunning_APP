@@ -765,6 +765,8 @@ doc('pwsh', {
     'Cmdlet da analista su Windows: Get-Process, Get-Service, Get-ScheduledTask, Get-NetTCPConnection, Get-LocalUser, Get-LocalGroupMember, Get-WinEvent -FilterHashtable @{LogName=\'Security\'; Id=4625}, Get-FileHash. Per contenere: Stop-Process, Disable-ScheduledTask, Disable-LocalUser.',
     'Per orientarsi: Get-Command -Verb Get / -Noun Service, Get-Help NOME -Examples, Get-Alias dir, e in fondo a una pipeline Get-Member (proprietà e metodi degli oggetti).',
     'File e cartelle: New-Item -ItemType Directory, Copy-Item e Move-Item con -Destination (-Recurse per le cartelle piene), Rename-Item, Remove-Item (niente Cestino!), Test-Path. Con -WhatIf ogni cmdlet che cambia qualcosa mostra cosa farebbe senza farlo.',
+    'Account e gruppi: Get-LocalUser, Enable-LocalUser, Disable-LocalUser, New-LocalUser (la password la chiede la console), Remove-LocalUser, Get-LocalGroup, Get-LocalGroupMember -Group Administrators, Add-LocalGroupMember e Remove-LocalGroupMember -Group X -Member Y. Permessi: Get-Acl PERCORSO | Format-List.',
+    'Condivisioni: Get-SmbShare, Get-SmbShareAccess -Name X, Grant-SmbShareAccess -Name X -AccountName Y -AccessRight Read|Change|Full -Force, Revoke-SmbShareAccess -Name X -AccountName Y -Force.',
     'Supporto: Get-ComputerInfo -Property WindowsProductName,OsBuildNumber; Get-Service, Start-Service, Stop-Service, Restart-Service, Set-Service -StartupType Automatic|Manual|Disabled; Export-Csv e Out-File per salvare un report da allegare al ticket.',
   ],
   options: [['-c COMANDI', 'esegue una riga di PowerShell e torna a bash']],

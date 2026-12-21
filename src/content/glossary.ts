@@ -382,4 +382,12 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'AppData', exact: true, def: 'La cartella nascosta di ogni utente dove i programmi salvano impostazioni e dati. Ci si scrive senza permessi da amministratore: per questo è anche un nascondiglio tipico dei programmi indesiderati.' },
   { term: 'criterio di esecuzione', aliases: ['execution policy'], def: 'L\'impostazione di Windows che decide se e quali script di PowerShell (.ps1) si possono lanciare: per esempio solo quelli firmati, o non quelli scaricati da Internet.' },
   { term: 'Spooler', exact: true, aliases: ['Print Spooler'], def: 'Il servizio di Windows che gestisce la coda di stampa. Se è fermo, nessun programma riesce a stampare.' },
+  { term: 'UAC', exact: true, aliases: ['Controllo dell\'account utente'], def: 'Il Controllo dell\'account utente di Windows: la finestra che chiede conferma prima di una modifica al sistema. A un utente standard chiede la password di un amministratore.' },
+  { term: 'NTFS', exact: true, def: 'Il file system dei dischi di Windows. Tra le altre cose tiene, per ogni file e cartella, la lista di chi può fare cosa.' },
+  { term: 'ACL', exact: true, aliases: ['lista di controllo degli accessi'], def: 'Access Control List: la lista dei permessi di un file, di una cartella o di una risorsa. Ogni riga dice quale utente o gruppo può fare cosa.' },
+  { term: 'account locale', aliases: ['account locali'], def: 'Un account che esiste solo su un PC, con nome, password e cartella personale in C:\\Users. Il contrario è l\'account di dominio, valido su tutti i PC di un\'azienda.' },
+  { term: 'utente standard', aliases: ['utenti standard', 'account standard'], def: 'Un account senza poteri di amministratore: usa i programmi e i suoi file, ma non può installare né cambiare il sistema senza la password di un amministratore.' },
+  { term: 'ereditarietà', aliases: ['ereditato', 'ereditati', 'ereditata'], def: 'Il meccanismo per cui i permessi di una cartella passano da soli ai file e alle sottocartelle che contiene. In icacls si riconosce dal segno (I).' },
+  { term: 'condivisione', aliases: ['cartella condivisa', 'cartelle condivise', 'condivisioni'], def: 'Una cartella che un PC mette a disposizione degli altri computer della rete, con il protocollo SMB. Si apre con un indirizzo come \\\\PC\\Nome.' },
+  { term: 'Everyone', exact: true, def: 'Il gruppo speciale di Windows che comprende tutti gli account. Sui permessi di cartelle e condivisioni di dati non dovrebbe mai comparire.' },
 ];

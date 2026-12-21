@@ -208,6 +208,14 @@ export const ENGLISH: Record<string, EnTerm[]> = {
     ['not responding', 'bloccato, non risponde', 'The application is not responding and must be closed.'],
     ['end of support', 'la fine del supporto, niente più aggiornamenti', 'Windows 10 reached end of support in October 2025.'],
   ],
+  chW3: [
+    ['account', 'un account, un\'identità su un computer', 'Disable the account of users who left the company.'],
+    ['local group', 'un gruppo locale del PC', 'Add the user to the local Administrators group.'],
+    ['standard user', 'un utente senza poteri di amministratore', 'Daily work should be done as a standard user.'],
+    ['permission', 'un permesso su un file o una cartella', 'The Users group has read permission on the folder.'],
+    ['inheritance', 'l\'ereditarietà dei permessi dalla cartella sopra', 'Disable inheritance and convert the inherited permissions.'],
+    ['share', 'una cartella condivisa in rete', 'Remove Everyone from the share permissions.'],
+  ],
   chW2: [
     ['cmdlet', 'un comando di PowerShell, nella forma Verbo-Nome', 'Use Get-Command to find the cmdlet you need.'],
     ['property', 'una proprietà, un campo di un oggetto', 'Sort the processes by the WS property.'],

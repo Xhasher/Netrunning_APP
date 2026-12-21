@@ -5,6 +5,7 @@ import { baseProcesses, baseServices, makePc, type PcSpec, type WinOs } from '..
 import type { Shell } from '../engine/shell';
 import type { ShellEvent } from '../engine/types';
 import type { WinSystem } from '../engine/pwsh';
+import { aclOf } from '../engine/winacl';
 import type { Ctx, Gen, Rng } from './drills';
 
 const FIRST = ['anna', 'bruno', 'carla', 'dario', 'elena', 'fabio', 'gina', 'irene', 'luca', 'marta', 'nico', 'olga', 'paolo', 'rita', 'sara', 'vera'];
@@ -408,6 +409,243 @@ export const GW2: Gen[] = [
   },
 ];
 
+// ---------------------------------------------------------------- W3 · utenti, gruppi e permessi
+
+const acct = (Name: string, Enabled: boolean, LastLogon: string, Description = '') => ({ Name, Enabled, LastLogon, Description });
+const grp = (host: string, names: string[]) => names.map((n) => ({ ObjectClass: 'User', Name: `${host}\\${n}`, PrincipalSource: 'Local' }));
+const winSys = (sh: Shell) => sh.system as WinSystem | null;
+const DATA_DIRS = [
+  ['Clienti', 'le schede dei clienti'],
+  ['Paghe', 'le buste paga'],
+  ['Contratti', 'i contratti firmati'],
+  ['Cartelle cliniche', 'le cartelle cliniche'],
+] as const;
+const TEAMS = ['Segreteria', 'Amministrazione', 'Ufficio', 'Banco'];
+
+/** Un PC con alcuni account di persone, uno dei quali di chi se n'è andato. */
+function peoplePc(c: Ctx) {
+  const spec0 = randomPc(c.r);
+  const host = spec0.hostname;
+  const names = c.r.shuffle(FIRST.filter((n) => n !== spec0.user)).slice(0, 4);
+  const [gone, ...staff] = names;
+  const team = c.r.pick(TEAMS);
+  const users = [
+    acct('Administrator', false, '', "Account predefinito per l'amministrazione del computer"),
+    acct('Guest', false, '', "Account predefinito per l'accesso guest al computer"),
+    acct(spec0.user, true, '03/12/2045 08:10:00', 'Titolare'),
+    ...staff.map((n, i) => acct(n, true, `0${i + 1}/12/2045 09:1${i}:00`)),
+    acct(gone, true, `${c.r.int(10, 28)}/0${c.r.int(3, 7)}/2045 17:30:00`),
+  ];
+  const groups: Record<string, { ObjectClass: string; Name: string; PrincipalSource: string }[]> = {
+    Administrators: grp(host, ['Administrator', spec0.user]),
+    Users: grp(host, [...staff, gone]),
+    Guests: grp(host, ['Guest']),
+    [team]: grp(host, staff.slice(0, 2)),
+  };
+  return { spec0, host, gone, staff, team, users, groups };
+}
+
+export const GW3: Gen[] = [
+  {
+    id: 'w-account-ex',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const p = peoplePc(c);
+      const spec = { ...p.spec0, users: p.users, groups: p.groups };
+      const told = c.lv === 1;
+      return {
+        title: 'Chi se n\'è andato',
+        prompt: told
+          ? `**${p.gone}** non lavora più qui da mesi. Chiudi il suo accesso al PC, **senza cancellare** l'account: i suoi file servono ancora.`
+          : `Una persona ha lasciato il lavoro mesi fa, ma il suo account è ancora attivo. Trovala dall'**ultimo accesso** e chiudi il suo accesso al PC, **senza cancellare** l'account.`,
+        hints: told ? ['net user NOME con l\'opzione che rende l\'account non attivo.', `net user ${p.gone} /active:no`] : ['Guarda le schede con net user NOME: la riga "Ultimo accesso".', `net user ${p.gone} /active:no`],
+        state: (sh: Shell) => {
+          const s = winSys(sh);
+          const u = s?.win.users.find((x) => x.Name === p.gone);
+          return !!u && !u.Enabled && !!s?.win.users.filter((x) => p.staff.includes(x.Name)).every((x) => x.Enabled);
+        },
+        solve: ['net user', `net user ${p.gone}`, `net user ${p.gone} /active:no`],
+        pc: pcOf(spec),
+        console: 'cmd',
+      };
+    },
+  },
+  {
+    id: 'w-ospite',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const p = peoplePc(c);
+      p.users[1] = acct('Guest', true, `${c.r.int(1, 28)}/11/2045 2${c.r.int(0, 3)}:0${c.r.int(0, 9)}:00`, "Account predefinito per l'accesso guest al computer");
+      const spec = { ...p.spec0, users: p.users, groups: p.groups };
+      const ask = c.r.pick(['attivo', 'ora'] as const);
+      const guest = p.users[1];
+      return ask === 'attivo' && c.lv > 1
+        ? {
+            title: 'L\'ospite',
+            prompt: `Controlla l'account ospite del PC. A che **ora** è stato usato l'ultima volta? Invia l'ora (hh:mm) con \`flag\`.`,
+            hints: ['net user seguito dal nome dell\'ospite.', 'net user Guest'],
+            answer: [guest.LastLogon.split(' ')[1].slice(0, 5), guest.LastLogon.split(' ')[1]],
+            solve: ['net user Guest'],
+            pc: pcOf(spec),
+            console: 'cmd',
+          }
+        : {
+            title: 'Porta aperta',
+            prompt: `Su questo PC c'è un account che entra **senza password** ed è rimasto attivo. Disattivalo.`,
+            hints: ['È l\'account ospite di Windows.', 'net user Guest /active:no'],
+            state: (sh: Shell) => winSys(sh)?.win.users.find((x) => x.Name === 'Guest')?.Enabled === false,
+            solve: ['net user Guest', 'net user Guest /active:no'],
+            pc: pcOf(spec),
+            console: 'cmd',
+          };
+    },
+  },
+  {
+    id: 'w-admin',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const p = peoplePc(c);
+      const shared = c.r.pick(['cassa', 'banco', 'reception', 'magazzino']);
+      p.users.push(acct(shared, true, '03/12/2045 09:00:00', 'Account condiviso dal personale'));
+      p.groups.Administrators.push(...grp(p.host, [shared]));
+      const spec = { ...p.spec0, users: p.users, groups: p.groups };
+      return {
+        title: 'Troppi amministratori',
+        prompt: `Tra gli amministratori del PC c'è un **account condiviso** dal personale. Toglilo dal gruppo, **senza cancellarlo**: deve diventare un utente standard. Il titolare resta amministratore.`,
+        hints: ['Get-LocalGroupMember -Group Administrators, poi il cmdlet con il verbo Remove.', `Remove-LocalGroupMember -Group Administrators -Member ${shared}`],
+        state: (sh: Shell) => {
+          const s = winSys(sh);
+          const adm = s?.win.groups.Administrators ?? [];
+          const has = (n: string) => adm.some((m) => m.Name.toLowerCase().endsWith('\\' + n.toLowerCase()));
+          return !has(shared) && has(p.spec0.user) && !!s?.win.users.some((u) => u.Name === shared);
+        },
+        solve: ['Get-LocalGroupMember -Group Administrators', `Remove-LocalGroupMember -Group Administrators -Member ${shared}`],
+        pc: pcOf(spec),
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-ntfs',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const p = peoplePc(c);
+      const [dir, what] = c.r.pick(DATA_DIRS);
+      const abs = `/Dati/${dir}`;
+      const spec = {
+        ...p.spec0,
+        users: p.users,
+        groups: p.groups,
+        files: { [`Dati\\${dir}\\elenco.txt`]: 'dati riservati\n' },
+        acls: { [abs]: { aces: [{ who: 'Everyone', rights: 'F' as const, inherit: true }] } },
+      };
+      const q = dir.includes(' ') ? `"C:\\Dati\\${dir}"` : `C:\\Dati\\${dir}`;
+      return {
+        title: 'Aperta a tutti',
+        prompt: `In \`C:\\Dati\\${dir}\` ci sono ${what}, e chiunque entri nel PC li può cambiare. Dai la **modifica** al gruppo **${p.team}** (anche su file e sottocartelle) e togli il permesso dato a tutti.`,
+        hints: ['Prima icacls con /grant GRUPPO:(OI)(CI)M, poi /remove.', `icacls ${q} /grant ${p.team}:(OI)(CI)M; poi icacls ${q} /remove Everyone`],
+        state: (sh: Shell) => {
+          const s = winSys(sh);
+          if (!s) return false;
+          const a = aclOf(s, abs);
+          return !a.some((x) => x.who === 'Everyone') && a.some((x) => x.who.toLowerCase().endsWith('\\' + p.team.toLowerCase()) && x.rights === 'M' && !x.deny);
+        },
+        solve: [`icacls ${q}`, `icacls ${q} /grant ${p.team}:(OI)(CI)M`, `icacls ${q} /remove Everyone`],
+        pc: pcOf(spec),
+        console: 'cmd',
+      };
+    },
+  },
+  {
+    id: 'w-ntfs-leggi',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const p = peoplePc(c);
+      const [dir] = c.r.pick(DATA_DIRS);
+      const abs = `/Dati/${dir}`;
+      const right = c.r.pick(['M', 'RX', 'R', 'F'] as const);
+      const inherited = c.lv > 1;
+      const spec = {
+        ...p.spec0,
+        users: p.users,
+        groups: p.groups,
+        files: { [`Dati\\${dir}\\elenco.txt`]: 'dati\n' },
+        acls: inherited
+          ? { '/Dati': { aces: [{ who: `${p.host}\\${p.team}`, rights: right, inherit: true }] } }
+          : { [abs]: { aces: [{ who: `${p.host}\\${p.team}`, rights: right, inherit: true }] } },
+      };
+      const q = dir.includes(' ') ? `"C:\\Dati\\${dir}"` : `C:\\Dati\\${dir}`;
+      return {
+        title: 'Che permesso ha',
+        prompt: inherited
+          ? `Che permesso ha il gruppo **${p.team}** su \`C:\\Dati\\${dir}\`? Invia la sigla (F, M, RX, R o W) con \`flag\`. Poi pensa: da dove arriva?`
+          : `Che permesso ha il gruppo **${p.team}** su \`C:\\Dati\\${dir}\`? Invia la sigla (F, M, RX, R o W) con \`flag\`.`,
+        hints: ['icacls seguito dal percorso; il permesso è l\'ultima parentesi della riga.', `icacls ${q}`],
+        answer: [right.toLowerCase()],
+        solve: [`icacls ${q}`],
+        pc: pcOf(spec),
+        console: 'cmd',
+      };
+    },
+  },
+  {
+    id: 'w-share',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const p = peoplePc(c);
+      const [dir, what] = c.r.pick(DATA_DIRS);
+      const name = dir.replace(/ .*/, '');
+      const spec = {
+        ...p.spec0,
+        users: p.users,
+        groups: p.groups,
+        files: { [`Dati\\${dir}\\elenco.txt`]: 'dati\n' },
+        shares: [{ Name: name, Path: `C:\\Dati\\${dir}`, Description: what, access: [{ who: 'Everyone', right: 'Full' as const }] }],
+      };
+      return {
+        title: 'Condivisa con tutti',
+        prompt: `La condivisione **${name}** (${what}) dà a tutti il controllo completo dalla rete. Dai **Change** al gruppo **${p.team}** e togli l'accesso a tutti gli altri. Senza lasciare la condivisione vuota, neanche per un attimo.`,
+        hints: ['Prima Grant-SmbShareAccess, poi Revoke-SmbShareAccess, con -Force.', `Grant-SmbShareAccess -Name ${name} -AccountName ${p.team} -AccessRight Change -Force; poi Revoke-SmbShareAccess -Name ${name} -AccountName Everyone -Force`],
+        state: (sh: Shell) => {
+          const x = winSys(sh)?.win.shares?.find((y) => y.Name === name);
+          return !!x && !x.access.some((a) => a.who === 'Everyone') && x.access.some((a) => a.who.toLowerCase().endsWith('\\' + p.team.toLowerCase()) && a.right === 'Change');
+        },
+        solve: [`Get-SmbShareAccess -Name ${name}`, `Grant-SmbShareAccess -Name ${name} -AccountName ${p.team} -AccessRight Change -Force`, `Revoke-SmbShareAccess -Name ${name} -AccountName Everyone -Force`],
+        pc: pcOf(spec),
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-share-nascosta',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const p = peoplePc(c);
+      const [dir, what] = c.r.pick(DATA_DIRS);
+      const hidden = dir.replace(/ .*/, '') + '$';
+      const spec = {
+        ...p.spec0,
+        users: p.users,
+        groups: p.groups,
+        files: { [`Dati\\${dir}\\elenco.txt`]: 'dati\n', 'Dati\\Pubblico\\avvisi.txt': 'avvisi\n' },
+        shares: [
+          { Name: 'Pubblico', Path: 'C:\\Dati\\Pubblico', Description: 'Avvisi per tutti', access: [{ who: 'Everyone', right: 'Read' as const }] },
+          { Name: hidden, Path: `C:\\Dati\\${dir}`, Description: '', access: [{ who: 'Everyone', right: 'Read' as const }] },
+        ],
+      };
+      return {
+        title: 'Quella che non si vede',
+        prompt: `Sfogliando la rete si vede solo la condivisione Pubblico. Ma il PC ne ha un'altra, **nascosta** e creata a mano, con ${what}. Trovala e invia il suo nome con \`flag\`.`,
+        hints: ['net share o Get-SmbShare: le nascoste finiscono con $. C$, ADMIN$ e IPC$ sono di Windows.', 'Get-SmbShare'],
+        answer: [hidden.toLowerCase()],
+        solve: ['Get-SmbShare'],
+        pc: pcOf(spec),
+        console: 'ps',
+      };
+    },
+  },
+];
+
 export const STORIES_WIN: Record<string, string[]> = {
   'w-edizione': [`@teo: Prima domanda di ogni ticket: che Windows è? Metà delle soluzioni che trovi in giro valgono solo per un'edizione.`, `@ilse: Il cliente dice "ho il Windows normale". Non esiste il Windows normale. Controlla.`],
   'w-ram': [`@teo: Il gestionale nuovo ha dei requisiti. Prima di installarlo, guardiamo se il PC li ha.`, `@ilse: Mi serve la scheda del PC per l'inventario. Senza aprire il case, grazie.`],
@@ -421,5 +659,12 @@ export const STORIES_WIN: Record<string, string[]> = {
   'w-ps-ordina': [`@teo: Ordine nei Download: una cartella per tipo, e i file al loro posto. Con un comando, non con cento clic.`, `@ilse: Prima guarda cosa prende il filtro, poi sposta. L'asterisco non perdona.`],
   'w-ps-pulizia': [`@teo: Disco pieno. I temporanei vanno via, i file del cliente no. La regola dell'idraulico: prima -WhatIf.`, `@ilse: Remove-Item non conosce il Cestino. Guarda l'elenco, poi cancella.`],
   'w-ps-alias': [`@ilse: Negli script si scrive il nome completo. Questo l'ha scritto qualcuno di fretta: traduciamolo.`, `@teo: Gli alias sono comodi alla console. Nel ticket no: chi legge deve capire.`],
+  'w-account-ex': [`@teo: Chi se ne va si disattiva il giorno stesso. Oggi siamo in ritardo di qualche mese.`, `@ilse: Un account fermo da mesi e ancora attivo è una chiave che nessuno ha restituito.`],
+  'w-ospite': [`@teo: L'ospite non ha password. Su un PC di lavoro non deve poter entrare nessuno così.`, `@ilse: Se l'ospite ha un ultimo accesso, qualcuno l'ha usato. Prima chiudi, poi chiedi chi.`],
+  'w-admin': [`@ilse: Un account condiviso tra gli amministratori: tre persone, nessun responsabile, pieni poteri. Si sistema subito.`, `@teo: Minimo privilegio: per battere uno scontrino non serve installare programmi.`],
+  'w-ntfs': [`@teo: Everyone con il controllo completo su dati riservati. Prima dai l'accesso a chi ci lavora, poi togli quello a tutti.`, `@ilse: I permessi si danno ai gruppi. Le persone vanno e vengono, il gruppo resta.`],
+  'w-ntfs-leggi': [`@ilse: Prima di cambiare un permesso, leggilo. E guarda se ha la (I): se è ereditato, arriva da più in alto.`, `@teo: Il cliente chiede "chi può modificare quella cartella?". Rispondi con icacls, non a memoria.`],
+  'w-share': [`@ilse: Una condivisione con Everyone Full è la prima cosa che cifra un ransomware. Sistemiamola, nell'ordine giusto.`, `@teo: Due serrature: condivisione e NTFS. Oggi tocca alla prima.`],
+  'w-share-nascosta': [`@teo: Il dollaro nasconde, non protegge. Trova quella che qualcuno ha creato e dimenticato.`, `@ilse: Le condivisioni di Windows le conosci: C$, ADMIN$, IPC$. Tutto il resto l'ha fatto una persona.`],
   'w-copia': [`@teo: Richiesta semplice, ma attento: copiare, non spostare. Se lo sposti, domani non lo trova più nella cartella.`, `@ilse: Il cliente vuole il file "sullo schermo". Il Desktop è una cartella come le altre.`],
 };

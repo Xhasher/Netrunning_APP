@@ -8,7 +8,7 @@ import type { Shell } from '../engine/shell';
 import type { WinSystem } from '../engine/pwsh';
 import type { ShellEvent } from '../engine/types';
 import type { Markup } from '../game/types';
-import { GW1, GW2, STORIES_WIN } from './drills-win';
+import { GW1, GW2, GW3, STORIES_WIN } from './drills-win';
 
 export type Level = 1 | 2 | 3;
 
@@ -1396,6 +1396,7 @@ export const GENERATORS: Record<string, Gen[]> = {
   chPY: GPY,
   chW1: GW1,
   chW2: GW2,
+  chW3: GW3,
 };
 
 export const LEVELS: Record<Level, { name: string; count: number; hints: 'free' | 'cost' | 'none'; xp: number }> = {

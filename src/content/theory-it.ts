@@ -122,4 +122,65 @@ La **pipeline** (la barra |) passa gli oggetti interi al cmdlet successivo. Si l
       'Servizi: Status Running/Stopped; StartType Automatic/Manual/Disabled; Set-Service poi Start-Service.',
     ],
   },
+  chW3: {
+    epigraph: 'Un PC non si protegge con una password sola. Si protegge sapendo chi ha una chiave, di quale porta, e perché. Il resto è fortuna.',
+    sections: [
+      {
+        title: 'Account locali: chi entra nel PC',
+        text: `Un **account** è un'identità sul PC: un nome, una password e una cartella personale in C:\\Users. Su un PC che non è in un dominio aziendale gli account sono **locali**: esistono solo lì. Ogni persona dovrebbe avere il suo, così Windows sa chi ha fatto cosa.
+
+Su ogni Windows ci sono account di serie. **Administrator** e **Guest** devono restare disattivati: l'ospite entra senza password. DefaultAccount e WDAGUtilityAccount li usa Windows per sé.
+
+\`net user\` elenca gli account; \`net user NOME\` mostra la scheda: account attivo, ultima password, **ultimo accesso** e gruppi. Chi se ne va si **disattiva** subito con \`net user NOME /active:no\`, che lascia intatti i file. Si cancella con \`/delete\` solo più tardi, dopo aver salvato quello che serve.`,
+        street: "All'Ottica Moro l'account ospite aveva un accesso alle 19:44 di un sabato, a negozio chiuso. Nessuno ha mai saputo chi fosse. Da quel giorno Franco chiede a Teo di controllare gli account a ogni visita.",
+        real: "La revisione periodica degli accessi è uno dei controlli richiesti dagli standard di sicurezza come la ISO 27001. Nelle aziende si fa ogni pochi mesi: per ogni account, qualcuno conferma che serve ancora.",
+      },
+      {
+        title: "Gruppi, amministratori e UAC",
+        text: `I permessi non si danno alle persone ma ai **gruppi**, e le persone si mettono nei gruppi. **Administrators** può tutto: installare, cambiare il sistema, spegnere l'antivirus. **Users** sono gli utenti **standard**, che lavorano ma non cambiano il sistema. **Guests** ha il minimo.
+
+L'**UAC** (Controllo dell'account utente) è la finestra che compare prima di una modifica al sistema. A un amministratore chiede solo una conferma; a un utente standard chiede la password di un amministratore. Per questo un virus aperto da un account standard si ferma lì. L'UAC non si spegne mai.
+
+Il **minimo privilegio** vuol dire dare a ognuno solo i poteri che gli servono. Chi amministra usa **due account**: uno standard per lavorare, uno amministratore solo per l'UAC. In PowerShell: \`Get-LocalUser\`, \`Get-LocalGroupMember -Group Administrators\`, \`New-LocalUser\`, \`Add-LocalGroupMember\` e \`Remove-LocalGroupMember\`. Prima si crea il nuovo amministratore, poi si tolgono i poteri al vecchio.`,
+        street: "All'Autoscuola Vela erano tutti amministratori \"così il PC non chiede niente\". Il virus della settimana prima era arrivato da un allegato aperto dall'account della segreteria. Con un account standard si sarebbe fermato alla finestra dell'UAC.",
+        real: "Togliere i diritti di amministratore agli utenti è una delle misure più efficaci contro il malware: molte analisi annuali sulle vulnerabilità di Windows trovano che la maggior parte delle falle critiche perde forza senza quei diritti.",
+      },
+      {
+        title: 'Permessi NTFS con icacls',
+        text: `Il disco di Windows usa il file system **NTFS**, che per ogni file e cartella tiene una **ACL**: una lista di righe "chi può fare cosa". I permessi principali sono **F** (controllo completo, compreso cambiare i permessi), **M** (modifica), \`RX\` (lettura ed esecuzione), **R** (lettura) e **W** (scrittura). **Everyone** vuol dire tutti.
+
+\`icacls PERCORSO\` legge la lista. \`(I)\` indica un permesso **ereditato** dalla cartella sopra; \`(OI)\` e \`(CI)\` dicono che il permesso scende a file e sottocartelle. Con \`/grant Gruppo:(OI)(CI)M\` si dà un permesso, con \`/remove NOME\` si toglie un permesso esplicito.
+
+Un permesso ereditato si toglie dalla cartella da cui arriva, oppure si ferma l'**ereditarietà** con \`/inheritance:d\`, che prima copia i permessi come espliciti. \`/inheritance:r\` invece li cancella tutti, compresi sistema e amministratori. Un **Nega** vince sempre su un Consenti, e per questo si usa poco: meglio dare accesso solo a chi serve.`,
+        street: 'Allo studio Bassi qualcuno aveva dato a Everyone il controllo completo sulle schede dei pazienti, anni prima, per far funzionare un programma di prenotazioni. Il programma non esisteva più. Il permesso sì.',
+        real: 'Il GDPR chiede di limitare l\'accesso ai dati personali a chi ne ha bisogno per il proprio lavoro, e per i dati sanitari le regole sono ancora più strette. In un controllo, una cartella di pazienti aperta a Everyone è una violazione da sola.',
+      },
+      {
+        title: 'Cartelle condivise: due serrature',
+        text: `Una **condivisione** è una cartella messa a disposizione degli altri PC della rete, con il protocollo **SMB**. Si apre con un indirizzo come \\\\PC-BASSI\\Scansioni. Chi arriva dalla rete passa **due serrature**: i permessi di condivisione (Read, Change, Full) e i permessi NTFS. Ottiene il **più restrittivo** dei due.
+
+\`net share\` o \`Get-SmbShare\` elencano le condivisioni; \`Get-SmbShareAccess -Name X\` mostra chi entra. \`Grant-SmbShareAccess\` e \`Revoke-SmbShareAccess\` danno e tolgono diritti; \`-Force\` salta la conferma. Prima si dà l'accesso a chi lavora, poi si toglie Everyone.
+
+Un nome che finisce con **$** indica una condivisione **nascosta**: non compare sfogliando la rete, ma chi conosce il nome la apre. \`C$\`, \`ADMIN$\` e \`IPC$\` le crea Windows per la gestione remota. Quelle create a mano vanno controllate: il dollaro non protegge niente, i permessi sì.`,
+        street: "Ilse dice che la prima cosa che cifra un ransomware in un piccolo ufficio non è il PC infetto, ma la cartella condivisa con Everyone Full sul PC del titolare. Per questo, a ogni visita, lancia Get-SmbShare prima ancora di togliersi la giacca.",
+        real: "I ransomware cercano attivamente le condivisioni di rete scrivibili e le cifrano insieme al PC infetto. Le linee guida delle agenzie nazionali di sicurezza informatica raccomandano condivisioni con il minimo dei diritti, e backup che dalla rete non si possono scrivere.",
+      },
+    ],
+    mistakes: [
+      'Cancellare subito l\'account di chi se ne va, invece di disattivarlo e cancellarlo dopo.',
+      'Fare tutti amministratori "così il PC non chiede niente", o spegnere l\'UAC.',
+      'Togliere i poteri al vecchio amministratore prima di aver creato il nuovo.',
+      'Lasciare Everyone su cartelle o condivisioni di dati.',
+      'Usare /inheritance:r invece di /inheritance:d, e chiudere fuori anche gli amministratori.',
+      'Credere che una condivisione con il $ sia protetta.',
+    ],
+    remember: [
+      'net user, net user NOME, net user NOME /active:no.',
+      'Administrators può tutto, Users è standard, Guests il minimo; UAC: lo standard chiede la password di un amministratore.',
+      'Get-LocalGroupMember -Group Administrators; Add- e Remove-LocalGroupMember; New-LocalUser.',
+      'icacls: F, M, RX, R, W; (I) ereditato, (OI) file, (CI) sottocartelle; /grant, /remove, /inheritance:d.',
+      'Condivisione + NTFS: dalla rete vale il più restrittivo.',
+      'Il $ nasconde la condivisione dall\'elenco, non la protegge.',
+    ],
+  },
 };
