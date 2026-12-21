@@ -168,7 +168,7 @@ doc('mmc', {
     'Alcune non ci sono nelle edizioni Home: lusrmgr.msc e gpedit.msc, per esempio.',
   ],
   examples: [['compmgmt.msc', 'Gestione computer'], ['devmgmt.msc', 'Gestione dispositivi'], ['eventvwr.msc', 'Visualizzatore eventi']],
-  notes: ['Il menu che si apre con Win+X (o con il tasto destro su Start) porta alle stesse console senza ricordarne i nomi.'],
+  notes: ['tpm.msc apre la Gestione TPM: lo stato del chip di sicurezza e la sua versione (1.2 o 2.0).', 'Il menu che si apre con Win+X (o con il tasto destro su Start) porta alle stesse console senza ricordarne i nomi.'],
   see: ['control', 'taskmgr'],
 });
 
@@ -345,6 +345,96 @@ doc('msconfig', {
   see: ['bcdedit', 'mmc'],
 });
 
+doc('start', {
+  win: true,
+  cat: WIN,
+  short: 'apre un programma, una console o una pagina di Impostazioni',
+  synopsis: 'start NOME · start ms-settings:PAGINA',
+  description: [
+    'Apre quello che gli indichi come se ci avessi fatto doppio clic: un programma, una console (.msc) o un indirizzo. Gli indirizzi ms-settings: aprono una pagina precisa di Impostazioni.',
+    'In PowerShell start è l\'abbreviazione di Start-Process e funziona allo stesso modo.',
+  ],
+  options: [['ms-settings:windowsupdate', 'la pagina di Windows Update'], ['ms-settings:', 'la pagina principale di Impostazioni']],
+  examples: [['start ms-settings:windowsupdate', 'apre Windows Update']],
+  notes: ['Altre pagine utili: ms-settings:appsfeatures (le app), ms-settings:storagesense (lo spazio su disco), ms-settings:recovery (ripristino).'],
+  see: ['control'],
+});
+
+doc('mbr2gpt', {
+  win: true,
+  cat: WIN,
+  short: 'converte il disco di Windows da MBR a GPT senza cancellare i dati',
+  synopsis: 'mbr2gpt /validate /allowFullOS · mbr2gpt /convert /allowFullOS',
+  description: [
+    'Serve quando un PC installato in modalità BIOS deve passare a UEFI, per esempio per Windows 11 e Secure Boot: il firmware UEFI avvia solo da dischi GPT.',
+    'Prima si valida (/validate), poi si converte (/convert). Lo strumento è pensato per l\'ambiente di ripristino; da Windows acceso serve /allowFullOS. Dopo la conversione il firmware va passato a UEFI, altrimenti Windows non parte.',
+  ],
+  options: [['/validate', 'controlla se il disco si può convertire'], ['/convert', 'converte'], ['/disk:N', 'il disco da convertire (di solito 0)'], ['/allowFullOS', 'permette di lavorare da Windows acceso']],
+  examples: [['mbr2gpt', 'le opzioni del comando']],
+  notes: ['Prima di convertire: backup, meglio un\'immagine completa del disco. Il disco deve avere al massimo tre partizioni principali.', 'Dopo: shutdown /r /fw /t 0 per entrare nel firmware e scegliere UEFI e Secure Boot.'],
+  see: ['shutdown', 'bcdedit'],
+});
+
+doc('winget', {
+  win: true,
+  cat: WIN,
+  short: 'installa, aggiorna e disinstalla le app da riga di comando',
+  synopsis: 'winget list · winget upgrade [--id ID | --all] · winget uninstall ID',
+  description: [
+    'Il gestore di pacchetti di Windows: conosce un catalogo di applicazioni e sa installarle, aggiornarle e toglierle. Prima di installare verifica l\'impronta (hash) del file scaricato.',
+    'La colonna Origine dice se l\'app viene dal catalogo (winget) o è stata installata a mano: in quel caso winget la vede ma non sa aggiornarla.',
+  ],
+  options: [['list', 'le app installate, con le versioni disponibili'], ['upgrade', 'solo le app da aggiornare'], ['upgrade --id ID', 'aggiorna un\'app'], ['upgrade --all', 'aggiorna tutte quelle del catalogo'], ['uninstall ID', 'disinstalla (anche con una parte del nome)']],
+  examples: [['winget list', 'le app installate']],
+  notes: ['I gestionali e i programmi di lavoro si aggiornano d\'accordo con il loro fornitore, mai a ridosso di una scadenza.'],
+  see: ['control'],
+});
+
+doc('cleanmgr', {
+  win: true,
+  cat: WIN,
+  short: 'Pulizia disco: libera spazio senza toccare i documenti',
+  synopsis: 'cleanmgr · cleanmgr /d C: /verylowdisk',
+  description: [
+    'Toglie i file che Windows sa ricostruire o non usa più: file temporanei, Cestino, anteprime, vecchi file degli aggiornamenti già installati.',
+    'Da solo mostra quanto può liberare per ogni categoria; con /verylowdisk pulisce subito con le scelte predefinite.',
+  ],
+  options: [['/d C:', 'l\'unità da pulire'], ['/verylowdisk', 'pulisce con le scelte predefinite, senza domande']],
+  examples: [['cleanmgr', 'quanto spazio si può liberare']],
+  notes: ['Non si cancellano mai file a mano dentro C:\\Windows: la cartella WinSxS sembra enorme ma è l\'archivio dei componenti.', 'Sotto il 10-15% di spazio libero il PC rallenta e gli aggiornamenti falliscono.'],
+  see: ['dism'],
+});
+
+doc('robocopy', {
+  win: true,
+  cat: WIN,
+  short: 'copia cartelle intere in modo affidabile (anche per i backup)',
+  synopsis: 'robocopy ORIGINE DESTINAZIONE [/E] [/L] [/MIR]',
+  description: [
+    'Copia cartelle con tutto il contenuto, riprova se un file è occupato, mantiene date e attributi e salta i file già uguali in destinazione: la seconda volta copia solo le novità.',
+    'In fondo stampa una tabella con il totale, i copiati, gli ignorati e quelli non riusciti, per cartelle e per file.',
+  ],
+  options: [['/E', 'copia anche le sottocartelle, comprese le vuote'], ['/L', 'prova: mostra cosa farebbe senza copiare'], ['/MIR', 'destinazione identica all\'origine: CANCELLA quello che in origine non c\'è più']],
+  examples: [['robocopy C:\\Windows\\System32\\drivers\\etc C:\\Prova\\etc /E /L', 'la prova di una copia, senza copiare niente']],
+  notes: ['La prima volta si usa sempre /L. Con /MIR un errore nell\'origine (file cancellati, o cifrati da un ransomware) si ricopia anche sul backup.', 'Un backup non è finito finché il disco esterno non è scollegato e messo via.'],
+  see: ['copy'],
+});
+
+doc('manage-bde', {
+  win: true,
+  cat: WIN,
+  short: 'BitLocker da riga di comando: stato, attivazione, chiave di ripristino',
+  synopsis: 'manage-bde -status · manage-bde -on C: -RecoveryPassword · manage-bde -protectors -get C:',
+  description: [
+    'BitLocker cifra l\'intero disco. La chiave sta nel TPM, che la consegna solo se all\'avvio non è cambiato niente; altrimenti serve la chiave di ripristino di 48 cifre.',
+    'Dopo -on, un riavvio fa il test hardware, poi la cifratura continua in sottofondo. C\'è nelle edizioni Pro, Enterprise ed Education.',
+  ],
+  options: [['-status', 'lo stato di ogni unità'], ['-on C: -RecoveryPassword', 'cifra C: e crea la chiave di ripristino'], ['-protectors -get C:', 'le protezioni, con l\'ID e la chiave']],
+  examples: [['manage-bde -status', 'lo stato di BitLocker']],
+  notes: ['La chiave di ripristino si conserva fuori dal PC: account Microsoft, directory aziendale, copia stampata in ufficio.', 'La schermata di ripristino mostra l\'ID della chiave: i primi 8 caratteri bastano a trovare quella giusta.'],
+  see: ['shutdown'],
+});
+
 // i nomi delle console portano alla stessa scheda
 export const WIN_ALIASES: Record<string, string> = {
   'compmgmt.msc': 'mmc',
@@ -359,6 +449,7 @@ export const WIN_ALIASES: Record<string, string> = {
   'sysdm.cpl': 'control',
   perfmon: 'msconfig',
   rstrui: 'msconfig',
+  'tpm.msc': 'mmc',
 };
 
 Object.assign(ALIASES, WIN_ALIASES);

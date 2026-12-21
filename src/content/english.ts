@@ -208,6 +208,14 @@ export const ENGLISH: Record<string, EnTerm[]> = {
     ['not responding', 'bloccato, non risponde', 'The application is not responding and must be closed.'],
     ['end of support', 'la fine del supporto, niente più aggiornamenti', 'Windows 10 reached end of support in October 2025.'],
   ],
+  chW6: [
+    ['cumulative update', 'l\'aggiornamento cumulativo del mese', 'Install the latest cumulative update and restart.'],
+    ['pending restart', 'un riavvio in sospeso', 'The update is installed, pending restart.'],
+    ['end of support', 'la fine del supporto', 'After the end of support, no more security updates are released.'],
+    ['in-place upgrade', 'l\'aggiornamento sul posto', 'An in-place upgrade keeps apps, settings and files.'],
+    ['recovery key', 'la chiave di ripristino', 'Store the BitLocker recovery key in a safe place.'],
+    ['offsite copy', 'la copia fuori sede', 'The 3-2-1 rule requires at least one offsite copy.'],
+  ],
   chW5: [
     ['stop code', 'il codice di arresto', 'Write down the stop code before the PC restarts.'],
     ['restore point', 'un punto di ripristino', 'Create a restore point before installing the driver.'],

@@ -7,6 +7,7 @@ import type { ShellEvent } from '../engine/types';
 import type { WinSystem } from '../engine/pwsh';
 import { aclOf } from '../engine/winacl';
 import { isApipa, type LanInfo } from '../engine/winnet';
+import { bdeKeysFor, type WinApp } from '../engine/winmaint';
 import type { Ctx, Gen, Rng } from './drills';
 
 const FIRST = ['anna', 'bruno', 'carla', 'dario', 'elena', 'fabio', 'gina', 'irene', 'luca', 'marta', 'nico', 'olga', 'paolo', 'rita', 'sara', 'vera'];
@@ -1056,7 +1057,233 @@ export const GW5: Gen[] = [
   },
 ];
 
+// ---------------------------------------------------------------- W6 Manutenzione
+
+const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'];
+/** Una storia di aggiornamenti: un KB al mese, fino a un mese preciso. */
+function hotfixHistory(c: Ctx, last: number): { kbs: string[]; dates: Record<string, string> } {
+  const kbs: string[] = [];
+  const dates: Record<string, string> = {};
+  for (let m = Math.max(0, last - c.r.int(2, 4)); m <= last; m++) {
+    const kb = `KB50${c.r.int(40, 59)}${c.r.int(100, 999)}`;
+    kbs.push(kb);
+    dates[kb] = `${String(c.r.int(9, 15)).padStart(2, '0')}/${MONTHS[m]}/2045`;
+  }
+  return { kbs, dates };
+}
+
+const APP_POOL: [string, string, string, string][] = [
+  ['7-Zip 23.01 (x64)', '7zip.7zip', '23.01', '24.09'],
+  ['Mozilla Firefox (x64 it)', 'Mozilla.Firefox.it', '128.0.2', '133.0.3'],
+  ['Adobe Acrobat Reader (64-bit)', 'Adobe.Acrobat.Reader.64-bit', '24.002.20933', '24.005.20320'],
+  ['Google Chrome', 'Google.Chrome', '129.0.6668.90', '131.0.6778.140'],
+  ['Notepad++ (64-bit x64)', 'Notepad++.Notepad++', '8.6.9', '8.7.4'],
+  ['VLC media player', 'VideoLAN.VLC', '3.0.20', '3.0.21'],
+  ['Zoom Workplace', 'Zoom.Zoom', '6.1.11', '6.3.0'],
+  ['KeePassXC', 'KeePassXCTeam.KeePassXC', '2.7.8', '2.7.9'],
+];
+
+export const GW6: Gen[] = [
+  {
+    id: 'w-hotfix',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const last = c.r.int(2, 10);
+      const h = hotfixHistory(c, last);
+      const spec = randomPc(c.r);
+      spec.os.hotfixes = h.kbs;
+      spec.os.maint = { installed: h.dates };
+      const lastKb = h.kbs[h.kbs.length - 1];
+      const byKb = c.lv > 1 && c.r.next() < 0.5;
+      return {
+        title: byKb ? 'L\'ultimo KB' : 'Da quando',
+        prompt: byKb
+          ? `Il cliente deve dire alla software house quale aggiornamento di Windows ha installato per ultimo. Qual è il suo numero **KB**? Invialo con \`flag\`.`
+          : `Il cliente giura che il PC "si aggiorna da solo". In che **data** è stato installato l'ultimo aggiornamento? Inviala con \`flag\` (gg/mm/aaaa).`,
+        hints: ['Gli aggiornamenti installati, in ordine: l\'ultima riga è la più recente.', 'Get-HotFix'],
+        answer: byKb ? [lastKb.toLowerCase(), lastKb.slice(2)] : [h.dates[lastKb]],
+        solve: ['Get-HotFix'],
+        pc: pcOf(spec),
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-wu',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const spec = randomPc(c.r);
+      const kb = `KB50${c.r.int(60, 69)}${c.r.int(100, 999)}`;
+      const start = c.r.pick(['Disabled', 'Disabled', 'Manual'] as const);
+      spec.services = baseServices().map((x) => (x.Name === 'wuauserv' ? { ...x, Status: 'Stopped', StartType: start } : x));
+      spec.os.maint = { pending: [{ kb, title: `2045-12 Aggiornamento cumulativo per ${spec.os.edition} (${kb})` }] };
+      const wuOf = (sh: Shell) => winSys(sh)?.win.services.find((x) => x.Name === 'wuauserv');
+      if (c.lv === 1)
+        return {
+          title: 'Il servizio fermo',
+          prompt: `Windows Update dà errore su questo PC. Guarda il servizio **wuauserv**: che **tipo di avvio** ha? Invialo con \`flag\`.`,
+          hints: ['Get-Service con il nome, poi Select-Object con Name, Status e StartType.', 'Get-Service wuauserv | Select-Object Name, Status, StartType'],
+          answer: [start.toLowerCase()],
+          solve: ['Get-Service wuauserv | Select-Object Name, Status, StartType'],
+          pc: pcOf(spec),
+          console: 'ps',
+        };
+      const fix = start === 'Disabled' ? ['Set-Service -Name wuauserv -StartupType Manual', 'Start-Service wuauserv'] : ['Start-Service wuauserv'];
+      return {
+        title: 'Rimettilo in pari',
+        prompt: `Questo PC non si aggiorna. Rimetti in piedi Windows Update, **installa** l'aggiornamento che trova e fai in modo che risulti tra quelli installati.`,
+        hints: ['Il servizio wuauserv: tipo di avvio e stato. Poi la pagina di Windows Update e un riavvio.', 'Set-Service -Name wuauserv -StartupType Manual; Start-Service wuauserv; start ms-settings:windowsupdate; Restart-Computer'],
+        state: (sh: Shell) => !!osOfSh(sh)?.hotfixes.includes(kb) && wuOf(sh)?.StartType !== 'Disabled',
+        solve: ['Get-Service wuauserv | Select-Object Name, Status, StartType', ...fix, 'start ms-settings:windowsupdate', 'Restart-Computer', 'Get-HotFix'],
+        pc: pcOf(spec),
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-win11',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const spec = randomPc(c.r, {});
+      spec.os.edition = 'Windows 10 Pro';
+      spec.os.version = '22H2';
+      spec.os.build = '19045.5247';
+      const miss = c.r.pick(['tpm', 'uefi', 'secureboot'] as const);
+      spec.os.maint = {
+        tpm: miss === 'tpm' ? { present: false, ready: false, spec: '', maker: '' } : { present: true, ready: true, spec: '2.0', maker: c.r.pick(['INTC', 'AMD']) },
+        firmware: miss === 'uefi' ? 'BIOS' : 'UEFI',
+        secureBoot: miss !== 'uefi' && miss !== 'secureboot',
+        disks: [{ n: 0, name: 'NVMe SSD 512GB', media: 'SSD', bus: 'NVMe', sizeGb: 476, style: miss === 'uefi' ? 'MBR' : 'GPT' }],
+      };
+      return {
+        title: 'Pronto per Windows 11?',
+        prompt: `Il cliente vuole passare a Windows 11. Memoria e disco vanno bene, ma manca **uno** di questi requisiti: il TPM, il firmware UEFI, il Secure Boot attivo. Quale? Invia \`tpm\`, \`uefi\` o \`secureboot\` con \`flag\`.`,
+        hints: ['Controlla il TPM (tpm.msc o Get-Tpm), poi Confirm-SecureBootUEFI: True, False o errore dicono cose diverse.', 'tpm.msc, poi Confirm-SecureBootUEFI'],
+        answer: miss === 'tpm' ? ['tpm'] : miss === 'uefi' ? ['uefi', 'bios'] : ['false', 'secureboot', 'secure boot'],
+        solve: ['tpm.msc', 'Confirm-SecureBootUEFI'],
+        pc: pcOf(spec),
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-winget',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const spec = randomPc(c.r);
+      const pool = c.r.shuffle(APP_POOL).slice(0, c.r.int(4, 6));
+      const n = c.r.int(1, pool.length - 1);
+      const apps: WinApp[] = pool.map(([name, id, ver, avail], i) => ({ name, id, ver, avail: i < n ? avail : undefined, source: 'winget' }));
+      apps.push({ name: 'Gestionale Cassa 7', id: 'ARP\\Machine\\X64\\GestCassa', ver: '7.2', source: '' });
+      spec.os.maint = { apps: c.r.shuffle(apps) };
+      if (c.lv === 1)
+        return {
+          title: 'Quanti da aggiornare',
+          prompt: `Prima di pianificare il lavoro: quante app di questo PC hanno una **versione nuova** nel catalogo? Invia il numero con \`flag\`.`,
+          hints: ['winget con il verbo che aggiorna, senza altro: l\'ultima riga dice il totale.', 'winget upgrade'],
+          answer: [`${n} aggiornament`, String(n)],
+          solve: ['winget upgrade'],
+          pc: pcOf(spec),
+          console: 'ps',
+        };
+      const target = apps.find((a) => a.avail)!;
+      return {
+        title: 'Solo quella',
+        prompt: `**${target.name.split(' (')[0]}** apre file che arrivano da fuori ed è indietro di versione. Aggiorna **solo** quella, indicandola con il suo ID: le altre il cliente le vuole provare prima.`,
+        hints: ['winget upgrade mostra gli ID; poi winget upgrade --id ID.', `winget upgrade --id ${target.id}`],
+        state: (sh: Shell) => {
+          const list = (osOfSh(sh)?.maint?.apps ?? []) as WinApp[];
+          return list.find((a) => a.id === target.id)?.avail === undefined && list.filter((a) => a.avail).length === n - 1;
+        },
+        solve: ['winget upgrade', `winget upgrade --id ${target.id}`],
+        pc: pcOf(spec),
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-dischi',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const spec = randomPc(c.r);
+      const old = c.r.next() < 0.3;
+      const cMedia = old ? 'HDD' : 'SSD';
+      const dMedia = old ? 'SSD' : 'HDD';
+      const hdd = old ? 'C' : 'D';
+      const ssd = old ? 'D' : 'C';
+      const frag = c.r.int(14, 38);
+      spec.os.maint = {
+        volumes: [{ letter: 'D', label: c.r.pick(['Archivio', 'Dati', 'Foto']), fs: 'NTFS', type: 'Fixed', sizeGb: 931, freeGb: c.r.int(100, 600), disk: 1 }],
+        disks: [
+          { n: 0, name: old ? 'ST500DM002-1BD142' : 'KINGSTON SNV2S500G', media: cMedia, bus: old ? 'SATA' : 'NVMe', sizeGb: spec.os.disk.totalGb, style: 'GPT' },
+          { n: 1, name: old ? 'Samsung SSD 870 EVO 1TB' : 'ST1000DM010-2EP102', media: dMedia, bus: 'SATA', sizeGb: 931, style: 'GPT' },
+        ],
+        frag: { [hdd]: frag, [ssd]: 4 },
+      };
+      const fragOf = (sh: Shell) => osOfSh(sh)?.maint?.frag ?? {};
+      if (c.lv === 1) {
+        const n = c.r.int(0, 1);
+        return {
+          title: 'SSD o HDD',
+          prompt: `Prima di ottimizzare i dischi, bisogna sapere cosa sono. Di che **tipo** è il disco **${n}**? Invia \`ssd\` o \`hdd\` con \`flag\`.`,
+          hints: ['Get-PhysicalDisk: colonna MediaType.', 'Get-PhysicalDisk'],
+          answer: [(n === 0 ? cMedia : dMedia).toLowerCase()],
+          solve: ['Get-PhysicalDisk'],
+          pc: pcOf(spec),
+          console: 'ps',
+        };
+      }
+      return {
+        title: 'La cura giusta',
+        prompt: `Il PC ha due unità, C: e D:, su due dischi diversi. **Deframmenta** quella che sta su un disco meccanico e **non** deframmentare l'altra: a lei basta il retrim.`,
+        hints: ['Get-PhysicalDisk per il tipo, Get-Volume per le lettere (il disco 0 è quello di C:).', `Optimize-Volume -DriveLetter ${hdd} -Defrag`],
+        state: (sh: Shell) => fragOf(sh)[hdd] === 0 && fragOf(sh)[ssd] === 4,
+        solve: ['Get-PhysicalDisk', `Optimize-Volume -DriveLetter ${ssd} -ReTrim`, `Optimize-Volume -DriveLetter ${hdd} -Defrag`],
+        pc: pcOf(spec),
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-bitlocker',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const spec = randomPc(c.r);
+      spec.os.edition = spec.os.edition.replace('Home', 'Pro');
+      const k = bdeKeysFor(spec.hostname);
+      if (c.lv === 1 || c.r.next() < 0.5) {
+        spec.os.maint = { tpm: { present: true, ready: true, spec: '2.0', maker: 'INTC' }, bitlocker: { state: 'on', ...k } };
+        return {
+          title: 'La chiave al telefono',
+          prompt: `Un utente chiama: il PC chiede la chiave di ripristino di BitLocker, con l'ID che comincia per **${k.keyId.slice(1, 9)}**. Questo è il suo PC, e da qui puoi leggere le protezioni. Dettagli il **primo gruppo** di 6 cifre della chiave: invialo con \`flag\`.`,
+          hints: ['manage-bde con -protectors -get e l\'unità: la password numerica.', 'manage-bde -protectors -get C:'],
+          answer: [k.key.slice(0, 6)],
+          solve: ['manage-bde -protectors -get C:'],
+          pc: pcOf(spec),
+          console: 'cmd',
+        };
+      }
+      spec.os.maint = { tpm: { present: true, ready: true, spec: '2.0', maker: 'INTC' } };
+      return {
+        title: 'Il portatile in viaggio',
+        prompt: `Questo portatile esce dall'ufficio ogni giorno, e il disco non è cifrato. Accendi **BitLocker** su C: con una chiave di ripristino e completa il test hardware: alla fine la protezione deve risultare attiva.`,
+        hints: ['manage-bde -on con l\'unità e -RecoveryPassword, poi un riavvio.', 'manage-bde -on C: -RecoveryPassword e poi shutdown /r /t 0'],
+        state: (sh: Shell) => osOfSh(sh)?.maint?.bitlocker?.state === 'on',
+        solve: ['manage-bde -status', 'manage-bde -on C: -RecoveryPassword', 'shutdown /r /t 0', 'manage-bde -status'],
+        pc: pcOf(spec),
+        console: 'cmd',
+      };
+    },
+  },
+];
+
 export const STORIES_WIN: Record<string, string[]> = {
+  'w-hotfix': [`@teo: "Si aggiorna da solo." Forse. La data dell'ultimo aggiornamento non ha opinioni.`, `@ilse: Un PC indietro di mesi è un PC con i buchi documentati. Prima di tutto, guarda la data.`],
+  'w-wu': [`@teo: Il servizio di Windows Update spento da una guida trovata online. Lo rimettiamo com'era, e aggiorniamo.`, `@ilse: Installato non basta: finché non riavvii, l'aggiornamento è a metà.`],
+  'w-win11': [`@ilse: "Non compatibile" non vuol dire niente. Trova cosa manca: alcune cose si accendono, altre no.`, `@teo: TPM, firmware, Secure Boot. Uno alla volta, e si sa cosa dire al cliente.`],
+  'w-winget': [`@teo: Browser, PDF, archivi: le porte preferite degli attaccanti. E nessuno li aggiorna mai.`, `@ilse: Un aggiornamento alla volta, con l'ID: sai sempre cosa hai cambiato.`],
+  'w-dischi': [`@teo: Due dischi, due cure. Se deframmenti l'SSD lo consumi e basta.`, `@ilse: Prima di ottimizzare, chiedi al PC che dischi ha. Non fidarti dell'età del PC.`],
+  'w-bitlocker': [`@ilse: Un portatile che viaggia senza cifratura è un archivio di dati in regalo al primo ladro.`, `@teo: La chiave di ripristino si legge con calma, un gruppo alla volta. Al telefono si sbaglia facile.`],
   'w-bsod-conta': [`@teo: "Ogni tanto si spegne" vuol dire una volta o venti? Il registro lo sa. Conta.`, `@ilse: Un numero nel ticket vale più di un "spesso". E dopo la riparazione serve per dire se è finita.`],
   'w-bsod-codice': [`@teo: Il codice di arresto è la prima riga della diagnosi. Driver, memoria o file di Windows: cambia tutto.`, `@ilse: Il cliente non ha fatto la foto alla schermata blu. Per fortuna Windows ha scritto tutto nel registro.`],
   'w-driver': [`@teo: Il PC andava, poi è arrivato un driver nuovo, e adesso no. La storia più vecchia del supporto.`, `@ilse: Prima del ripristino, un punto nuovo. Sempre. Anche quando sei sicuro.`],

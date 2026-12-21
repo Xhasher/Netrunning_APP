@@ -11,6 +11,8 @@ import { Vfs, basename, dirname, type VNode } from './vfs';
 import { activeAdapter, isApipa, isIp, nameOf, reach, release, renew, resolve, route, sharesAt, workingDns, type LanInfo } from './winnet';
 import type { WinDevice, WinHealth } from './winfix';
 import './winfix';
+import type { WinMaint } from './winmaint';
+import './winmaint';
 import { RIGHTS, aceText, aclOf, grant, removeWho, resolveWho, sharesOf, shortWho, stopInheritance, type Right } from './winacl';
 
 // ---------------------------------------------------------------- dati del PC
@@ -74,6 +76,8 @@ export interface WinOs {
   devices?: WinDevice[];
   /** salute di Windows: file di sistema, disco, avvio, punti di ripristino (vedi winfix.ts) */
   health?: WinHealth;
+  /** manutenzione: aggiornamenti, firmware e TPM, app, volumi, BitLocker, backup (vedi winmaint.ts) */
+  maint?: WinMaint;
   /** nomi che il DNS risolve, e gli host che rispondono al ping (con i millisecondi) */
   dnsNames?: Record<string, string>;
   replies?: Record<string, number>;
@@ -527,6 +531,11 @@ EXE.shutdown = (sh, a, o) => {
   const os = osOf(sh);
   const r = a.some((x) => /^[/-]r$/i.test(x));
   const s = a.some((x) => /^[/-]s$/i.test(x));
+  const fw = a.some((x) => /^[/-]fw$/i.test(x));
+  if (fw && !r && !s) {
+    err(o, 'shutdown /fw va insieme a /r: shutdown /r /fw /t 0 riavvia dentro le impostazioni del firmware.');
+    return ev(o, 'shutdown', a, false);
+  }
   if (!r && !s) {
     err(o, 'Sintassi: shutdown /r (riavvia) oppure shutdown /s (arresta). Aggiungi /t 0 per farlo subito.');
     return ev(o, 'shutdown', a, false);
@@ -542,7 +551,8 @@ EXE.shutdown = (sh, a, o) => {
       p.Load = 0.5;
     }
   } else if (os && s) info(o, 'Con l\'avvio rapido attivo, "Arresta" non svuota tutto: il tempo di avvio del sistema non cambia. Per ripartire da zero serve "Riavvia".');
-  if (r) WINHOOKS.reboot?.(sh, o);
+  if (fw) WINHOOKS.firmware?.(sh, o);
+  if (r || fw) WINHOOKS.reboot?.(sh, o);
   ev(o, 'shutdown', a);
 };
 
@@ -662,6 +672,16 @@ const GUIS: Record<string, Gui> = {
     what: 'le impostazioni moderne di Windows: sistema, Bluetooth, rete, app, account, Windows Update.',
     body: () => ['Sistema · Bluetooth e dispositivi · Rete e Internet · Personalizzazione', 'App · Account · Data/ora e lingua · Giochi · Accessibilità', 'Privacy e sicurezza · Windows Update'],
   },
+  'tpm.msc': {
+    title: 'Gestione TPM nel computer locale',
+    what: 'il chip TPM: c\'è, è pronto, che versione è. Windows 11 e BitLocker ci tengono dentro le chiavi.',
+    body: (sh) => {
+      const t = osOf(sh)?.maint?.tpm;
+      if (t && !t.present) return ['Impossibile trovare un TPM compatibile.', '', 'Il TPM può essere disattivato nel firmware (BIOS/UEFI),', 'oppure il computer non ne ha uno.'];
+      const v = t ?? { ready: true, spec: '2.0', maker: 'INTC' };
+      return ['Stato', `  ${v.ready ? 'Il TPM è pronto per l\'uso.' : 'Il TPM non è pronto per l\'uso.'}`, '', 'Informazioni sul produttore del TPM', `  Nome produttore: ${v.maker}`, `  Versione specifica: ${v.spec}`];
+    },
+  },
   'eventvwr.msc': {
     title: 'Visualizzatore eventi',
     what: 'il diario di Windows: errori, avvisi e informazioni di sistema, applicazioni e sicurezza.',
@@ -750,7 +770,7 @@ const GUIS: Record<string, Gui> = {
   },
 };
 // i nomi con cui si lanciano anche senza estensione
-const GUI_ALIAS: Record<string, string> = { 'msconfig.exe': 'msconfig', 'perfmon.exe': 'perfmon', 'rstrui.exe': 'rstrui', eventvwr: 'eventvwr.msc', devmgmt: 'devmgmt.msc', 'services': 'services.msc', compmgmt: 'compmgmt.msc', diskmgmt: 'diskmgmt.msc', ncpa: 'ncpa.cpl', appwiz: 'appwiz.cpl', sysdm: 'sysdm.cpl', lusrmgr: 'lusrmgr.msc', gpedit: 'gpedit.msc', 'regedit.exe': 'regedit', 'taskmgr.exe': 'taskmgr', 'msinfo32.exe': 'msinfo32', 'winver.exe': 'winver', 'control.exe': 'control', 'explorer.exe': 'explorer', 'ms-settings': 'ms-settings:' };
+const GUI_ALIAS: Record<string, string> = { tpm: 'tpm.msc', 'msconfig.exe': 'msconfig', 'perfmon.exe': 'perfmon', 'rstrui.exe': 'rstrui', eventvwr: 'eventvwr.msc', devmgmt: 'devmgmt.msc', 'services': 'services.msc', compmgmt: 'compmgmt.msc', diskmgmt: 'diskmgmt.msc', ncpa: 'ncpa.cpl', appwiz: 'appwiz.cpl', sysdm: 'sysdm.cpl', lusrmgr: 'lusrmgr.msc', gpedit: 'gpedit.msc', 'regedit.exe': 'regedit', 'taskmgr.exe': 'taskmgr', 'msinfo32.exe': 'msinfo32', 'winver.exe': 'winver', 'control.exe': 'control', 'explorer.exe': 'explorer', 'ms-settings': 'ms-settings:' };
 
 /** Apre una "finestra": il titolo, a cosa serve e il contenuto principale come testo. */
 function openGui(sh: Shell, key: string, o: Out): void {
@@ -770,7 +790,8 @@ function openGui(sh: Shell, key: string, o: Out): void {
   ev(o, 'open', [key]);
 }
 
-for (const key of Object.keys(GUIS)) EXE[key] = (sh, _a, o) => openGui(sh, key, o);
+// le finestre che fanno qualcosa davvero (Pulizia disco) sono già programmi: non si sovrascrivono
+for (const key of Object.keys(GUIS)) EXE[key] ??= (sh, _a, o) => openGui(sh, key, o);
 for (const [alias, key] of Object.entries(GUI_ALIAS)) EXE[alias] = (sh, _a, o) => openGui(sh, key, o);
 
 /** Nomi dei programmi grafici, per i test e per il Manuale. */
@@ -799,6 +820,11 @@ function expandVars(sh: Shell, s: string): string {
 }
 
 const CMD_HELP: Record<string, string> = {
+  cleanmgr: 'Pulizia disco: file temporanei, Cestino, vecchi file di Windows Update. /d C: /verylowdisk pulisce con le scelte predefinite.',
+  'manage-bde': 'BitLocker: -status mostra lo stato, -on C: -RecoveryPassword cifra il disco, -protectors -get C: mostra la chiave di ripristino.',
+  mbr2gpt: 'Converte il disco di Windows da MBR a GPT senza cancellare i dati: /validate per controllare, /convert per farlo (/allowFullOS da Windows acceso).',
+  robocopy: 'Copia cartelle intere in modo affidabile: robocopy ORIGINE DESTINAZIONE /E. /L prova senza copiare, /MIR rende la destinazione identica (e cancella).',
+  winget: 'Gestione pacchetti: winget list, winget upgrade (--id ID o --all), winget uninstall --id ID.',
   cd: 'Visualizza il nome della directory corrente o la modifica. CD .. sale di un livello, CD \\ va alla radice.',
   cls: 'Cancella lo schermo.',
   copy: 'Copia uno o più file in un\'altra posizione.',
@@ -814,7 +840,7 @@ const CMD_HELP: Record<string, string> = {
   ren: 'Rinomina un file.',
   rd: 'Rimuove una directory vuota.',
   set: 'Visualizza le variabili d\'ambiente.',
-  shutdown: 'Riavvia (/r) o arresta (/s) il computer. /t 0 per farlo subito.',
+  shutdown: 'Riavvia (/r) o arresta (/s) il computer. /t 0 per farlo subito, /fw per ripartire nelle impostazioni del firmware.',
   systeminfo: 'Visualizza la configurazione del computer.',
   tasklist: 'Elenca i processi in esecuzione con il loro PID.',
   taskkill: 'Termina un processo: TASKKILL /PID numero oppure /IM nome.exe; /F per forzare.',

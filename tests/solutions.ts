@@ -1,5 +1,6 @@
 // Le soluzioni di ogni missione: una lista di comandi per ogni compito (nell'ordine dei compiti).
 // Le usano il collaudo nei test (walkthrough) e la partita automatica nel browser (scripts/playtest.cjs).
+import { bdeKeysFor } from '../src/engine/winmaint';
 
 export const SOLUTIONS: Record<string, string[][]> = {
   'ch01-m1': [['whoami'], ['hostname'], ['Whoami'], ['help']],
@@ -397,4 +398,8 @@ export const SOLUTIONS: Record<string, string[][]> = {
   'chW5-m2': [['devmgmt.msc'], ['Get-PnpDevice -Status Error', 'flag Net'], ['Get-ComputerRestorePoint', 'flag 37'], ['Checkpoint-Computer -Description "Prima del ripristino del driver Wi-Fi"'], ['Restore-Computer -RestorePoint 37'], ['Get-PnpDevice -Status Error']],
   'chW5-m3': [['sfc /scannow'], ['DISM /Online /Cleanup-Image /CheckHealth'], ['DISM /Online /Cleanup-Image /RestoreHealth'], ['sfc /scannow'], ['chkdsk C:'], ['chkdsk C: /f'], ['shutdown /r /t 0']],
   'chW5-m4': [['tasklist', 'flag TurboPC.exe'], ['taskkill /IM TurboPC.exe /F'], ['bcdedit /set {current} safeboot minimal'], ['shutdown /r /t 0'], ['tasklist'], ['reg query HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'], ['reg delete HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run /v TurboPCPro /f'], ['bcdedit /deletevalue {current} safeboot'], ['shutdown /r /t 0', 'tasklist']],
+  'chW6-m1': [['Get-HotFix', 'flag 11/03/2045'], ['Get-Service wuauserv | Select-Object Name, Status, StartType', 'flag Disabled'], ['Set-Service -Name wuauserv -StartupType Manual'], ['Start-Service wuauserv'], ['start ms-settings:windowsupdate'], ['Restart-Computer'], ['Get-HotFix', 'flag KB5052093']],
+  'chW6-m2': [['Get-ComputerInfo -Property WindowsProductName,WindowsVersion,CsTotalPhysicalMemory', 'flag 22H2'], ['tpm.msc', 'flag 2.0'], ['Confirm-SecureBootUEFI', 'flag bios'], ['Get-Disk', 'flag MBR'], ['mbr2gpt /validate /allowFullOS'], ['mbr2gpt /convert /allowFullOS'], ['shutdown /r /fw /t 0'], ['Confirm-SecureBootUEFI']],
+  'chW6-m3': [['winget list', 'flag ShopSaver'], ['winget upgrade', 'flag 3'], ['winget upgrade --id 7zip.7zip'], ['winget upgrade --all'], ['winget uninstall ShopSaver'], ['Get-Volume -DriveLetter C', 'flag 6.3'], ['cleanmgr /d C: /verylowdisk'], ['Get-PhysicalDisk', 'flag HDD'], ['Optimize-Volume -DriveLetter C -ReTrim -Verbose'], ['Optimize-Volume -DriveLetter D -Analyze -Verbose', 'flag 27'], ['Optimize-Volume -DriveLetter D -Defrag -Verbose']],
+  'chW6-m4': [['tree /f C:\\Users\\agreco\\Documents', 'flag 4'], ['robocopy C:\\Users\\agreco\\Documents E:\\Backup\\Documenti /E /L', 'flag 14'], ['robocopy C:\\Users\\agreco\\Documents E:\\Backup\\Documenti /E'], ['robocopy C:\\Users\\agreco\\Documents E:\\Backup\\Documenti /E'], ['manage-bde -status', 'flag protezione disattivata'], ['manage-bde -on C: -RecoveryPassword'], ['shutdown /r /t 0'], ['manage-bde -protectors -get C:', `flag ${bdeKeysFor('PC-GRECO').keyId.slice(1, 9)}`]],
 };

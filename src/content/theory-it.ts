@@ -183,6 +183,81 @@ Un nome che finisce con **$** indica una condivisione **nascosta**: non compare 
       'Il $ nasconde la condivisione dall\'elenco, non la protegge.',
     ],
   },
+  chW6: {
+    epigraph: 'Il PC che non si rompe non fa notizia, e nessuno ringrazia chi l\'ha tenuto in piedi. Ma ogni guasto evitato è un ticket che non arriva, un dato che non si perde, un cliente che non chiama di notte.',
+    sections: [
+      {
+        title: 'Gli aggiornamenti',
+        text: `Ogni programma ha errori, e alcuni sono **vulnerabilità**. La **patch** che le corregge dice a tutti, attaccanti compresi, dove stava il buco: da quel giorno chi non aggiorna è il bersaglio più facile. Microsoft pubblica gli aggiornamenti di sicurezza di regola il **secondo martedì del mese** (Patch Tuesday); ogni mese l'**aggiornamento cumulativo** contiene tutte le correzioni precedenti. Ogni aggiornamento ha un numero **KB**. Una volta l'anno arriva l'aggiornamento delle funzionalità, la nuova versione (24H2): ogni versione è supportata per un tempo limitato.
+
+\`Get-HotFix\` elenca gli aggiornamenti installati con la data: l'ultima riga è la più recente. Windows Update è il servizio \`wuauserv\`. Il tipo di avvio normale è **Manual**; se è **Disabled** Windows non può aggiornarsi e la pagina mostra l'errore **0x80070422**. \`Get-Service wuauserv | Select-Object Name, Status, StartType\` lo mostra, \`Set-Service -StartupType Manual\` e \`Start-Service\` lo rimettono in piedi.
+
+Molti aggiornamenti si completano solo al **riavvio**: "Riavvio necessario" vuol dire che il buco è ancora aperto. Si impostano gli **orari di attività**, si sospende al massimo per qualche giorno, e i driver facoltativi non si installano a occhi chiusi. \`start ms-settings:windowsupdate\` apre la pagina, \`Restart-Computer\` riavvia.`,
+        street: "Allo studio Marchi la \"guida per velocizzare il PC\" stava ancora sul desktop, con il punto 3 sottolineato: disattiva Windows Update. Nove mesi senza patch. Teo l'ha stampata e appesa in officina, sotto il titolo \"Come lavorare per gli attaccanti\".",
+        real: "Nelle aziende gli aggiornamenti non si lasciano ai singoli PC: si gestiscono in modo centralizzato (Windows Update for Business, Intune, `WSUS`), con un gruppo di PC di prova che li riceve qualche giorno prima degli altri.",
+      },
+      {
+        title: 'Windows 11: requisiti, firmware e disco',
+        text: `Dopo la **fine del supporto** una versione di Windows non riceve più correzioni di sicurezza. Le strade sono tre: aggiornare (gratis, se l'hardware ha i requisiti), sostituire il PC, pagare gli aggiornamenti estesi per un tempo limitato. Windows 11 chiede un processore compatibile a 64 bit, 4 GB di RAM, 64 GB di disco, firmware **UEFI** con **Secure Boot** e **TPM 2.0**.
+
+Il **TPM** custodisce le chiavi di cifratura (\`Get-Tpm\`, \`tpm.msc\` per la versione): a volte c'è ma è spento nel firmware. Il **Secure Boot** lascia partire solo programmi di avvio firmati, e blocca i malware che si installano prima di Windows. \`Confirm-SecureBootUEFI\` risponde True o False, oppure dà un errore se il PC si avvia in modalità **BIOS** legacy (o \`CSM\`).
+
+Il BIOS avvia da dischi **MBR** (4 partizioni principali, 2 TB), l'UEFI da dischi **GPT** (128 partizioni, indice di riserva). \`Get-Disk\` mostra lo stile. \`mbr2gpt /validate /allowFullOS\` controlla e \`mbr2gpt /convert /allowFullOS\` converte senza perdere i dati; poi \`shutdown /r /fw /t 0\` porta nel firmware per scegliere UEFI e Secure Boot. Prima di tutto, sempre: **backup**.
+
+Si aggiorna **sul posto** (programmi e file restano) quando Windows è sano; si fa un'**installazione pulita** da chiavetta quando è da rifare. Con tanti PC si distribuisce un'immagine, anche dalla rete (\`PXE\`). Partizioni di Windows in NTFS; le chiavette in \`FAT32\` (file massimo 4 GB) o \`exFAT\`.`,
+        street: "All'autofficina Corti il PC sembrava \"non compatibile\" per lo strumento di Microsoft. Mancava solo una cosa: il firmware in modalità compatibilità, per colpa di un disco preparato alla vecchia maniera. Mezz'ora di lavoro al posto di un PC nuovo.",
+        real: "Lo strumento Controllo integrità PC di Microsoft dice se un PC è pronto per Windows 11. Nelle aziende la stessa verifica si fa su centinaia di PC insieme, con gli strumenti di gestione o con script PowerShell come quelli di questo capitolo.",
+      },
+      {
+        title: 'Le app e i dischi',
+        text: `Windows Update non aggiorna browser, lettori di PDF e programmi per gli archivi compressi, che sono tra le porte d'ingresso preferite. \`winget\` è il **gestore di pacchetti** di Windows: \`winget list\` (con la colonna Disponibile), \`winget upgrade\`, \`winget upgrade --id ID\` o \`--all\`, \`winget uninstall\`. Prima di installare verifica l'**hash** del file. I programmi con origine vuota sono installati a mano: i gestionali si aggiornano con il fornitore.
+
+I **programmi potenzialmente indesiderati** arrivano dentro l'installazione di programmi gratuiti, con una casella già spuntata: barre degli sconti, falsi ottimizzatori, motori di ricerca cambiati. Si disinstallano e si controlla l'avvio.
+
+Sotto il **10-15%** di spazio libero il PC rallenta e gli aggiornamenti falliscono. \`Get-Volume\` mostra lo spazio, **Pulizia disco** (\`cleanmgr\`, o \`cleanmgr /d C: /verylowdisk\`) lo libera senza toccare i documenti. Mai cancellare a mano dentro \`C:\\Windows\`.
+
+Un **HDD** ha piatti e testina e soffre la **frammentazione**: si deframmenta. Un **SSD** è memoria senza parti in movimento: deframmentarlo è inutile e lo consuma, ha bisogno del **TRIM**. \`Get-PhysicalDisk\` mostra il tipo (MediaType); \`Optimize-Volume -DriveLetter C -ReTrim\`, \`-Analyze\` e \`-Defrag\` fanno il resto. Windows lo fa da solo ogni settimana.`,
+        street: "All'agenzia Bruni la barra degli sconti era arrivata con un convertitore di PDF gratuito. La titolare non ricordava di averla installata, ed era proprio questo il segno. Teo le ha lasciato un post-it sul monitor: \"Prima di Avanti, leggi le caselle\".",
+        real: "Nelle aziende le app si distribuiscono e si aggiornano dal centro, con Intune o strumenti simili, e gli utenti non hanno i diritti di amministratore per installare da soli: la difesa più efficace contro i programmi indesiderati.",
+      },
+      {
+        title: 'Backup, BitLocker e la fine del PC',
+        text: `La **regola 3-2-1**: tre copie, su due supporti diversi, una fuori sede. Il backup **completo** copia tutto; l'**incrementale** solo quello cambiato dall'ultimo backup; il **differenziale** quello cambiato dall'ultimo completo. Un backup mai provato non è un backup, e una cartella sincronizzata nel cloud non è un backup: copia anche le cancellazioni e i file cifrati.
+
+\`robocopy ORIGINE DEST /E\` copia cartelle intere e la volta dopo salta i file uguali; \`/L\` è la prova senza copiare; \`/MIR\` rende la destinazione identica e **cancella** quello che manca nell'origine. Il disco del backup, finita la copia, si scollega: quello sempre collegato il ransomware lo cifra.
+
+**BitLocker** (edizioni Pro e superiori) cifra il disco intero: chi ruba il portatile non legge niente. La chiave sta nel **TPM**; quando il TPM non sblocca (firmware aggiornato, scheda madre cambiata) serve la **chiave di ripristino** di 48 cifre, da tenere fuori dal PC: account Microsoft, directory aziendale, copia stampata. \`manage-bde -status\`, \`manage-bde -on C: -RecoveryPassword\` e un riavvio per il test, \`manage-bde -protectors -get C:\` per l'ID e la chiave.
+
+L'ambiente: un **UPS** contro i blackout e una protezione dalle sovratensioni, prese d'aria libere e niente polvere, umidità nella media, un braccialetto antistatico quando apri il PC. Alla fine della vita: prima i **dati** (ripristino con pulizia dell'unità se era cifrato, distruzione fisica con certificato se no), poi i **RAEE** all'isola ecologica, le batterie al litio alla raccolta apposita, senza forarle.`,
+        street: "Il commercialista Greco ha chiesto se la chiave di 48 cifre poteva tenerla \"in un file sul desktop, così la trovo\". Teo ha risposto con una domanda: \"E il giorno che il desktop non si apre?\". La chiave è finita stampata nella cassaforte, e salvata nell'account Microsoft.",
+        real: "Il GDPR chiede di proteggere i dati personali con misure adeguate, e la cifratura è citata esplicitamente. Se si perde un portatile cifrato, di solito non si deve comunicare la violazione alle persone coinvolte: i dati sono illeggibili.",
+      },
+    ],
+    mistakes: [
+      'Credere al cliente che dice "si aggiorna da solo" senza guardare la data dell\'ultimo aggiornamento.',
+      'Rimandare per settimane il riavvio che completa gli aggiornamenti.',
+      'Passare il firmware a UEFI prima di convertire il disco in GPT.',
+      'Convertire o partizionare un disco senza un backup.',
+      'Aggiornare il gestionale del cliente senza il fornitore, a ridosso di una scadenza.',
+      'Cancellare a mano file dentro C:\\Windows per liberare spazio.',
+      'Deframmentare un SSD.',
+      'Usare /MIR senza sapere che cancella, e lasciare il disco del backup sempre collegato.',
+      'Salvare la chiave di ripristino di BitLocker sullo stesso PC che protegge.',
+    ],
+    remember: [
+      'Get-HotFix: l\'ultima riga è l\'ultimo aggiornamento. 0x80070422 = wuauserv disabilitato.',
+      'Aggiornamenti: Patch Tuesday, cumulativo mensile, KB. "Riavvio necessario" = buco ancora aperto.',
+      'Windows 11: TPM 2.0, UEFI con Secure Boot, 4 GB di RAM, 64 GB di disco.',
+      'BIOS avvia da MBR, UEFI da GPT. mbr2gpt /validate, poi /convert, poi firmware in UEFI.',
+      'Sul posto = programmi e file restano. Installazione pulita = da zero, dal backup.',
+      'winget list, winget upgrade --id ID o --all, winget uninstall.',
+      'Sotto il 10-15% libero il PC soffre: cleanmgr. SSD: -ReTrim. HDD: -Defrag.',
+      '3-2-1. Completo, incrementale (dall\'ultimo backup), differenziale (dall\'ultimo completo).',
+      'robocopy /E copia, /L prova, /MIR cancella. Il disco del backup si scollega.',
+      'BitLocker: chiave nel TPM, chiave di ripristino di 48 cifre fuori dal PC.',
+      'UPS, polvere, antistatico. RAEE e batterie alle raccolte apposite, i dati prima cancellati.',
+    ],
+  },
   chW5: {
     epigraph: 'Ogni PC che smette di funzionare ha una storia: qualcosa è cambiato, e Windows l\'ha scritto da qualche parte. Il tecnico non indovina: legge, fa un\'ipotesi, la verifica, e solo allora tocca.',
     sections: [

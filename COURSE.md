@@ -683,6 +683,17 @@ Basato sulla ricerca sull'apprendimento: Dunlosky e colleghi (2013) su ripasso a
 - **Esame simulato A+**: nella sezione Esami c'è la terza simulazione, 90 domande in 90 minuti, con la copertura degli obiettivi. Tre obiettivi sono ancora scoperti (installare e aggiornare Windows, strumenti di macOS, ambiente e smaltimento): arrivano con i prossimi capitoli.
 - **Prossimi capitoli**: W2 PowerShell da zero, W3 Utenti, gruppi e permessi, W4 La rete vista dal supporto, W5 Quando il PC non va, W6 Manutenzione, W7 Active Directory per l'help desk, W8 Windows Server e automazione, W9 Una settimana al supporto.
 
+## Aggiunto nella 1.67 (capitolo W6 · Manutenzione)
+
+- **Quattro missioni** sulla manutenzione che evita le emergenze:
+  - **Gli aggiornamenti** (Studio Marchi, PowerShell): Windows Update fermo con l'errore 0x80070422 perché qualcuno ha disattivato il servizio seguendo una guida di "trucchi", `Get-HotFix` per vedere da quanto il PC non si aggiorna, il servizio `wuauserv` rimesso in automatico, gli aggiornamenti installati e il riavvio che li completa.
+  - **Verso Windows 11** (Officina Corti, PowerShell): i requisiti (TPM 2.0, UEFI, Secure Boot), `Get-Tpm`, `Confirm-SecureBootUEFI` che risponde con un errore in modalità BIOS, `Get-Disk` e lo stile di partizione MBR, `mbr2gpt /validate` e `/convert /allowFullOS`, il riavvio nel firmware con `shutdown /r /fw /t 0`.
+  - **Le app e lo spazio** (Negozio Bruni, PowerShell): `winget list` e `winget upgrade`, un programma potenzialmente indesiderato rimosso con `winget uninstall`, il disco quasi pieno liberato con `cleanmgr /verylowdisk`, `Get-Volume` e `Get-PhysicalDisk`, `Optimize-Volume` con `-ReTrim` sull'SSD e `-Defrag` sull'HDD.
+  - **Backup e BitLocker** (Studio Greco, prompt): la regola 3-2-1, `robocopy` con `/E` e la prova con `/L`, `manage-bde -status`, la cifratura con `-on C: -RecoveryPassword` e la chiave di ripristino annotata fuori dal PC con `-protectors -get`.
+- **Nuovi comandi sul PC Windows**: `winget`, `cleanmgr`, `robocopy`, `manage-bde`, `mbr2gpt`, `start`, la finestra `tpm.msc` e Windows Update (`start ms-settings:windowsupdate`); `shutdown /fw`. In PowerShell `Get-HotFix`, `Restart-Computer`, `Get-Tpm`, `Confirm-SecureBootUEFI`, `Get-Disk`, `Get-PhysicalDisk`, `Get-Volume` e `Optimize-Volume`. Il riavvio simulato completa gli aggiornamenti e la cifratura. Schede nuove nel Manuale per `winget`, `cleanmgr`, `robocopy`, `manage-bde`, `mbr2gpt` e `start`.
+- **Come gli altri capitoli**: dispensa del Manuale del Runner con voci collegate, 20 domande nella banca, sei parole di inglese tecnico, nuovi termini nel glossario (UEFI, Secure Boot, MBR e GPT, TRIM, regola 3-2-1, BitLocker, chiave di ripristino, RAEE e altri), il disco nella cassaforte nella collezione, e sei tipi di simulazione per la verifica di fine capitolo.
+- **Esame A+**: il capitolo copre gli obiettivi su installazione e aggiornamento di Windows, strumenti di manutenzione, backup, cifratura e smaltimento.
+
 ## Aggiunto nella 1.66 (capitolo W5 · Quando il PC non va)
 
 - **Quattro missioni** con il metodo in sei passi del supporto (identificare, ipotesi, verifica, piano, controllo, documentazione):

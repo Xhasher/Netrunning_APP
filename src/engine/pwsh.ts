@@ -11,6 +11,8 @@ import type { Line, LineClass, ShellEvent } from './types';
 import type { VNode } from './vfs';
 import { activeAdapter, isApipa, isIp, reach, resolve, route, tcpOpen, workingDns, type NetAdapter, type NetOs } from './winnet';
 import type { WinDevice, WinHealth } from './winfix';
+import type { WinOs } from './winos';
+import { disksOfOs, volumesOfOs } from './windisk';
 import { SHARE_RIGHT, aclOf, ownerOf, resolveWho, sharesOf, shortWho, type AclEntry, type WinShare } from './winacl';
 
 type Val = string | number | boolean | null;
@@ -66,6 +68,8 @@ export const WINHOOKS: {
   reboot?: (sh: Shell, o: Out) => void;
   /** Ripristino configurazione di sistema a un punto (winfix.ts) */
   restore?: (sh: Shell, o: Out, n: number) => boolean;
+  /** shutdown /r /fw: il riavvio dentro le impostazioni del firmware (winmaint.ts) */
+  firmware?: (sh: Shell, o: Out) => void;
   exe: Record<string, (sh: Shell, args: string[], o: Out) => string[] | void>;
 } = { exe: {} };
 
@@ -1098,6 +1102,125 @@ const CMDLETS: Record<string, Cmdlet> = {
     return sink.lines.map((l) => l.text);
   },
 
+  // ------------------------------------------------ manutenzione (capitolo W6)
+
+  'get-hotfix'(c) {
+    needWin(c, 'Get-HotFix');
+    const os = maintOs(c);
+    const sys = c.sh.system as WinSystem;
+    const a = parseArgs(c.toks, []);
+    const want = (a.named.id ?? a.pos[0]?.t)?.toLowerCase();
+    const rows = (os?.hotfixes ?? [])
+      .filter((kb) => !want || kb.toLowerCase() === want)
+      .map((kb, i, all) => {
+        const when = os?.maint?.installed?.[kb] ?? (os?.installed ?? '').split(',')[0];
+        const sec = i === all.length - 1 || /security/i.test(kb);
+        return obj({ Source: sys.hostname, Description: sec ? 'Security Update' : 'Update', HotFixID: kb, InstalledBy: 'NT AUTHORITY\\SYSTEM', InstalledOn: when }, ['Source', 'Description', 'HotFixID', 'InstalledBy', 'InstalledOn']);
+      });
+    if (want && !rows.length) throw new PsError(`Get-HotFix: Cannot find the requested hotfix on the '${sys.hostname}' computer. Verify the input and run the command again.`);
+    c.o.events.push({ type: 'command', name: 'ps:hotfix', args: [String(rows.length), String(rows.at(-1)?.HotFixID ?? '')], ok: true });
+    return rows;
+  },
+
+  'restart-computer'(c) {
+    needWin(c, 'Restart-Computer');
+    const a = parseArgs(c.toks, ['force', 'whatif']);
+    if (a.switches.has('whatif')) return [`What if: Performing the operation "Enable the Local shutdown access rights and restart the computer." on target "${c.sh.host}".`];
+    const sink: Out = { lines: [], events: [] };
+    WINHOOKS.exe.shutdown?.(c.sh, ['/r', '/t', '0'], sink);
+    c.o.lines.push(...sink.lines.filter((l) => l.cls === 'info' || l.cls === 'err'));
+    c.o.events.push(...sink.events, { type: 'command', name: 'ps:restart-computer', args: [], ok: true });
+    return [];
+  },
+
+  'get-tpm'(c) {
+    needWin(c, 'Get-Tpm');
+    const t = maintOs(c)?.maint?.tpm ?? { present: true, ready: true, spec: '2.0', maker: 'INTC' };
+    c.o.events.push({ type: 'command', name: 'ps:tpm', args: [String(t.present), String(t.ready)], ok: true });
+    return [obj({ TpmPresent: t.present, TpmReady: t.present && t.ready, TpmEnabled: t.present, TpmActivated: t.present, TpmOwned: t.present && t.ready, RestartPending: false, ManufacturerId: t.present ? 1229870147 : 0, ManufacturerIdTxt: t.present ? t.maker : '', ManufacturerVersion: t.present ? '600.18.0.0' : '', ManagedAuthLevel: 'Full', OwnerClearDisabled: false, AutoProvisioning: 'Enabled', LockedOut: false, LockoutHealTime: '10 minutes', LockoutCount: 0, LockoutMax: 31, SelfTest: '' }, undefined, { list: true })];
+  },
+
+  'confirm-securebootuefi'(c) {
+    needWin(c, 'Confirm-SecureBootUEFI');
+    const m = maintOs(c)?.maint;
+    if ((m?.firmware ?? 'UEFI') === 'BIOS') {
+      c.o.events.push({ type: 'command', name: 'ps:secureboot', args: ['bios'], ok: false });
+      throw new PsError('Confirm-SecureBootUEFI : Cmdlet non supportato su questa piattaforma: 0xC0000002. (Il PC si avvia in modalità BIOS legacy, non UEFI: Secure Boot non esiste.)');
+    }
+    const on = m?.secureBoot ?? true;
+    c.o.events.push({ type: 'command', name: 'ps:secureboot', args: [on ? 'true' : 'false'], ok: true });
+    return [on ? 'True' : 'False'];
+  },
+
+  'get-disk'(c) {
+    needWin(c, 'Get-Disk');
+    const os = maintOs(c);
+    if (!os) return [];
+    const rows = disksOfOs(os).map((d) => obj({ Number: d.n, FriendlyName: d.name, HealthStatus: d.health ?? 'Healthy', OperationalStatus: 'Online', Size: `${d.sizeGb} GB`, PartitionStyle: d.style, BusType: d.bus }, ['Number', 'FriendlyName', 'HealthStatus', 'OperationalStatus', 'Size', 'PartitionStyle']));
+    c.o.events.push({ type: 'command', name: 'ps:disk', args: rows.map((r) => String(r.PartitionStyle)), ok: true });
+    return rows;
+  },
+
+  'get-physicaldisk'(c) {
+    needWin(c, 'Get-PhysicalDisk');
+    const os = maintOs(c);
+    if (!os) return [];
+    const rows = disksOfOs(os).map((d) => obj({ DeviceId: d.n, FriendlyName: d.name, MediaType: d.media, BusType: d.bus, HealthStatus: d.health ?? 'Healthy', OperationalStatus: 'OK', Size: `${d.sizeGb} GB` }, ['DeviceId', 'FriendlyName', 'MediaType', 'BusType', 'HealthStatus', 'Size']));
+    c.o.events.push({ type: 'command', name: 'ps:physicaldisk', args: rows.map((r) => String(r.MediaType)), ok: true });
+    return rows;
+  },
+
+  'get-volume'(c) {
+    needWin(c, 'Get-Volume');
+    const os = maintOs(c);
+    if (!os) return [];
+    const a = parseArgs(c.toks, []);
+    const want = (a.named.driveletter ?? a.pos[0]?.t)?.replace(/:$/, '').toUpperCase();
+    const g = (n: number) => `${n.toFixed(1)} GB`;
+    const rows = volumesOfOs(os)
+      .filter((v) => !want || v.letter === want)
+      .map((v) => obj({ DriveLetter: v.letter, FriendlyName: v.label, FileSystemType: v.fs, DriveType: v.type, HealthStatus: 'Healthy', OperationalStatus: 'OK', SizeRemaining: g(v.freeGb), Size: g(v.sizeGb) }, ['DriveLetter', 'FriendlyName', 'FileSystemType', 'DriveType', 'HealthStatus', 'SizeRemaining', 'Size']));
+    if (want && !rows.length) throw new PsError(`Get-Volume: No MSFT_Volume objects found with property 'DriveLetter' equal to '${want}'.`);
+    c.o.events.push({ type: 'command', name: 'ps:volume', args: [want ?? '', String(rows.length)], ok: true });
+    return rows;
+  },
+
+  'optimize-volume'(c) {
+    needWin(c, 'Optimize-Volume');
+    const os = maintOs(c);
+    const a = parseArgs(c.toks, ['retrim', 'defrag', 'analyze', 'verbose']);
+    const L = (a.named.driveletter ?? a.pos[0]?.t ?? '').replace(/:$/, '').toUpperCase();
+    if (!os || !L) throw new PsError('Optimize-Volume: indica l\'unità, es. Optimize-Volume -DriveLetter C');
+    const v = volumesOfOs(os).find((x) => x.letter === L);
+    if (!v) throw new PsError(`Optimize-Volume: No MSFT_Volume objects found with property 'DriveLetter' equal to '${L}'.`);
+    const d = disksOfOs(os).find((x) => x.n === v.disk);
+    const ssd = d?.media !== 'HDD';
+    const m = (os.maint ??= {});
+    const frag = (m.frag ??= {});
+    const lines: string[] = [];
+    const what = a.switches.has('retrim') ? 'retrim' : a.switches.has('defrag') ? 'defrag' : a.switches.has('analyze') ? 'analyze' : ssd ? 'retrim' : 'defrag';
+    if (what === 'retrim' && !ssd) {
+      c.o.events.push({ type: 'command', name: 'ps:optimize', args: [L, 'retrim-hdd'], ok: false });
+      throw new PsError(`Optimize-Volume : The volume optimization operation requested is not supported by the hardware backing the volume. (L'unità ${L}: sta su un disco meccanico: il TRIM serve solo agli SSD. Per un HDD si usa -Defrag.)`);
+    }
+    lines.push(`VERBOSE: Invoking ${what === 'retrim' ? 'retrim' : what === 'defrag' ? 'defragmentation' : 'analysis'} on ${v.label} (${L}:)...`);
+    if (what === 'analyze') {
+      lines.push(`VERBOSE: Current fragmentation: ${frag[L] ?? 0}%`);
+      lines.push(ssd ? 'VERBOSE: Il volume è su un SSD: la frammentazione non rallenta niente, si fa solo il retrim.' : (frag[L] ?? 0) > 10 ? 'VERBOSE: You should defragment this volume.' : 'VERBOSE: You do not need to defragment this volume.');
+    } else if (what === 'retrim') {
+      lines.push('VERBOSE: Retrim:  100% complete.');
+      lines.push(`VERBOSE: Spazio libero comunicato all'SSD: ${v.freeGb.toFixed(1)} GB. Il disco sa quali blocchi può ripulire in anticipo.`);
+    } else {
+      lines.push(`VERBOSE: Pre-Optimization Report: frammentazione ${frag[L] ?? 0}%`);
+      lines.push('VERBOSE: Defragmentation:  100% complete.');
+      lines.push('VERBOSE: Post Defragmentation Report: frammentazione 0%');
+      if (ssd) c.o.lines.push({ text: 'Su un SSD la deframmentazione non serve: i blocchi si leggono tutti alla stessa velocità, e ogni scrittura in più consuma il disco. Per gli SSD si usa -ReTrim.', cls: 'info' });
+      frag[L] = 0;
+    }
+    c.o.events.push({ type: 'command', name: 'ps:optimize', args: [L, ssd && what === 'defrag' ? 'defrag-ssd' : what], ok: true });
+    return lines;
+  },
+
   'get-printer'(c) {
     const { os } = netOf(c, 'Get-Printer');
     const ports = os.lan?.printerPorts ?? {};
@@ -1495,6 +1618,9 @@ function sourceOf(k: string): string {
   if (/firewall/.test(k)) return 'NetSecurity';
   if (/printer/.test(k)) return 'PrintManagement';
   if (/pnpdevice/.test(k)) return 'PnpDevice';
+  if (/tpm/.test(k)) return 'TrustedPlatformModule';
+  if (/securebootuefi/.test(k)) return 'SecureBoot';
+  if (/(disk|volume)/.test(k)) return 'Storage';
   if (/netconnectionprofile/.test(k)) return 'NetConnection';
   if (/^(test-netconnection|get-netipconfiguration)$/.test(k)) return 'NetTCPIP';
   if (k === 'get-acl') return 'Microsoft.PowerShell.Security';
@@ -1599,6 +1725,7 @@ const CRITICAL_SVC = ['eventlog', 'windefend', 'rpcss'];
 // ---------------------------------------------------------------- dispositivi e ripristino (capitolo W5)
 
 type FixOs = { devices?: WinDevice[]; health?: WinHealth };
+const maintOs = (c: Ctx) => ((c.sh.system as WinSystem).os as WinOs | undefined) ?? null;
 function fixOf(c: Ctx): WinHealth {
   const os = (c.sh.system as WinSystem).os as FixOs | undefined;
   if (!os) return {};
@@ -1697,6 +1824,9 @@ const NICE: Record<string, string> = Object.fromEntries(
       .replace('Pnpdevice', 'PnpDevice')
       .replace('Computerrestorepoint', 'ComputerRestorePoint')
       .replace('Computerrestore', 'ComputerRestore')
+      .replace('Hotfix', 'HotFix')
+      .replace('Securebootuefi', 'SecureBootUEFI')
+      .replace('Physicaldisk', 'PhysicalDisk')
       .replace('-Item', '-Item')
       .replace('Test-Path', 'Test-Path'),
   ]),
@@ -1764,6 +1894,14 @@ const HELP: Record<string, string> = {
   'checkpoint-computer': 'crea un punto di ripristino prima di una modifica rischiosa: -Description "cosa stai per fare".',
   'enable-computerrestore': 'attiva la Protezione del sistema (i punti di ripristino) su un disco: -Drive "C:\\".',
   'restore-computer': 'riporta Windows a un punto di ripristino: programmi, driver e impostazioni tornano indietro, i documenti no.',
+  'get-hotfix': 'gli aggiornamenti di Windows installati, con il numero KB e la data: l\'ultima riga è il più recente.',
+  'restart-computer': 'riavvia il PC (come shutdown /r /t 0): gli aggiornamenti in attesa finiscono di installarsi.',
+  'get-tpm': 'il chip TPM: c\'è (TpmPresent), è pronto (TpmReady). Serve a Windows 11 e a BitLocker.',
+  'confirm-securebootuefi': 'True se Secure Boot è attivo, False se è spento; errore se il PC si avvia in modalità BIOS legacy.',
+  'get-disk': 'i dischi del PC con lo stile delle partizioni: MBR (vecchio) o GPT (quello che vuole UEFI).',
+  'get-physicaldisk': 'i dischi fisici con il tipo: SSD o HDD (MediaType) e il collegamento (BusType).',
+  'get-volume': 'le unità con la lettera, il file system, lo spazio libero (SizeRemaining) e il totale (Size).',
+  'optimize-volume': 'ottimizza un\'unità: -ReTrim per gli SSD, -Defrag per gli HDD, -Analyze per misurare la frammentazione.',
   'get-printerport': 'le porte delle stampanti, con l\'indirizzo IP.',
   'add-printerport': 'crea una porta TCP/IP verso l\'indirizzo di una stampante.',
   'set-printer': 'cambia le impostazioni di una stampante, per esempio la porta.',
@@ -1783,6 +1921,9 @@ const HELP: Record<string, string> = {
 /** Esempi di Get-Help -Examples. */
 const EXAMPLES: Record<string, [string, string][]> = {
   'get-pnpdevice': [['Get-PnpDevice -Status Error', 'Solo i dispositivi con un problema, come il triangolo giallo di Gestione dispositivi.']],
+  'get-hotfix': [['Get-HotFix | Select-Object -Last 3', 'Gli ultimi tre aggiornamenti installati.']],
+  'get-volume': [['Get-Volume -DriveLetter C', 'Solo il disco di Windows: quanto spazio resta.']],
+  'optimize-volume': [['Optimize-Volume -DriveLetter C -ReTrim -Verbose', 'Il retrim di un SSD, con il resoconto.']],
   'get-computerrestorepoint': [['Get-ComputerRestorePoint', 'I punti di ripristino, dal più vecchio: il numero serve a Restore-Computer.']],
   'checkpoint-computer': [['Checkpoint-Computer -Description "Prima del driver nuovo"', 'Un punto di ripristino prima di una modifica rischiosa.']],
   'restore-computer': [['Restore-Computer -RestorePoint 12', 'Torna al punto 12. Windows si riavvia.']],
@@ -1844,7 +1985,7 @@ const EXAMPLES: Record<string, [string, string][]> = {
 const ALIAS_OF = (k: string) => Object.entries(ALIAS).filter(([, v]) => v === k).map(([a]) => a);
 
 /** I parametri che non vogliono un valore (per la sintassi di Get-Help). */
-const SWITCHES = new Set(['Recurse', 'Force', 'File', 'Directory', 'SimpleMatch', 'CaseSensitive', 'NotMatch', 'Unique', 'Descending', 'NoElement', 'Sum', 'Average', 'Maximum', 'Minimum', 'Line', 'AutoSize', 'WhatIf', 'Examples', 'Append', 'PassThru', 'NoTypeInformation', 'Quiet', 'TraceRoute', 'ResetServerAddresses', 'PresentOnly', 'Confirm']);
+const SWITCHES = new Set(['Recurse', 'Force', 'File', 'Directory', 'SimpleMatch', 'CaseSensitive', 'NotMatch', 'Unique', 'Descending', 'NoElement', 'Sum', 'Average', 'Maximum', 'Minimum', 'Line', 'AutoSize', 'WhatIf', 'Examples', 'Append', 'PassThru', 'NoTypeInformation', 'Quiet', 'TraceRoute', 'ResetServerAddresses', 'PresentOnly', 'Confirm', 'ReTrim', 'Defrag', 'Analyze', 'Verbose']);
 
 const ALIAS: Record<string, string> = {
   ls: 'get-childitem',
@@ -2037,6 +2178,14 @@ const PARAMS: Record<string, string[]> = {
   'checkpoint-computer': ['Description', 'RestorePointType'],
   'enable-computerrestore': ['Drive'],
   'restore-computer': ['RestorePoint', 'Confirm'],
+  'get-hotfix': ['Id'],
+  'restart-computer': ['Force', 'WhatIf'],
+  'get-tpm': [],
+  'confirm-securebootuefi': [],
+  'get-disk': [],
+  'get-physicaldisk': [],
+  'get-volume': ['DriveLetter'],
+  'optimize-volume': ['DriveLetter', 'ReTrim', 'Defrag', 'Analyze', 'Verbose'],
   'enter-pssession': ['ComputerName'],
   'set-location': ['Path'],
   'get-help': ['Name', 'Examples'],
@@ -2106,6 +2255,7 @@ function paramValues(sh: Shell, cmdlet: string, param: string): string[] {
   if (p === 'name' && /-service$/.test(cmdlet)) return w.services.map((x) => x.Name);
   if (p === 'startuptype') return ['Automatic', 'Disabled', 'Manual'];
   if (p === 'itemtype') return ['Directory', 'File'];
+  if (p === 'driveletter') return ['C', 'D', 'E'];
   if (p === 'name' && /localuser$/.test(cmdlet)) return w.users.map((x) => x.Name);
   if (p === 'member' || p === 'accountname') return w.users.map((x) => x.Name);
   if (p === 'accessright') return ['Change', 'Full', 'Read'];
