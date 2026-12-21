@@ -6,6 +6,7 @@ import type { Shell } from '../engine/shell';
 import type { ShellEvent } from '../engine/types';
 import type { WinSystem } from '../engine/pwsh';
 import { aclOf } from '../engine/winacl';
+import { isApipa, type LanInfo } from '../engine/winnet';
 import type { Ctx, Gen, Rng } from './drills';
 
 const FIRST = ['anna', 'bruno', 'carla', 'dario', 'elena', 'fabio', 'gina', 'irene', 'luca', 'marta', 'nico', 'olga', 'paolo', 'rita', 'sara', 'vera'];
@@ -646,7 +647,220 @@ export const GW3: Gen[] = [
   },
 ];
 
+// ---------------------------------------------------------------- W4 · la rete vista dal supporto
+
+const WEB = {
+  'portale.fornitori.nc': { ip: '31.14.22.8', ms: 18, internet: true, ports: [443], hops: ['10.64.0.1', '172.16.20.9', '31.14.0.1'] },
+  'catasto.nc': { ip: '41.22.10.5', ms: 22, internet: true, ports: [443], hops: ['10.64.0.1', '172.16.20.9', '41.22.0.1'] },
+};
+
+/** Un PC a caso con la sua piccola rete: router, siti su Internet e quello che serve alla sfida. */
+function lanPc(c: Ctx, hosts: LanInfo['hosts'] = {}, extra: Partial<LanInfo> = {}) {
+  const spec = randomPc(c.r);
+  const ad = spec.os.adapters[0];
+  const gw = ad.gw!;
+  const lan: LanInfo = {
+    hosts: { router: { ip: gw, ms: 1, ports: [80] }, ...WEB, ...hosts },
+    dnsUp: [gw],
+    dhcp: { ip: ad.ipv4!, mask: '255.255.255.0', gw, dns: [gw], server: gw },
+    profile: 'Private',
+    networkName: 'Rete',
+    ...extra,
+  };
+  spec.os.lan = lan;
+  const base = gw.replace(/\.1$/, '.');
+  return { spec, ad, gw, base, lan };
+}
+const osOfSh = (sh: Shell) => winSys(sh)?.os as WinOs | undefined;
+const PRINTERS = ['Stampante segreteria', 'Laser ufficio', 'Stampante cassa', 'Multifunzione sala'];
+const SHARES = ['Documenti', 'Pratiche', 'Archivio', 'Scansioni'];
+
+export const GW4: Gen[] = [
+  {
+    id: 'w-apipa',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const p = lanPc(c);
+      const want = p.ad.ipv4!;
+      p.ad.ipv4 = `169.254.${c.r.int(2, 250)}.${c.r.int(2, 250)}`;
+      p.ad.mask = '255.255.0.0';
+      p.ad.gw = undefined;
+      p.ad.dns = [];
+      const told = c.lv === 1;
+      return {
+        title: 'Senza indirizzo',
+        prompt: told
+          ? `Stanotte è mancata la corrente e il PC si è acceso prima del router: ha un indirizzo **169.254**, quindi il DHCP non gli ha risposto. Ora il router è acceso. Fai chiedere al PC un indirizzo nuovo.`
+          : `"Non va niente, né internet né la stampante." Guarda che indirizzo ha il PC e, se serve, fagliene chiedere uno nuovo al server DHCP.`,
+        hints: ['ipconfig mostra l\'indirizzo. Se comincia con 169.254, il DHCP non ha risposto.', 'ipconfig /release e poi ipconfig /renew'],
+        state: (sh: Shell) => {
+          const a = osOfSh(sh)?.adapters[0];
+          return !!a?.ipv4 && !isApipa(a.ipv4) && a.ipv4 === want;
+        },
+        solve: ['ipconfig', 'ipconfig /release', 'ipconfig /renew'],
+        pc: pcOf(p.spec),
+        console: 'cmd',
+      };
+    },
+  },
+  {
+    id: 'w-dns-manuale',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const p = lanPc(c);
+      const dead = `${p.base}${c.r.int(200, 254)}`;
+      p.ad.dns = [dead];
+      p.ad.dnsManual = true;
+      const fix = c.lv > 1 && c.r.next() < 0.6;
+      return fix
+        ? {
+            title: 'Il DNS scritto a mano',
+            prompt: `Il PC raggiunge gli indirizzi numerici ma non apre nessun sito per nome. Qualcuno anni fa gli ha scritto a mano un DNS che non esiste più. Riporta il DNS **in automatico**, come sugli altri PC.`,
+            hints: ['Get-DnsClientServerAddress mostra il DNS; il cmdlet con il verbo Set lo cambia.', 'Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses'],
+            state: (sh: Shell) => {
+              const a = osOfSh(sh)?.adapters[0];
+              return !!a && !a.dnsManual && a.dns[0] === p.gw;
+            },
+            solve: ['Get-DnsClientServerAddress', 'Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses'],
+            pc: pcOf(p.spec),
+            console: 'ps',
+          }
+        : {
+            title: 'A chi chiede i nomi',
+            prompt: `I siti non si aprono per nome. Prima di cambiare qualcosa, scopri **a quale server DNS** chiede i nomi questo PC. Invia l'indirizzo con \`flag\`.`,
+            hints: ['Il cmdlet ha DnsClient e ServerAddress nel nome.', 'Get-DnsClientServerAddress'],
+            answer: [dead],
+            solve: ['Get-DnsClientServerAddress'],
+            pc: pcOf(p.spec),
+            console: 'ps',
+          };
+    },
+  },
+  {
+    id: 'w-profilo',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const p = lanPc(c, {}, { profile: 'Public', networkName: `Rete ${c.r.int(2, 5)}`, firewall: { Domain: true, Private: true, Public: true } });
+      p.lan.hosts[`pc-${c.r.pick(FIRST)}`] = { ip: `${p.base}${c.r.int(30, 90)}`, ms: 1, ports: [445] };
+      const ask = c.lv > 1 && c.r.next() < 0.4;
+      return ask
+        ? {
+            title: 'Che rete crede di essere',
+            prompt: `Dopo un aggiornamento il PC non vede più le cartelle dei colleghi. Controlla **che profilo** ha la rete (Private o Public) e invialo con \`flag\`.`,
+            hints: ['Il cmdlet ha ConnectionProfile nel nome.', 'Get-NetConnectionProfile'],
+            answer: ['public'],
+            solve: ['Get-NetConnectionProfile'],
+            pc: pcOf(p.spec),
+            console: 'ps',
+          }
+        : {
+            title: 'Rete di casa, non del bar',
+            prompt: `Il PC è nella rete dell'ufficio, ma Windows la tratta come una rete **pubblica**: nasconde il PC e non vede le condivisioni. Imposta il profilo giusto, **senza** spegnere il firewall.`,
+            hints: ['Get-NetConnectionProfile mostra il profilo; il verbo Set lo cambia con -NetworkCategory.', 'Set-NetConnectionProfile -InterfaceAlias Ethernet -NetworkCategory Private'],
+            state: (sh: Shell) => {
+              const os = osOfSh(sh);
+              const fw = os?.lan?.firewall;
+              return os?.lan?.profile === 'Private' && (!fw || Object.values(fw).every(Boolean));
+            },
+            solve: ['Get-NetConnectionProfile', 'Set-NetConnectionProfile -InterfaceAlias Ethernet -NetworkCategory Private'],
+            pc: pcOf(p.spec),
+            console: 'ps',
+          };
+    },
+  },
+  {
+    id: 'w-porta',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const svc = c.r.pick([
+        ['gestionale', 1433, 'il database del gestionale'],
+        ['licenze', 27000, 'il server delle licenze'],
+        ['intranet', 443, 'la intranet dell\'ufficio'],
+        ['nas', 445, 'le cartelle condivise del NAS'],
+      ] as const);
+      const open = c.r.next() < 0.5;
+      const ports = [80, 3389, ...(open ? [svc[1]] : [])];
+      const name = `srv-${svc[0]}`;
+      const p = lanPc(c, {});
+      p.lan.hosts[name] = { ip: `${p.base}${c.r.int(2, 19)}`, ms: 1, ports };
+      return {
+        title: 'La porta giusta',
+        prompt: `Il programma dice che ${svc[2]} non risponde. Il server **${name}** ascolta sulla porta **${svc[1]}**. La porta risponde dal PC del cliente? Invia **True** o **False** con \`flag\`.`,
+        hints: ['Il ping non basta: prova la porta con Test-NetConnection e -Port.', `Test-NetConnection ${name} -Port ${svc[1]}`],
+        answer: [open ? 'true' : 'false'],
+        solve: [`Test-NetConnection ${name} -Port ${svc[1]}`],
+        pc: pcOf(p.spec),
+        console: 'ps',
+      };
+    },
+  },
+  {
+    id: 'w-unita',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const share = c.r.pick(SHARES);
+      const oldNas = c.r.pick(['NAS-VECCHIO', 'SERVER2019', 'FILESERVER']);
+      const newNas = c.r.pick(['NAS-UFFICIO', 'NAS-NUOVO', 'ARCHIVIO-NAS']);
+      const letter = c.r.pick(['Z:', 'S:', 'P:']);
+      const p = lanPc(c, {}, { drives: [{ letter, remote: `\\\\${oldNas}\\${share}` }] });
+      p.lan.hosts[newNas.toLowerCase()] = { ip: `${p.base}${c.r.int(20, 29)}`, ms: 1, ports: [445], shares: [share, 'Scansioni'] };
+      const target = `\\\\${newNas}\\${share}`;
+      return {
+        title: 'L\'unità con la X rossa',
+        prompt: c.lv === 1
+          ? `L'unità **${letter}** punta ancora al server **${oldNas}**, dismesso la settimana scorsa. Le stesse cartelle ora stanno su **${newNas}**, condivisione **${share}**. Ricollega ${letter} al server nuovo, con la stessa lettera.`
+          : `"La ${letter} ha la X rossa." I dati sono stati spostati sul server **${newNas}**, nella condivisione con lo stesso nome di prima. Guarda a cosa punta ${letter} e ricollegala al server nuovo, con la stessa lettera.`,
+        hints: ['net use mostra le unità. Prima si cancella quella vecchia con /delete, poi si ricollega.', `net use ${letter} /delete e poi net use ${letter} ${target}`],
+        state: (sh: Shell) => osOfSh(sh)?.lan?.drives?.find((d) => d.letter === letter)?.remote.toLowerCase() === target.toLowerCase(),
+        solve: ['net use', `net use ${letter} /delete`, `net use ${letter} ${target} /persistent:yes`],
+        pc: pcOf(p.spec),
+        console: 'cmd',
+      };
+    },
+  },
+  {
+    id: 'w-stampante',
+    dirName: 'pc',
+    make: (c: Ctx) => {
+      const pname = c.r.pick(PRINTERS);
+      const host = `stampante-${c.r.pick(['sala', 'ufficio', 'cassa', 'piano1'])}`;
+      const p = lanPc(c);
+      const oldIp = `${p.base}${c.r.int(40, 59)}`;
+      const newIp = `${p.base}${c.r.int(60, 79)}`;
+      p.lan.hosts[host] = { ip: newIp, ms: 2, ports: [9100, 80] };
+      p.lan.printers = [
+        { Name: pname, DriverName: 'HP LaserJet Pro M404-M405 PCL 6', PortName: `IP_${oldIp}`, Shared: false },
+        { Name: 'Microsoft Print to PDF', DriverName: 'Microsoft Print To PDF', PortName: 'PORTPROMPT:', Shared: false },
+      ];
+      p.lan.printerPorts = { [`IP_${oldIp}`]: oldIp };
+      const told = c.lv === 1;
+      const solve = ['Get-Printer', ...(told ? [] : [`Resolve-DnsName ${host}`]), `Add-PrinterPort -Name IP_${newIp} -PrinterHostAddress ${newIp}`, `Set-Printer -Name "${pname}" -PortName IP_${newIp}`];
+      return {
+        title: 'La stampante Offline',
+        prompt: told
+          ? `La stampante **${pname}** risulta Offline: dopo un guasto del router ha preso l'indirizzo **${newIp}**. Crea una porta verso il nuovo indirizzo e assegnala alla stampante.`
+          : `La stampante **${pname}** risulta Offline, ma è accesa e il suo display mostra il nome **${host}**. Trova il suo indirizzo attuale chiedendolo al DNS, poi crea una porta verso quell'indirizzo e assegnala alla stampante.`,
+        hints: ['Get-Printer e Get-PrinterPort mostrano la porta vecchia. Resolve-DnsName trova l\'indirizzo nuovo.', `Add-PrinterPort -Name IP_${newIp} -PrinterHostAddress ${newIp}, poi Set-Printer -Name "${pname}" -PortName IP_${newIp}`],
+        state: (sh: Shell) => {
+          const lan = osOfSh(sh)?.lan;
+          const pr = lan?.printers?.find((x) => x.Name === pname);
+          return !!pr && lan?.printerPorts?.[pr.PortName] === newIp;
+        },
+        solve,
+        pc: pcOf(p.spec),
+        console: 'ps',
+      };
+    },
+  },
+];
+
 export const STORIES_WIN: Record<string, string[]> = {
+  'w-apipa': [`@teo: Un indirizzo che comincia con 169.254 è il PC che dice "ho chiesto, nessuno mi ha risposto". Fallo chiedere di nuovo.`, `@ilse: Dopo un blackout succede sempre: i PC si accendono prima del router. Non serve riavviare tutto.`],
+  'w-dns-manuale': [`@ilse: Se i numeri funzionano e i nomi no, il colpevole è il DNS. Guarda chi l'ha scritto a mano.`, `@teo: Un DNS scritto a mano anni fa è una bomba a orologeria: funziona finché quel server esiste.`],
+  'w-profilo': [`@teo: Rete pubblica in ufficio vuol dire PC invisibile ai colleghi. Il firewall non si spegne: si sceglie il profilo giusto.`, `@ilse: Gli aggiornamenti a volte azzerano il profilo di rete. Controlla prima di toccare altro.`],
+  'w-porta': [`@ilse: Il ping dice se il server è acceso. La porta dice se il servizio risponde. Sono due domande diverse.`, `@teo: "Il server è giù" lo dice l'utente. Tu porta una prova: True o False.`],
+  'w-unita': [`@teo: Server nuovo, unità vecchie. La X rossa non è un guasto: è un indirizzo che non esiste più.`, `@ilse: Stessa lettera, server nuovo: così gli utenti non devono cambiare abitudini.`],
+  'w-stampante': [`@teo: "La stampante non va" e la stampante è accesa. Ha cambiato indirizzo: il PC bussa alla porta sbagliata.`, `@ilse: Dopo, chiedi una prenotazione DHCP per la stampante. Altrimenti ci rivediamo al prossimo guasto.`],
   'w-edizione': [`@teo: Prima domanda di ogni ticket: che Windows è? Metà delle soluzioni che trovi in giro valgono solo per un'edizione.`, `@ilse: Il cliente dice "ho il Windows normale". Non esiste il Windows normale. Controlla.`],
   'w-ram': [`@teo: Il gestionale nuovo ha dei requisiti. Prima di installarlo, guardiamo se il PC li ha.`, `@ilse: Mi serve la scheda del PC per l'inventario. Senza aprire il case, grazie.`],
   'w-ip': [`@teo: Il collega deve collegarsi in remoto e non trova il PC. Dagli l'indirizzo.`, `@ilse: Prima di dire "la rete non va", guarda che indirizzo ha preso il PC.`],

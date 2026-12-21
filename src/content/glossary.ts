@@ -390,4 +390,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'ereditarietà', aliases: ['ereditato', 'ereditati', 'ereditata'], def: 'Il meccanismo per cui i permessi di una cartella passano da soli ai file e alle sottocartelle che contiene. In icacls si riconosce dal segno (I).' },
   { term: 'condivisione', aliases: ['cartella condivisa', 'cartelle condivise', 'condivisioni'], def: 'Una cartella che un PC mette a disposizione degli altri computer della rete, con il protocollo SMB. Si apre con un indirizzo come \\\\PC\\Nome.' },
   { term: 'Everyone', exact: true, def: 'Il gruppo speciale di Windows che comprende tutti gli account. Sui permessi di cartelle e condivisioni di dati non dovrebbe mai comparire.' },
+  { term: 'APIPA', exact: true, aliases: ['169.254'], def: 'L\'indirizzo 169.254.x.x che Windows si dà da solo quando nessun server DHCP risponde. Con quell\'indirizzo il PC non raggiunge né il router né Internet.' },
+  { term: 'NAS', exact: true, def: 'Network Attached Storage: un piccolo computer pieno di dischi, collegato alla rete, che fa da archivio condiviso per l\'ufficio.' },
+  { term: 'profilo di rete', aliases: ['profilo della rete'], def: 'Il tipo che Windows assegna a una rete: Public (luoghi pubblici, il PC si nasconde), Private (casa o ufficio di fiducia) o Domain (rete aziendale). Il firewall applica regole diverse per ognuno.' },
+  { term: 'unità di rete', aliases: ['unità di rete collegata'], def: 'Una lettera, come Z:, che punta a una cartella condivisa su un altro computer (\\\\SERVER\\Cartella). Per l\'utente sembra un disco in più.' },
+  { term: 'cache DNS', def: 'La memoria in cui Windows tiene per un po\' le risposte del DNS, per non chiedere ogni volta. Si svuota con ipconfig /flushdns.' },
+  { term: 'prenotazione DHCP', aliases: ['prenotazione'], def: 'Un\'impostazione del server DHCP che dà sempre lo stesso indirizzo a uno stesso apparecchio, riconosciuto dal suo indirizzo fisico (MAC). Si usa per stampanti e server.' },
 ];

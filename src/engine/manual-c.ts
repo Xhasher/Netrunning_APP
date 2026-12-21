@@ -334,6 +334,11 @@ doc('nslookup', {
   short: 'chiede al DNS l\'indirizzo di un nome',
   description: ['Chiede al DNS l\'indirizzo IP di un nome. Versione più semplice di dig.'],
   examples: [['nslookup jukebox.lan', 'l\'IP del jukebox'], ['nslookup neonottica.nc', 'un nome pubblico']],
+  notes: [
+    'Esiste uguale anche su Windows, nel prompt dei comandi e in PowerShell. Le prime due righe sono il server DNS interrogato, poi arrivano il nome e il suo indirizzo.',
+    'Un "Timeout della richiesta DNS" vuol dire che il server non ha risposto: è sbagliato, spento o irraggiungibile. "Non-existent domain" vuol dire che il server ha risposto, ma quel nome non esiste.',
+    'Con un secondo argomento si sceglie il server da interrogare: utile per capire se il problema è il DNS del PC o il nome.',
+  ],
   see: ['dig', 'whois'],
 });
 
@@ -767,6 +772,7 @@ doc('pwsh', {
     'File e cartelle: New-Item -ItemType Directory, Copy-Item e Move-Item con -Destination (-Recurse per le cartelle piene), Rename-Item, Remove-Item (niente Cestino!), Test-Path. Con -WhatIf ogni cmdlet che cambia qualcosa mostra cosa farebbe senza farlo.',
     'Account e gruppi: Get-LocalUser, Enable-LocalUser, Disable-LocalUser, New-LocalUser (la password la chiede la console), Remove-LocalUser, Get-LocalGroup, Get-LocalGroupMember -Group Administrators, Add-LocalGroupMember e Remove-LocalGroupMember -Group X -Member Y. Permessi: Get-Acl PERCORSO | Format-List.',
     'Condivisioni: Get-SmbShare, Get-SmbShareAccess -Name X, Grant-SmbShareAccess -Name X -AccountName Y -AccessRight Read|Change|Full -Force, Revoke-SmbShareAccess -Name X -AccountName Y -Force.',
+    'Rete: Test-Connection, Test-NetConnection NOME -Port N (alias tnc), Resolve-DnsName, Get-NetIPConfiguration, Get-DnsClientServerAddress, Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses, Clear-DnsClientCache, Get-NetConnectionProfile e Set-NetConnectionProfile -NetworkCategory Private, Get-NetFirewallProfile, Set-NetFirewallProfile. Stampanti: Get-Printer, Get-PrinterPort, Add-PrinterPort -Name -PrinterHostAddress, Set-Printer -Name -PortName.',
     'Supporto: Get-ComputerInfo -Property WindowsProductName,OsBuildNumber; Get-Service, Start-Service, Stop-Service, Restart-Service, Set-Service -StartupType Automatic|Manual|Disabled; Export-Csv e Out-File per salvare un report da allegare al ticket.',
   ],
   options: [['-c COMANDI', 'esegue una riga di PowerShell e torna a bash']],

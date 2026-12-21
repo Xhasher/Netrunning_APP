@@ -186,10 +186,11 @@ doc('net', {
   win: true,
   cat: WIN,
   short: 'account, gruppi e condivisioni del PC (Windows)',
-  synopsis: 'net user [NOME [/active:no|yes] [/add] [/delete]]  ·  net localgroup [GRUPPO [NOME /add|/delete]]  ·  net share [NOME]',
+  synopsis: 'net user [NOME [/active:no|yes] [/add] [/delete]]  ·  net localgroup [GRUPPO [NOME /add|/delete]]  ·  net share [NOME]  ·  net use [Z: [\\\\SERVER\\Cartella] [/delete] [/persistent:yes]]',
   description: [
     'Un comando antico, che funziona su tutte le edizioni di Windows, anche le Home. "net user" elenca gli account locali; con un nome mostra la scheda: se è attivo, quando è cambiata la password, l\'ultimo accesso e i gruppi.',
     '"net localgroup" elenca i gruppi, o i membri di un gruppo, e con /add o /delete aggiunge e toglie qualcuno. "net share" elenca le cartelle condivise in rete, comprese quelle nascoste che finiscono con $.',
+    '"net use" elenca le unità di rete con il loro stato; "net use Z: \\\\SERVER\\Cartella" collega una lettera a una cartella condivisa, "net use Z: /delete" la scollega.',
   ],
   options: [
     ['/active:no', 'disattiva l\'account senza cancellarlo (/active:yes lo riattiva)'],
@@ -203,6 +204,7 @@ doc('net', {
     ['net user Guest /active:no', 'disattiva l\'account ospite'],
     ['net localgroup Administrators', 'chi è amministratore'],
     ['net share', 'le cartelle condivise in rete'],
+    ['net use', 'le unità di rete collegate, con lo stato'],
   ],
   notes: [
     'Mai scrivere la password nel comando (net user mario Segreta1 /add): resta nella cronologia. Con * la chiede senza mostrarla.',
@@ -239,6 +241,20 @@ doc('icacls', {
     'In PowerShell le parentesi hanno un significato loro: scrivi il permesso tra virgolette, "Segreteria:(OI)(CI)M". Nel prompt classico non serve.',
   ],
   see: ['net', 'pwsh'],
+});
+
+doc('tracert', {
+  win: true,
+  cat: WIN,
+  short: 'i router attraversati fino a una destinazione (Windows)',
+  synopsis: 'tracert destinazione',
+  description: [
+    'Mostra, una riga per volta, i router che i pacchetti attraversano per arrivare a un indirizzo, con i tempi di risposta. Il primo è il gateway dell\'ufficio, poi vengono quelli del provider.',
+    'Se il percorso si ferma, le righe successive mostrano asterischi e "Richiesta scaduta": il guasto è dopo l\'ultimo router che ha risposto. È l\'equivalente di traceroute su Linux.',
+  ],
+  examples: [['tracert 192.168.40.1', 'il percorso fino al router del banco']],
+  notes: ['Alcuni router non rispondono a tracert ma fanno passare il traffico: un asterisco isolato in mezzo al percorso non è per forza un guasto.'],
+  see: ['ping', 'nslookup'],
 });
 
 // i nomi delle console portano alla stessa scheda

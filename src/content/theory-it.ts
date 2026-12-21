@@ -183,4 +183,65 @@ Un nome che finisce con **$** indica una condivisione **nascosta**: non compare 
       'Il $ nasconde la condivisione dall\'elenco, non la protegge.',
     ],
   },
+  chW4: {
+    epigraph: 'Il cliente dice "Internet non va". Il tecnico non ci crede e non lo smentisce: chiede al PC, un passo alla volta, dal cavo fino al sito. La risposta è sempre in uno di quei passi.',
+    sections: [
+      {
+        title: 'Il metodo e il DHCP',
+        text: `Un guasto di rete si cerca **dal vicino al lontano**: il PC ha un indirizzo valido? Raggiunge il **gateway**, il router dell'ufficio? Raggiunge Internet con un indirizzo numerico? Riesce a trasformare i nomi in indirizzi? Si passa al controllo successivo solo se quello prima funziona.
+
+L'indirizzo lo assegna il **DHCP**, di solito sul router, insieme a subnet mask, gateway e server DNS. Se nessun DHCP risponde, Windows si dà da solo un indirizzo **169.254** (APIPA), senza gateway: con quello il PC non raggiunge niente. Le cause tipiche sono il router spento o in riavvio, un cavo staccato, una presa non collegata.
+
+\`ipconfig\` mostra la configurazione, \`ipconfig /all\` anche DHCP, DNS e indirizzo fisico. \`ipconfig /release\` restituisce l'indirizzo e \`ipconfig /renew\` ne chiede uno nuovo: da remoto si usa solo /renew, perché /release ti scollega. \`ping\` dice se un indirizzo risponde, in quanti millisecondi e con quanti pacchetti persi.`,
+        street: "Al Panificio Gallo il PC della cassa si era acceso mentre il router ripartiva dopo un blackout. Si era dato un 169.254 e da allora non chiedeva più. Due comandi, trenta secondi: Teo dice che è il ticket più bello che esista.",
+        real: "L'indirizzo APIPA è descritto nello standard RFC 3927. Nell'esame CompTIA A+ è tra le domande più frequenti: un indirizzo 169.254 indica sempre un problema di DHCP.",
+      },
+      {
+        title: 'Nomi, DNS e tracert',
+        text: `Il **DNS** è la rubrica della rete: trasforma un nome, come catasto.nc, nell'indirizzo IP del computer. Se \`ping 1.1.1.1\` risponde ma \`ping catasto.nc\` dice "impossibile trovare l'host", la strada funziona: è la rubrica che non va.
+
+\`nslookup NOME\` chiede un nome al DNS e dice quale server ha interrogato. Un timeout vuol dire che il server non risponde. I server DNS si leggono con \`ipconfig /all\` o \`Get-DnsClientServerAddress\`. Di solito li assegna il DHCP; scritti a mano vincono su quelli automatici e non seguono i cambiamenti. \`Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses\` torna a quelli del DHCP.
+
+Windows tiene una **cache DNS**: dopo una correzione si svuota con \`ipconfig /flushdns\` o \`Clear-DnsClientCache\`. \`tracert\` mostra i router attraversati fino alla destinazione, uno per riga: gli asterischi dicono dove il percorso si ferma.`,
+        street: "All'Agenzia Riva un tecnico di passaggio aveva scritto a mano il DNS del vecchio server, anni prima. Il server è stato spento in estate, e da allora il titolare apriva i siti solo dal telefono. Nessuno aveva pensato di guardare la rubrica.",
+        real: "Negli uffici il DNS del router o del server conosce anche i nomi interni (stampanti, NAS, server). Mettere un DNS pubblico su un PC aziendale fa funzionare Internet, ma rompe tutto il resto: è uno degli errori più comuni del primo livello.",
+      },
+      {
+        title: 'Profilo di rete, firewall e porte',
+        text: `Windows assegna a ogni rete un **profilo**: **Public** (bar, albergo, aeroporto), dove il PC si nasconde e non condivide niente; **Private** (casa, piccolo ufficio), dove si fa trovare e può condividere; **Domain**, che sceglie da solo nelle reti aziendali. \`Get-NetConnectionProfile\` lo mostra, \`Set-NetConnectionProfile -NetworkCategory Private\` lo cambia.
+
+Il **firewall** di Windows filtra le connessioni in entrata, con regole diverse per ogni profilo. \`Get-NetFirewallProfile\` mostra se è attivo. Non si spegne mai per risolvere un problema: si corregge la causa, per esempio un profilo sbagliato.
+
+Una **porta** indica il programma dentro un computer: 443 il web, 445 la condivisione di file, 3389 il desktop remoto. Il ping dice solo se il computer risponde. \`Test-NetConnection NOME -Port N\` prova anche la porta: **PingSucceeded** vero e **TcpTestSucceeded** falso vuol dire computer acceso ma servizio fermo, o bloccato sul server.`,
+        street: "Allo Studio Luna un aggiornamento ha fatto vedere a Windows la rete dell'ufficio come \"Rete 2\", nuova e quindi pubblica. Il collega prima di Ilse aveva proposto di spegnere il firewall. Ilse ha cambiato una parola sola: Private.",
+        real: "Le linee guida di sicurezza per Windows chiedono il firewall attivo su tutti i profili, e le reti non controllate sempre su Public. Disattivare il firewall per far funzionare una condivisione è tra le cause di diffusione dei ransomware nelle piccole reti.",
+      },
+      {
+        title: 'Unità di rete e stampanti',
+        text: `Un'**unità di rete** è una lettera, come Z:, che punta a una cartella condivisa con un percorso \`\\\\SERVER\\Cartella\`. Spesso il server è un **NAS**, un archivio di rete. \`net use\` mostra le unità e il loro stato; \`net use Z: /delete\` ne scollega una; \`net use Z: \\\\SERVER\\Cartella /persistent:yes\` la collega e la ricollega a ogni accesso.
+
+Le stampanti di rete si raggiungono con una **porta TCP/IP** verso il loro indirizzo. Se la stampante cambia indirizzo, il PC la cerca ancora al vecchio e la mostra **Offline**. \`Get-Printer\` e \`Get-PrinterPort\` mostrano stampanti, porte e indirizzi; \`Add-PrinterPort\` crea una porta nuova e \`Set-Printer -PortName\` la assegna.
+
+Per non ripetere il problema, alle stampanti si dà un indirizzo fisso con una **prenotazione DHCP**: il router riconosce la stampante dal suo indirizzo fisico (MAC) e le dà sempre lo stesso indirizzo.`,
+        street: "Allo studio Costa la stampante della sala riunioni era stata spostata di due stanze. Nuova presa, nuovo indirizzo, e quattro PC che la cercavano ancora al vecchio. Teo ha sistemato i PC e poi il router, perché non succedesse più.",
+        real: "Molte stampanti di rete mostrano il proprio indirizzo nel menu del display, o lo stampano in una pagina di configurazione. È il primo posto dove guardare quando una stampante risulta offline.",
+      },
+    ],
+    mistakes: [
+      'Cominciare dal sito o dal browser invece che dall\'indirizzo del PC.',
+      'Usare ipconfig /release in assistenza remota, e perdere la connessione.',
+      'Scrivere a mano un DNS pubblico su un PC che deve trovare i nomi interni.',
+      'Spegnere il firewall per far funzionare una condivisione.',
+      'Mettere su Private una rete che non si controlla.',
+      'Pensare che un ping riuscito voglia dire che il programma funziona.',
+    ],
+    remember: [
+      'Dal vicino al lontano: indirizzo, gateway, Internet con un numero, nomi.',
+      '169.254 = APIPA: il DHCP non ha risposto. ipconfig /renew per chiedere di nuovo.',
+      'Il numero risponde e il nome no: DNS. nslookup, ipconfig /all, ipconfig /flushdns.',
+      'Profilo Public o Private; il firewall resta acceso.',
+      'Test-NetConnection -Port: PingSucceeded è il computer, TcpTestSucceeded il programma.',
+      'net use per le unità; Get-Printer, Add-PrinterPort, Set-Printer per le stampanti.',
+    ],
+  },
 };

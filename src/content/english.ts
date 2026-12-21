@@ -208,6 +208,14 @@ export const ENGLISH: Record<string, EnTerm[]> = {
     ['not responding', 'bloccato, non risponde', 'The application is not responding and must be closed.'],
     ['end of support', 'la fine del supporto, niente più aggiornamenti', 'Windows 10 reached end of support in October 2025.'],
   ],
+  chW4: [
+    ['lease', 'il "prestito" di un indirizzo da parte del DHCP', 'The DHCP lease expires after eight hours.'],
+    ['default gateway', 'il router che porta fuori dalla rete', 'Ping the default gateway first.'],
+    ['name resolution', 'la traduzione di un nome in indirizzo', 'Name resolution failed: check the DNS server.'],
+    ['to flush', 'svuotare (la cache)', 'Flush the DNS cache after changing the server.'],
+    ['mapped drive', 'un\'unità di rete collegata a una lettera', 'The mapped drive points to an old server.'],
+    ['timed out', 'scaduto, nessuna risposta in tempo', 'The request timed out after two seconds.'],
+  ],
   chW3: [
     ['account', 'un account, un\'identità su un computer', 'Disable the account of users who left the company.'],
     ['local group', 'un gruppo locale del PC', 'Add the user to the local Administrators group.'],

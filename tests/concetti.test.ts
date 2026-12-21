@@ -25,7 +25,7 @@ describe('analogie dei concetti', () => {
     }
   });
 
-  for (const camp of ['cyber', 'eh'])
+  for (const camp of ['cyber', 'eh', 'it'])
     it(`campagna ${camp}: una volta sola, al massimo ${MAX_PER_LESSON} per lezione, fuori dal codice`, () => {
       const seen = new Map<string, number>();
       for (const s of lessons(camp)) {
@@ -42,8 +42,12 @@ describe('analogie dei concetti', () => {
       }
       expect([...seen].filter(([, n]) => n > 1)).toEqual([]);
       // la campagna principale tocca quasi tutti i concetti
-      if (camp === 'cyber') expect(seen.size / Object.keys(ANALOGIE_CONCETTI).length).toBeGreaterThan(0.85);
-      else expect(seen.size).toBeGreaterThan(40);
+      // (esclusi i concetti che nascono nella campagna di supporto IT)
+      const itOnly = new Set(lessons('it').flatMap((s) => [...s.body.matchAll(/^~~\[([^\]]+)\]/gm)].map((m) => m[1])));
+      for (const k of seen.keys()) itOnly.delete(k);
+      for (const s of lessons('eh')) for (const m of s.body.matchAll(/^~~\[([^\]]+)\]/gm)) itOnly.delete(m[1]);
+      if (camp === 'cyber') expect(seen.size / (Object.keys(ANALOGIE_CONCETTI).length - itOnly.size)).toBeGreaterThan(0.85);
+      else if (camp === 'eh') expect(seen.size).toBeGreaterThan(40);
     });
 
   it('la porta di rete non si confonde con la porta di casa', () => {

@@ -8,6 +8,7 @@
 import { WIN_PCS, WINHOOKS, psPath, winAbs, type Out, type WinSystem } from './pwsh';
 import { COMMANDS, Shell } from './shell';
 import { Vfs, basename, dirname, type VNode } from './vfs';
+import { activeAdapter, isApipa, isIp, nameOf, reach, release, renew, resolve, route, sharesAt, workingDns, type LanInfo } from './winnet';
 import { RIGHTS, aceText, aclOf, grant, removeWho, resolveWho, sharesOf, shortWho, stopInheritance, type Right } from './winacl';
 
 // ---------------------------------------------------------------- dati del PC
@@ -27,6 +28,8 @@ export interface WinAdapter {
   dhcpServer?: string;
   /** suffisso DNS assegnato dalla rete, es. "studio.local" */
   suffix?: string;
+  /** server DNS scritti a mano: il DHCP non li cambia */
+  dnsManual?: boolean;
 }
 
 export interface WinStartup {
@@ -65,6 +68,8 @@ export interface WinOs {
   /** nomi che il DNS risolve, e gli host che rispondono al ping (con i millisecondi) */
   dnsNames?: Record<string, string>;
   replies?: Record<string, number>;
+  /** la rete intorno al PC: host, DNS, DHCP, unità di rete, stampanti, firewall (vedi winnet.ts) */
+  lan?: LanInfo;
 }
 
 const osOf = (sh: Shell): WinOs | null => ((sh.system as WinSystem | null)?.os as WinOs | undefined) ?? null;
@@ -264,9 +269,46 @@ EXE.ipconfig = (sh, a, o) => {
   out(o, 'Configurazione IP di Windows');
   out(o, '');
   if (flush) {
+    if (os.lan) os.lan.staleCache = {};
     out(o, 'Svuotamento della cache del resolver DNS riuscito.');
     ev(o, 'ipconfig', a);
     return;
+  }
+  const rel = a.some((x) => /^\/release$/i.test(x));
+  const ren = a.some((x) => /^\/renew$/i.test(x));
+  if (rel || ren) {
+    const ad = os.adapters.find((x) => x.connected);
+    if (!ad) {
+      err(o, 'Impossibile eseguire alcuna operazione su Ethernet mentre il supporto è disconnesso.');
+      return ev(o, 'ipconfig', a, false);
+    }
+    if (!ad.dhcp) {
+      err(o, `Impossibile eseguire alcuna operazione sull'interfaccia ${ad.name}: DHCP non è abilitato (indirizzo statico).`);
+      return ev(o, 'ipconfig', a, false);
+    }
+    if (rel) {
+      release(ad);
+      out(o, `Scheda ${ad.kind} ${ad.name}:`);
+      out(o, '');
+      out(o, dots('Suffisso DNS specifico', ''));
+      out(o, dots('Gateway predefinito', ''));
+      out(o, '');
+      return ev(o, 'ipconfig', a);
+    }
+    const ok = renew(os, ad, sh.host.length * 31);
+    if (!ok) {
+      err(o, `Errore durante il rinnovo dell'interfaccia ${ad.name}: impossibile contattare il server DHCP. Timeout della richiesta.`);
+      out(o, dots('IPv4 autoconfigurazione', ad.ipv4 ?? ''));
+      return ev(o, 'ipconfig', a, false);
+    }
+    out(o, `Scheda ${ad.kind} ${ad.name}:`);
+    out(o, '');
+    out(o, dots('Suffisso DNS specifico', ad.suffix ?? ''));
+    out(o, dots('Indirizzo IPv4', ad.ipv4 ?? ''));
+    out(o, dots('Subnet mask', ad.mask ?? ''));
+    out(o, dots('Gateway predefinito', ad.gw ?? ''));
+    out(o, '');
+    return ev(o, 'ipconfig', a);
   }
   if (all) {
     out(o, dots('Nome host', sh.host));
@@ -364,34 +406,103 @@ EXE.taskkill = (sh, a, o) => {
 
 EXE.ping = (sh, a, o) => {
   const os = osOf(sh);
-  const target = a.find((x) => !x.startsWith('-') && !x.startsWith('/') && !/^\d+$/.test(x));
-  if (!target) {
+  const target = a.find((x, i) => !x.startsWith('-') && !x.startsWith('/') && !(i > 0 && /^[-/]n$/i.test(a[i - 1])));
+  if (!target || !os) {
     err(o, 'Sintassi: ping [-n numero] destinazione');
     return ev(o, 'ping', a, false);
   }
   const nI = a.findIndex((x) => /^[-/]n$/i.test(x));
   const n = Math.max(1, Math.min(10, nI >= 0 ? Number(a[nI + 1]) || 4 : 4));
-  const ad = os?.adapters.find((x) => x.connected && x.ipv4);
-  const names: Record<string, string> = { localhost: '127.0.0.1', [sh.host.toLowerCase()]: ad?.ipv4 ?? '127.0.0.1', ...(os?.dnsNames ?? {}) };
-  const isIp = /^\d+\.\d+\.\d+\.\d+$/.test(target);
-  const ip = isIp ? target : names[target.toLowerCase()];
-  if (!ip) {
+  const ad = activeAdapter(os);
+  const r = resolve(os, target, sh.host);
+  if (!r.ip) {
     out(o, `Richiesta ping: impossibile trovare l'host ${target}. Verificare il nome e riprovare.`);
     return ev(o, 'ping', [target], false);
   }
-  const replies: Record<string, number> = { '127.0.0.1': 0, ...(ad?.ipv4 ? { [ad.ipv4]: 0 } : {}), ...(ad?.gw ? { [ad.gw]: 1 } : {}), ...(os?.replies ?? {}) };
-  const ms = replies[ip];
+  const ip = r.ip;
+  const ms = reach(os, ip);
   out(o, '');
-  out(o, `Esecuzione di Ping ${isIp ? ip : `${target} [${ip}]`} con 32 byte di dati:`);
+  out(o, `Esecuzione di Ping ${isIp(target) ? ip : `${target} [${ip}]`} con 32 byte di dati:`);
+  const nm = nameOf(os, ip);
+  const ttl = ip.startsWith('127.') || ip === ad?.ipv4 ? 128 : !os.lan ? 64 : nm && !os.lan.hosts[nm].internet ? 128 : 57;
+  const unreachable = ms === undefined && (!ad?.ipv4 || isApipa(ad.ipv4)) && !isApipa(ip);
   for (let i = 0; i < n; i++) {
-    if (ms === undefined) out(o, 'Richiesta scaduta.');
-    else out(o, `Risposta da ${ip}: byte=32 durata${ms < 1 ? '<1ms' : `=${ms}ms`} TTL=${ip.startsWith('127.') || ip === ad?.ipv4 ? 128 : 64}`);
+    if (ms !== undefined) out(o, `Risposta da ${ip}: byte=32 durata${ms < 1 ? '<1ms' : `=${ms}ms`} TTL=${ttl}`);
+    else if (unreachable) out(o, 'PING: trasmissione non riuscita. Errore generale.');
+    else out(o, 'Richiesta scaduta.');
   }
   out(o, '');
   out(o, `Statistiche Ping per ${ip}:`);
   out(o, `    Pacchetti: Trasmessi = ${n}, Ricevuti = ${ms === undefined ? 0 : n},`);
   out(o, `    Persi = ${ms === undefined ? n : 0} (${ms === undefined ? 100 : 0}% persi),`);
   ev(o, 'ping', [target], ms !== undefined);
+};
+
+EXE.tracert = (sh, a, o) => {
+  const os = osOf(sh);
+  const target = a.find((x) => !x.startsWith('-') && !x.startsWith('/'));
+  if (!target || !os) {
+    err(o, 'Sintassi: tracert destinazione');
+    return ev(o, 'tracert', a, false);
+  }
+  const r = resolve(os, target, sh.host);
+  if (!r.ip) {
+    out(o, `Impossibile risolvere il nome del sistema di destinazione ${target}.`);
+    return ev(o, 'tracert', [target], false);
+  }
+  const rt = route(os, r.ip);
+  out(o, '');
+  out(o, `Rilevazione instradamento verso ${isIp(target) ? r.ip : `${target} [${r.ip}]`}`);
+  out(o, 'su un massimo di 30 punti di passaggio:');
+  out(o, '');
+  rt.hops.forEach((h, i) => {
+    const k = String(i + 1).padStart(3);
+    if (!h) return out(o, `${k}     *        *        *     Richiesta scaduta.`);
+    const ms = i === 0 ? 1 : Math.min(60, 4 + i * 5);
+    const t = `${ms < 2 ? '<1' : ms} ms`.padStart(6);
+    const nm = nameOf(os, h);
+    out(o, `${k}  ${t}  ${t}  ${t}  ${nm && nm !== h ? `${nm} [${h}]` : h}`);
+  });
+  out(o, '');
+  out(o, rt.arrived ? 'Rilevazione completata.' : 'Rilevazione interrotta: la destinazione non risponde.');
+  ev(o, 'tracert', [target], rt.arrived);
+};
+
+EXE.nslookup = (sh, a, o) => {
+  const os = osOf(sh);
+  const args = a.filter((x) => !x.startsWith('-'));
+  const target = args[0];
+  if (!target || !os) {
+    err(o, 'Sintassi: nslookup nome [server]');
+    return ev(o, 'nslookup', a, false);
+  }
+  const ad = activeAdapter(os);
+  const server = args[1] ?? ad?.dns[0];
+  const lan = os.lan;
+  const answering = !!server && (!lan || (args[1] ? lan.dnsUp.includes(server) && reach(os, server) !== undefined : workingDns(os) === server));
+  const srvName = server ? (nameOf(os, server) ?? 'UnKnown') : 'UnKnown';
+  if (!server || !answering) {
+    out(o, 'Timeout della richiesta DNS.');
+    out(o, '    Timeout era 2 secondi.');
+    out(o, `Server:  ${srvName}`);
+    out(o, `Address:  ${server ?? ''}`);
+    out(o, '');
+    err(o, `*** Timeout della richiesta a ${srvName}.`);
+    return ev(o, 'nslookup', [target, server ?? ''], false);
+  }
+  out(o, `Server:  ${srvName}`);
+  out(o, `Address:  ${server}`);
+  out(o, '');
+  const t = target.toLowerCase();
+  const h = t === 'localhost' ? { ip: '127.0.0.1', internet: false } : lan ? (lan.hosts[t] ?? lan.hosts[t.split('.')[0]]) : os.dnsNames?.[t] ? { ip: os.dnsNames[t], internet: true } : undefined;
+  if (!h) {
+    err(o, `*** ${srvName} non è in grado di trovare ${target}: Non-existent domain`);
+    return ev(o, 'nslookup', [target, server], false);
+  }
+  if (h.internet) out(o, 'Risposta da un server non autorevole:');
+  out(o, `Nome:    ${target}`);
+  out(o, `Address:  ${h.ip}`);
+  ev(o, 'nslookup', [target, server]);
 };
 
 EXE.shutdown = (sh, a, o) => {
@@ -1170,9 +1281,55 @@ EXE.net = (sh, a, o) => {
     return ev(o, 'net-share', [x.Name]);
   }
   if (sub === 'use') {
+    const os = osOf(sh);
+    const lan = os?.lan;
+    const drives = lan ? (lan.drives ??= []) : [];
+    const letter = pos.find((x) => /^[a-z]:$/i.test(x))?.toUpperCase();
+    const remote = pos.find((x) => x.startsWith('\\\\'));
+    if (letter && sw.includes('/delete')) {
+      const d = drives.findIndex((x) => x.letter === letter);
+      if (d < 0) {
+        err(o, 'Impossibile trovare la connessione di rete.');
+        return ev(o, 'net-use-delete', [letter], false);
+      }
+      drives.splice(d, 1);
+      out(o, `${letter} è stato eliminato.`);
+      out(o, '');
+      return ev(o, 'net-use-delete', [letter]);
+    }
+    if (remote) {
+      const m = /^\\\\([^\\]+)\\([^\\]+)/.exec(remote);
+      if (!m || !os) return err(o, 'Sintassi: net use Z: \\\\SERVER\\Cartella');
+      const at = sharesAt(os, m[1]);
+      if (at.why || !at.shares?.some((x) => x.toLowerCase() === m[2].toLowerCase())) {
+        err(o, at.why ? 'Errore di sistema 53.' : 'Errore di sistema 67.');
+        out(o, '');
+        err(o, at.why ? 'Impossibile trovare il percorso di rete.' : 'Impossibile trovare il nome della rete.');
+        return ev(o, 'net-use-add', [letter ?? '', remote], false);
+      }
+      if (letter && drives.some((x) => x.letter === letter)) {
+        err(o, 'Errore di sistema 85. Il nome del dispositivo locale è già in uso.');
+        return ev(o, 'net-use-add', [letter, remote], false);
+      }
+      if (letter) drives.push({ letter, remote: `\\\\${m[1].toUpperCase()}\\${m[2]}` });
+      out(o, OK);
+      return ev(o, 'net-use-add', [letter ?? '', `\\\\${m[1].toUpperCase()}\\${m[2]}`, sw.includes('/persistent:yes') ? 'persistent' : '']);
+    }
     out(o, 'Le nuove connessioni verranno memorizzate.');
     out(o, '');
-    out(o, 'Non ci sono voci nell\'elenco.');
+    if (!drives.length) {
+      out(o, "Non ci sono voci nell'elenco.");
+      return ev(o, 'net-use', pos);
+    }
+    out(o, `${'Stato'.padEnd(17)}${'Locale'.padEnd(10)}${'Remoto'.padEnd(30)}Rete`);
+    out(o, '');
+    out(o, '-'.repeat(83));
+    for (const d of drives) {
+      const host = /^\\\\([^\\]+)/.exec(d.remote)?.[1] ?? '';
+      const ok = !!os && !sharesAt(os, host).why;
+      out(o, `${(ok ? 'OK' : 'Non disponibile').padEnd(17)}${d.letter.padEnd(10)}${d.remote.padEnd(30)}Microsoft Windows Network`);
+    }
+    out(o, OK);
     return ev(o, 'net-use', pos);
   }
   out(o, 'La sintassi del comando è:');

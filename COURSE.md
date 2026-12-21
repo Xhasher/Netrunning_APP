@@ -683,6 +683,17 @@ Basato sulla ricerca sull'apprendimento: Dunlosky e colleghi (2013) su ripasso a
 - **Esame simulato A+**: nella sezione Esami c'è la terza simulazione, 90 domande in 90 minuti, con la copertura degli obiettivi. Tre obiettivi sono ancora scoperti (installare e aggiornare Windows, strumenti di macOS, ambiente e smaltimento): arrivano con i prossimi capitoli.
 - **Prossimi capitoli**: W2 PowerShell da zero, W3 Utenti, gruppi e permessi, W4 La rete vista dal supporto, W5 Quando il PC non va, W6 Manutenzione, W7 Active Directory per l'help desk, W8 Windows Server e automazione, W9 Una settimana al supporto.
 
+## Aggiunto nella 1.65 (capitolo W4 · La rete vista dal supporto)
+
+- **Quattro missioni** su "internet non va", dal sintomo alla causa:
+  - **Internet non va** (Panificio Gallo, prompt dei comandi): l'indirizzo 169.254 dopo un blackout, i ping in ordine dal vicino al lontano, `ipconfig /release` e `/renew`.
+  - **I siti non si aprono** (Agenzia Riva, PowerShell): `tracert`, `nslookup`, il DNS scritto a mano su un server che non c'è più, `Set-DnsClientServerAddress -ResetServerAddresses` e `ipconfig /flushdns`.
+  - **Il firewall e le porte** (Studio grafico Luna, PowerShell): il profilo di rete Pubblico dopo un aggiornamento, `Get-` e `Set-NetConnectionProfile`, il firewall che non si spegne, `Test-NetConnection -Port` per provare un servizio e non solo il ping.
+  - **Unità di rete e stampanti** (Studio legale Costa, PowerShell): l'unità Z: che punta a un NAS dismesso, `net use /delete` e il ricollegamento, la stampante Offline perché ha cambiato indirizzo, `Get-Printer`, `Add-PrinterPort` e `Set-Printer`.
+- **Rete simulata sul PC Windows**: `ping`, `tracert` e `nslookup` seguono la rete del cliente (DHCP, gateway, DNS, server che rispondono o no); `ipconfig` con `/release`, `/renew` e `/flushdns`; `net use` vero con gli errori 53, 67 e 85. In PowerShell: `Test-Connection`, `Test-NetConnection`, `Resolve-DnsName`, `Clear-DnsClientCache`, `Get-NetIPConfiguration`, `Get-` e `Set-DnsClientServerAddress`, `Get-` e `Set-NetConnectionProfile`, `Get-` e `Set-NetFirewallProfile`, `Get-Printer`, `Get-` e `Add-PrinterPort`, `Set-Printer`. Scheda nuova nel Manuale per `tracert`; quella di `nslookup` spiega anche come leggerlo su Windows.
+- **Come gli altri capitoli**: dispensa del Manuale del Runner con voci collegate, 20 domande nella banca, sei parole di inglese tecnico, nuovi termini nel glossario con le analogie (APIPA, NAS, profilo di rete, unità di rete, cache DNS, prenotazione DHCP), il tester di Teo nella collezione, e sei tipi di simulazione per la verifica di fine capitolo.
+- **Esame A+**: il capitolo copre gli obiettivi su rete in Windows, comandi di rete e risoluzione dei problemi di rete.
+
 ## Aggiunto nella 1.64 (capitolo W3 · Utenti, gruppi e permessi)
 
 - **Quattro missioni** su chi può entrare in un PC e cosa può fare:

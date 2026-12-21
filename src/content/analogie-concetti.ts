@@ -210,6 +210,12 @@ export const ANALOGIE_CONCETTI: Record<string, string> = {
   ereditarietà: 'È il regolamento del condominio: vale per tutti gli appartamenti, senza riscriverlo su ogni porta. Se un appartamento vuole regole sue, deve staccarsi dal regolamento e scriverle da sé.',
   condivisione: 'È la bacheca nell\'atrio del palazzo: chiunque passi la vede. Per questo ci si appende solo quello che serve, e con il lucchetto giusto.',
   Everyone: 'È lasciare la chiave sotto lo zerbino: ci entra il postino, ci entra il vicino, ci entra chiunque sappia dove guardare.',
+  APIPA: 'È il cartellino "ospite" che ti scrivi da solo quando la reception dell\'albergo è chiusa: ce l\'hai al collo, ma nessuna porta lo riconosce.',
+  NAS: 'È l\'archivio di carta dello studio, ma in una scatola collegata alla rete: tutti ci prendono e ci rimettono le pratiche, ognuno dalla sua scrivania.',
+  'profilo di rete': 'È come ti comporti in un posto: a casa lasci la porta socchiusa, al bar tieni la borsa sulle ginocchia. Windows fa lo stesso con le reti Private e Public.',
+  'unità di rete': 'È una scorciatoia sulla tastiera del telefono: premi Z e chiami l\'archivio. Se l\'archivio cambia numero e nessuno aggiorna la scorciatoia, squilla a vuoto.',
+  'cache DNS': 'È il foglietto con i numeri più chiamati attaccato al telefono: comodo, finché qualcuno non cambia numero. Allora si butta il foglietto e si richiama l\'elenco.',
+  'prenotazione DHCP': 'È il posto auto con il nome scritto sopra: ogni mattina trovi lo stesso stallo, e chi ti cerca sa dove andare.',
   build: 'È il numero di serie della ricetta: due torte con lo stesso nome possono avere ingredienti diversi. Il numero di build dice esattamente quale versione di Windows hai, con quali aggiornamenti dentro.',
 };
 

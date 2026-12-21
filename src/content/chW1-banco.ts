@@ -741,7 +741,6 @@ shutdown /r /t 0
 
 /** I capitoli in arrivo della campagna di supporto IT. */
 export const PLANNED_IT: PlannedChapter[] = [
-  { code: 'W4', title: 'La rete vista dal supporto', subtitle: '"Internet non va": da dove si comincia', topics: ['ipconfig /all, DHCP e 169.254', 'DNS, ping, tracert', 'firewall, unità di rete e stampanti'] },
   { code: 'W5', title: 'Quando il PC non va', subtitle: 'Il metodo per risolvere i problemi', topics: ['i sei passi del troubleshooting', 'Visualizzatore eventi', 'sfc, DISM, chkdsk, modalità provvisoria e schermata blu'] },
   { code: 'W6', title: 'Manutenzione', subtitle: 'Aggiornamenti, driver, dischi e backup', topics: ['Windows Update e driver', 'winget e le app', 'dischi, backup e la chiave di BitLocker'] },
   { code: 'W7', title: 'Active Directory per l\'help desk', subtitle: 'Il dominio aziendale dal primo livello', topics: ['domini, OU, utenti e gruppi', 'sblocco e reset della password, verificando chi chiama', 'criteri di gruppo: gpupdate e gpresult'] },

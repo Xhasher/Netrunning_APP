@@ -9,6 +9,7 @@ import { COMMANDS, Shell, type RemoteSystem } from './shell';
 import { sha256 } from './sha256';
 import type { Line, LineClass, ShellEvent } from './types';
 import type { VNode } from './vfs';
+import { activeAdapter, isApipa, isIp, reach, resolve, route, tcpOpen, workingDns, type NetAdapter, type NetOs } from './winnet';
 import { SHARE_RIGHT, aclOf, ownerOf, resolveWho, sharesOf, shortWho, type AclEntry, type WinShare } from './winacl';
 
 type Val = string | number | boolean | null;
@@ -340,17 +341,19 @@ function evalCond(src: string, it: Item): boolean {
 const DEFAULT_COLS = Symbol('cols');
 const TYPE = Symbol('type');
 const VIEW = Symbol('view');
-type Typed = PsObj & { [DEFAULT_COLS]?: string[]; [TYPE]?: string; [VIEW]?: Record<string, Val> };
+const AS_LIST = Symbol('list');
+type Typed = PsObj & { [DEFAULT_COLS]?: string[]; [TYPE]?: string; [VIEW]?: Record<string, Val>; [AS_LIST]?: boolean };
 
 /**
  * Un oggetto di PowerShell. cols = le colonne della tabella predefinita; type = il nome del tipo
  * (lo mostra Get-Member); view = colonne calcolate solo per la vista, come "WS(M)" di Get-Process.
  */
-function obj(o: Record<string, Val>, cols?: string[], meta: { type?: string; view?: Record<string, Val> } = {}): PsObj {
+function obj(o: Record<string, Val>, cols?: string[], meta: { type?: string; view?: Record<string, Val>; list?: boolean } = {}): PsObj {
   const x = { ...o } as Typed;
   if (cols) Object.defineProperty(x, DEFAULT_COLS, { value: cols, enumerable: false });
   if (meta.type) Object.defineProperty(x, TYPE, { value: meta.type, enumerable: false });
   if (meta.view) Object.defineProperty(x, VIEW, { value: meta.view, enumerable: false });
+  if (meta.list) Object.defineProperty(x, AS_LIST, { value: true, enumerable: false });
   return x as PsObj;
 }
 
@@ -412,6 +415,10 @@ function render(o: Out, items: Item[]): void {
     if (typeof it === 'string') {
       flush();
       print(o, it);
+    } else if ((it as Typed)[AS_LIST]) {
+      // alcuni oggetti (Test-NetConnection, Get-NetIPConfiguration) si mostrano a lista, come in PowerShell
+      flush();
+      formatList(o, [it], colsOf(it));
     } else {
       if (batch.length && colsOf(batch[0]).join() !== colsOf(it).join()) flush();
       batch.push(it);
@@ -866,6 +873,206 @@ const CMDLETS: Record<string, Cmdlet> = {
     return shareRows(x);
   },
 
+  'test-connection'(c) {
+    const { os, ad } = netOf(c, 'Test-Connection');
+    const a = parseArgs(c.toks, ['quiet']);
+    const target = a.named.computername ?? a.named.targetname ?? a.pos[0]?.t;
+    if (!target) throw new PsError('Test-Connection: manca il computer da provare, es. Test-Connection 192.168.1.1');
+    const n = Math.max(1, Math.min(10, Number(a.named.count) || 4));
+    const r = resolve(os, target, c.sh.host);
+    const ms = r.ip ? reach(os, r.ip) : undefined;
+    c.o.events.push({ type: 'command', name: 'ps:ping', args: [target], ok: ms !== undefined });
+    if (a.switches.has('quiet')) return [ms !== undefined ? 'True' : 'False'];
+    if (!r.ip) throw new PsError(`Test-Connection: Testing connection to computer '${target}' failed: No such host is known`);
+    if (ms === undefined) throw new PsError(`Test-Connection: Testing connection to computer '${target}' failed: ${ad?.ipv4 && !isApipa(ad.ipv4) ? 'Request timed out' : 'Error due to lack of resources'}`);
+    return Array.from({ length: n }, () =>
+      obj({ Source: c.sh.host, Destination: target, IPV4Address: r.ip!, Bytes: 32, 'Time(ms)': ms }, ['Source', 'Destination', 'IPV4Address', 'Bytes', 'Time(ms)']),
+    );
+  },
+
+  'test-netconnection'(c) {
+    const { os, ad } = netOf(c, 'Test-NetConnection');
+    const a = parseArgs(c.toks, ['traceroute']);
+    const target = a.named.computername ?? a.pos[0]?.t ?? 'internetbeacon.msedge.net';
+    const COMMON: Record<string, number> = { http: 80, https: 443, smb: 445, rdp: 3389, winrm: 5985 };
+    const port = a.named.port ? Number(a.named.port) : a.named.commontcpport ? COMMON[a.named.commontcpport.toLowerCase()] : undefined;
+    const r = resolve(os, target, c.sh.host);
+    const out: Item[] = [];
+    if (!r.ip) {
+      out.push(`AVVISO: Name resolution of ${target} failed`);
+      c.o.events.push({ type: 'command', name: 'ps:tnc', args: [target, String(port ?? '')], ok: false });
+      out.push(obj({ ComputerName: target, RemoteAddress: '', InterfaceAlias: ad?.name ?? '', SourceAddress: ad?.ipv4 ?? '', PingSucceeded: false }, undefined, { list: true }));
+      return out;
+    }
+    const ms = reach(os, r.ip);
+    const base = { ComputerName: target, RemoteAddress: r.ip, ...(port ? { RemotePort: port } : {}), InterfaceAlias: ad?.name ?? '', SourceAddress: ad?.ipv4 ?? '' };
+    if (port) {
+      const ok = tcpOpen(os, r.ip, port);
+      if (!ok) {
+        out.push(`AVVISO: TCP connect to (${r.ip} : ${port}) failed`);
+        if (ms === undefined) out.push(`AVVISO: Ping to ${r.ip} failed with status: TimedOut`);
+      }
+      c.o.events.push({ type: 'command', name: 'ps:tnc', args: [target, String(port), ok ? 'tcp-ok' : 'tcp-ko', ms !== undefined ? 'ping-ok' : 'ping-ko'], ok: true });
+      out.push(obj({ ...base, PingSucceeded: ms !== undefined, TcpTestSucceeded: ok }, ['ComputerName', 'RemoteAddress', 'RemotePort', 'InterfaceAlias', 'SourceAddress', 'TcpTestSucceeded'], { list: true }));
+      return out;
+    }
+    if (ms === undefined) out.push(`AVVISO: Ping to ${target} failed with status: TimedOut`);
+    c.o.events.push({ type: 'command', name: 'ps:tnc', args: [target, '', ms !== undefined ? 'ping-ok' : 'ping-ko'], ok: true });
+    const extra: Record<string, Val> = { PingSucceeded: ms !== undefined, PingReplyDetails: ms !== undefined ? `(RTT) : ${ms} ms` : '' };
+    if (a.switches.has('traceroute')) extra.TraceRoute = route(os, r.ip).hops.map((h) => h ?? '0.0.0.0').join('\n');
+    out.push(obj({ ...base, ...extra }, undefined, { list: true }));
+    return out;
+  },
+
+  'resolve-dnsname'(c) {
+    const { os } = netOf(c, 'Resolve-DnsName');
+    const a = parseArgs(c.toks, []);
+    const name = a.named.name ?? a.pos[0]?.t;
+    if (!name) throw new PsError('Resolve-DnsName: manca il nome, es. Resolve-DnsName www.example.com');
+    const lan = os.lan;
+    const server = a.named.server ?? workingDns(os);
+    c.o.events.push({ type: 'command', name: 'ps:resolve-dnsname', args: [name, server ?? ''], ok: !!server });
+    if (!lan || !server || (a.named.server && (!lan.dnsUp.includes(server) || reach(os, server) === undefined)))
+      throw new PsError(`Resolve-DnsName: ${name} : This operation returned because the timeout period expired`);
+    const h = lan.hosts[name.toLowerCase()] ?? lan.hosts[name.toLowerCase().split('.')[0]];
+    if (!h) throw new PsError(`Resolve-DnsName: ${name} : DNS name does not exist`);
+    return [obj({ Name: name, Type: 'A', TTL: h.internet ? 300 : 1200, Section: 'Answer', IPAddress: h.ip }, ['Name', 'Type', 'TTL', 'Section', 'IPAddress'])];
+  },
+
+  'clear-dnsclientcache'(c) {
+    const { os } = netOf(c, 'Clear-DnsClientCache');
+    if (os.lan) os.lan.staleCache = {};
+    return [];
+  },
+
+  'get-netipconfiguration'(c) {
+    const { os } = netOf(c, 'Get-NetIPConfiguration');
+    return os.adapters.map((x) =>
+      obj(
+        {
+          InterfaceAlias: x.name,
+          InterfaceDescription: (x as { desc?: string }).desc ?? '',
+          NetProfileName: os.lan?.networkName ?? '',
+          IPv4Address: x.connected ? (x.ipv4 ?? '') : '',
+          IPv4DefaultGateway: x.connected ? (x.gw ?? '') : '',
+          DNSServer: x.connected ? x.dns.join(', ') : '',
+        },
+        undefined,
+        { list: true },
+      ),
+    );
+  },
+
+  'get-dnsclientserveraddress'(c) {
+    const { os } = netOf(c, 'Get-DnsClientServerAddress');
+    return os.adapters.map((x) => obj({ InterfaceAlias: x.name, AddressFamily: 'IPv4', ServerAddresses: `{${x.dns.join(', ')}}` }, ['InterfaceAlias', 'AddressFamily', 'ServerAddresses']));
+  },
+
+  'set-dnsclientserveraddress'(c) {
+    const { os } = netOf(c, 'Set-DnsClientServerAddress');
+    const a = parseArgs(c.toks, ['resetserveraddresses']);
+    const x = adapterNamed(os, a.named.interfacealias ?? a.pos[0]?.t, 'Set-DnsClientServerAddress');
+    if (a.switches.has('resetserveraddresses')) {
+      x.dnsManual = false;
+      x.dns = [...(os.lan?.dhcp?.dns ?? (x.gw ? [x.gw] : []))];
+    } else {
+      const list = (a.named.serveraddresses ?? '').split(',').map((y) => y.trim().replace(/^["'(]|["')]$/g, '')).filter(Boolean);
+      if (!list.length || !list.every(isIp)) throw new PsError('Set-DnsClientServerAddress: -ServerAddresses vuole uno o più indirizzi IP, separati da virgole. Per tornare a quelli del DHCP: -ResetServerAddresses');
+      x.dnsManual = true;
+      x.dns = list;
+    }
+    c.o.events.push({ type: 'command', name: 'ps:set-dns', args: [x.name, ...x.dns], ok: true });
+    return [];
+  },
+
+  'get-netconnectionprofile'(c) {
+    const { os, ad } = netOf(c, 'Get-NetConnectionProfile');
+    if (!ad) return [];
+    const net = os.lan;
+    const conn = !ad.ipv4 || isApipa(ad.ipv4) ? 'NoTraffic' : reach(os, '1.1.1.1') !== undefined || Object.values(net?.hosts ?? {}).some((h) => h.internet && reach(os, h.ip) !== undefined) ? 'Internet' : 'LocalNetwork';
+    return [obj({ Name: net?.networkName ?? 'Rete', InterfaceAlias: ad.name, NetworkCategory: net?.profile ?? 'Private', IPv4Connectivity: conn }, undefined, { list: true })];
+  },
+
+  'set-netconnectionprofile'(c) {
+    const { os } = netOf(c, 'Set-NetConnectionProfile');
+    const a = parseArgs(c.toks, []);
+    adapterNamed(os, a.named.interfacealias ?? a.named.name ?? a.pos[0]?.t, 'Set-NetConnectionProfile');
+    const cat = (a.named.networkcategory ?? '').toLowerCase();
+    if (cat === 'domainauthenticated') throw new PsError('Set-NetConnectionProfile: il profilo Domain non si imposta a mano: lo sceglie Windows quando trova il controller di dominio.');
+    if (cat !== 'private' && cat !== 'public') throw new PsError('Set-NetConnectionProfile: -NetworkCategory vuole Private o Public.');
+    if (os.lan) os.lan.profile = cat === 'private' ? 'Private' : 'Public';
+    c.o.events.push({ type: 'command', name: 'ps:set-profile', args: [cat], ok: true });
+    return [];
+  },
+
+  'get-netfirewallprofile'(c) {
+    const { os } = netOf(c, 'Get-NetFirewallProfile');
+    const fw = os.lan?.firewall ?? { Domain: true, Private: true, Public: true };
+    const a = parseArgs(c.toks, []);
+    const want = (a.named.profile ?? a.named.name ?? a.pos[0]?.t)?.toLowerCase();
+    return (['Domain', 'Private', 'Public'] as const)
+      .filter((k) => !want || k.toLowerCase() === want)
+      .map((k) => obj({ Name: k, Enabled: fw[k], DefaultInboundAction: 'Block', DefaultOutboundAction: 'Allow' }, ['Name', 'Enabled', 'DefaultInboundAction', 'DefaultOutboundAction']));
+  },
+
+  'set-netfirewallprofile'(c) {
+    const { os } = netOf(c, 'Set-NetFirewallProfile');
+    const a = parseArgs(c.toks, []);
+    const which = (a.named.profile ?? a.named.name ?? 'Domain,Private,Public').split(',').map((x) => x.trim().toLowerCase());
+    const on = /^(\$?true|1)$/i.test(a.named.enabled ?? '');
+    if (!os.lan) return [];
+    const fw = (os.lan.firewall ??= { Domain: true, Private: true, Public: true });
+    for (const k of ['Domain', 'Private', 'Public'] as const) if (which.includes(k.toLowerCase())) fw[k] = on;
+    c.o.events.push({ type: 'command', name: 'ps:set-firewall', args: [which.join(','), on ? 'on' : 'off'], ok: true });
+    return on ? [] : ['AVVISO: il firewall è spento. Un PC senza firewall accetta connessioni da chiunque sulla rete: riaccendilo appena hai finito la prova.'];
+  },
+
+  'get-printer'(c) {
+    const { os } = netOf(c, 'Get-Printer');
+    const ports = os.lan?.printerPorts ?? {};
+    return (os.lan?.printers ?? []).map((p) => {
+      const ip = ports[p.PortName];
+      const st = ip === undefined ? 'Normal' : reach(os, ip) !== undefined ? 'Normal' : 'Offline';
+      return obj({ Name: p.Name, ComputerName: '', Type: 'Local', DriverName: p.DriverName, PortName: p.PortName, Shared: p.Shared, PrinterStatus: st }, ['Name', 'DriverName', 'PortName', 'Shared', 'PrinterStatus']);
+    });
+  },
+
+  'get-printerport'(c) {
+    const { os } = netOf(c, 'Get-PrinterPort');
+    const ports = os.lan?.printerPorts ?? {};
+    const fixed = ['PORTPROMPT:', 'FILE:', 'LPT1:', 'COM1:'].map((n) => obj({ Name: n, Description: 'Porta locale', PrinterHostAddress: '' }, ['Name', 'Description', 'PrinterHostAddress']));
+    return [...fixed, ...Object.entries(ports).map(([n, ip]) => obj({ Name: n, Description: 'Porta TCP/IP standard', PrinterHostAddress: ip }, ['Name', 'Description', 'PrinterHostAddress']))];
+  },
+
+  'add-printerport'(c) {
+    const { os } = netOf(c, 'Add-PrinterPort');
+    const a = parseArgs(c.toks, []);
+    const ip = a.named.printerhostaddress;
+    const name = a.named.name ?? (ip ? `IP_${ip}` : '');
+    if (!ip || !isIp(ip)) throw new PsError('Add-PrinterPort: serve -PrinterHostAddress con l\'indirizzo IP della stampante, es. -Name IP_192.168.1.60 -PrinterHostAddress 192.168.1.60');
+    if (!os.lan) return [];
+    const ports = (os.lan.printerPorts ??= {});
+    if (ports[name]) throw new PsError(`Add-PrinterPort: la porta ${name} esiste già.`);
+    ports[name] = ip;
+    c.o.events.push({ type: 'command', name: 'ps:add-printerport', args: [name, ip], ok: true });
+    return [];
+  },
+
+  'set-printer'(c) {
+    const { os } = netOf(c, 'Set-Printer');
+    const a = parseArgs(c.toks, []);
+    const name = a.named.name ?? a.pos[0]?.t ?? '';
+    const p = os.lan?.printers?.find((x) => x.Name.toLowerCase() === name.toLowerCase());
+    if (!p) throw new PsError(`Set-Printer: la stampante ${name} non esiste. I nomi con gli spazi vanno tra virgolette.`);
+    if (a.named.portname) {
+      const fixed = ['portprompt:', 'file:', 'lpt1:', 'com1:'];
+      if (!(os.lan!.printerPorts ?? {})[a.named.portname] && !fixed.includes(a.named.portname.toLowerCase())) throw new PsError(`Set-Printer: la porta ${a.named.portname} non esiste. Creala prima con Add-PrinterPort.`);
+      p.PortName = a.named.portname;
+    }
+    c.o.events.push({ type: 'command', name: 'ps:set-printer', args: [p.Name, p.PortName], ok: true });
+    return [];
+  },
+
   'disable-localuser'(c) {
     const w = needWin(c, 'Disable-LocalUser');
     const a = parseArgs(c.toks, []);
@@ -1208,6 +1415,11 @@ const METHODS: Record<string, [string, string][]> = {
 function sourceOf(k: string): string {
   if (/localuser|localgroup/.test(k)) return 'Microsoft.PowerShell.LocalAccounts';
   if (/smbshare/.test(k)) return 'SmbShare';
+  if (/dns/.test(k)) return 'DnsClient';
+  if (/firewall/.test(k)) return 'NetSecurity';
+  if (/printer/.test(k)) return 'PrintManagement';
+  if (/netconnectionprofile/.test(k)) return 'NetConnection';
+  if (/^(test-netconnection|get-netipconfiguration)$/.test(k)) return 'NetTCPIP';
   if (k === 'get-acl') return 'Microsoft.PowerShell.Security';
   if (/scheduledtask/.test(k)) return 'ScheduledTasks';
   if (/nettcp/.test(k)) return 'NetTCPIP';
@@ -1306,6 +1518,20 @@ function serviceOp(c: Ctx, cmd: string, to: 'Running' | 'Stopped'): Item[] {
 
 const CRITICAL_SVC = ['eventlog', 'windefend', 'rpcss'];
 
+/** La rete del PC Windows a cui sei collegato. */
+function netOf(c: Ctx, cmd: string): { os: NetOs; ad: NetAdapter | undefined } {
+  needWin(c, cmd);
+  const os = (c.sh.system as WinSystem).os as NetOs | undefined;
+  if (!os?.adapters) throw new PsError(`${cmd}: questo PC non ha schede di rete.`);
+  return { os, ad: activeAdapter(os) ?? os.adapters.find((x) => x.connected) };
+}
+
+function adapterNamed(os: NetOs, name: string | undefined, cmd: string): NetAdapter {
+  const x = name ? os.adapters.find((y) => y.name.toLowerCase() === name.replace(/^["']|["']$/g, '').toLowerCase()) : undefined;
+  if (!x) throw new PsError(`${cmd}: scheda di rete "${name ?? ''}" non trovata. Usa -InterfaceAlias con il nome che mostra Get-NetIPConfiguration (es. Ethernet).`);
+  return x;
+}
+
 function groupChange(c: Ctx, cmd: string, add: boolean): Item[] {
   const w = needWin(c, cmd);
   const sys = c.sh.system as WinSystem;
@@ -1370,6 +1596,14 @@ const NICE: Record<string, string> = Object.fromEntries(
       .replace('Smbshareaccess', 'SmbShareAccess')
       .replace('Smbshare', 'SmbShare')
       .replace('Winevent', 'WinEvent')
+      .replace('Netconnectionprofile', 'NetConnectionProfile')
+      .replace('Netconnection', 'NetConnection')
+      .replace('Dnsname', 'DnsName')
+      .replace('Dnsclientcache', 'DnsClientCache')
+      .replace('Dnsclientserveraddress', 'DnsClientServerAddress')
+      .replace('Netipconfiguration', 'NetIPConfiguration')
+      .replace('Netfirewallprofile', 'NetFirewallProfile')
+      .replace('Printerport', 'PrinterPort')
       .replace('Pssession', 'PSSession')
       .replace('Computerinfo', 'ComputerInfo')
       .replace('-Item', '-Item')
@@ -1422,6 +1656,21 @@ const HELP: Record<string, string> = {
   'set-service': 'cambia come parte un servizio: -StartupType Automatic, Manual o Disabled.',
   'export-csv': 'salva gli oggetti in un file CSV, che si apre con Excel (alias epcsv).',
   'out-file': 'salva in un file quello che vedresti a schermo.',
+  'test-connection': 'il ping di PowerShell; con -Quiet risponde solo True o False.',
+  'test-netconnection': 'prova un computer: ping, e con -Port se una porta TCP risponde (alias tnc).',
+  'resolve-dnsname': 'chiede al DNS l\'indirizzo di un nome; -Server per usare un DNS preciso.',
+  'clear-dnsclientcache': 'svuota la cache DNS del PC (come ipconfig /flushdns).',
+  'get-netipconfiguration': 'la configurazione IP delle schede: indirizzo, gateway, DNS.',
+  'get-dnsclientserveraddress': 'i server DNS che usa ogni scheda di rete.',
+  'set-dnsclientserveraddress': 'cambia i server DNS di una scheda; -ResetServerAddresses torna a quelli del DHCP.',
+  'get-netconnectionprofile': 'il profilo della rete: Public, Private o Domain.',
+  'set-netconnectionprofile': 'cambia il profilo della rete tra Public e Private.',
+  'get-netfirewallprofile': 'i tre profili del firewall e se sono attivi.',
+  'set-netfirewallprofile': 'accende o spegne il firewall per un profilo (spegnerlo non è mai la soluzione).',
+  'get-printer': 'le stampanti installate, con la porta e lo stato.',
+  'get-printerport': 'le porte delle stampanti, con l\'indirizzo IP.',
+  'add-printerport': 'crea una porta TCP/IP verso l\'indirizzo di una stampante.',
+  'set-printer': 'cambia le impostazioni di una stampante, per esempio la porta.',
   'enable-localuser': 'riattiva un account locale disattivato.',
   'new-localuser': 'crea un account locale; la password la chiede la console, senza mostrarla.',
   'remove-localuser': 'cancella un account locale (meglio disattivarlo prima, e cancellarlo dopo).',
@@ -1495,7 +1744,7 @@ const EXAMPLES: Record<string, [string, string][]> = {
 const ALIAS_OF = (k: string) => Object.entries(ALIAS).filter(([, v]) => v === k).map(([a]) => a);
 
 /** I parametri che non vogliono un valore (per la sintassi di Get-Help). */
-const SWITCHES = new Set(['Recurse', 'Force', 'File', 'Directory', 'SimpleMatch', 'CaseSensitive', 'NotMatch', 'Unique', 'Descending', 'NoElement', 'Sum', 'Average', 'Maximum', 'Minimum', 'Line', 'AutoSize', 'WhatIf', 'Examples', 'Append', 'PassThru', 'NoTypeInformation']);
+const SWITCHES = new Set(['Recurse', 'Force', 'File', 'Directory', 'SimpleMatch', 'CaseSensitive', 'NotMatch', 'Unique', 'Descending', 'NoElement', 'Sum', 'Average', 'Maximum', 'Minimum', 'Line', 'AutoSize', 'WhatIf', 'Examples', 'Append', 'PassThru', 'NoTypeInformation', 'Quiet', 'TraceRoute', 'ResetServerAddresses']);
 
 const ALIAS: Record<string, string> = {
   ls: 'get-childitem',
@@ -1532,6 +1781,7 @@ const ALIAS: Record<string, string> = {
   exsn: 'exit-pssession',
   gal: 'get-alias',
   gm: 'get-member',
+  tnc: 'test-netconnection',
   ni: 'new-item',
   md: 'new-item',
   mkdir: 'new-item',
@@ -1700,6 +1950,15 @@ const PARAMS: Record<string, string[]> = {
   'restart-service': ['Name', 'Force', 'PassThru', 'WhatIf'],
   'set-service': ['Name', 'StartupType', 'WhatIf'],
   'export-csv': ['Path', 'Append', 'NoTypeInformation'],
+  'test-connection': ['ComputerName', 'Count', 'Quiet'],
+  'test-netconnection': ['ComputerName', 'Port', 'CommonTCPPort', 'TraceRoute'],
+  'resolve-dnsname': ['Name', 'Server'],
+  'set-dnsclientserveraddress': ['InterfaceAlias', 'ServerAddresses', 'ResetServerAddresses'],
+  'set-netconnectionprofile': ['InterfaceAlias', 'NetworkCategory'],
+  'get-netfirewallprofile': ['Profile'],
+  'set-netfirewallprofile': ['Profile', 'Enabled'],
+  'add-printerport': ['Name', 'PrinterHostAddress'],
+  'set-printer': ['Name', 'PortName'],
   'get-localuser': ['Name'],
   'enable-localuser': ['Name'],
   'new-localuser': ['Name', 'FullName', 'Description', 'NoPassword'],
@@ -1726,6 +1985,15 @@ function paramValues(sh: Shell, cmdlet: string, param: string): string[] {
   if (!w) return [];
   if (p === 'taskname') return w.tasks.map((t) => t.TaskName);
   if (p === 'group') return Object.keys(w.groups);
+  {
+    const os = (sh.system as WinSystem | null)?.os as NetOs | undefined;
+    if (p === 'interfacealias') return os?.adapters?.map((x) => x.name) ?? [];
+    if (p === 'networkcategory') return ['Private', 'Public'];
+    if (p === 'profile') return ['Domain', 'Private', 'Public'];
+    if (p === 'commontcpport') return ['HTTP', 'RDP', 'SMB', 'WINRM'];
+    if (p === 'portname') return Object.keys(os?.lan?.printerPorts ?? {});
+    if (p === 'name' && cmdlet === 'set-printer') return (os?.lan?.printers ?? []).map((x) => x.Name);
+  }
   if (p === 'name' && cmdlet === 'get-process') return [...new Set(w.processes.map((x) => x.Name))];
   if (p === 'name' && /-service$/.test(cmdlet)) return w.services.map((x) => x.Name);
   if (p === 'startuptype') return ['Automatic', 'Disabled', 'Manual'];
