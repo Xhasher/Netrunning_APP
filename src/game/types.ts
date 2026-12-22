@@ -13,6 +13,17 @@ import type { ShellEvent } from '../engine/types';
  */
 export type Markup = string;
 
+/** La spiegazione di un esercizio, mostrata nella lezione che lo precede. */
+export interface Prep {
+  title: string;
+  brief: Brief;
+  /** cosa chiederà l'esercizio (il suo obiettivo) */
+  goal?: string;
+  /** quale esercizio della missione è (1, 2, ...) e quanti sono in tutto */
+  n?: number;
+  of?: number;
+}
+
 export interface LessonStep {
   kind: 'lesson';
   title: string;
@@ -22,7 +33,7 @@ export interface LessonStep {
   /** versione dei contenuti in cui il passo è stato aggiunto (per spostare i progressi salvati) */
   since?: number;
   /** la spiegazione degli esercizi che seguono questa lezione (fino alla lezione successiva) */
-  preps?: { title: string; brief: Brief }[];
+  preps?: Prep[];
   /** passo creato dividendo una lezione lunga: 'parte' = seconda metà, 'prep' = spiegazione di un esercizio */
   auto?: 'parte' | 'prep';
   /** niente analogie dei concetti in questa lezione (per esempio quella sul metodo di studio) */

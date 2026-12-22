@@ -4401,6 +4401,8 @@ html.term-carta[class*='pcol-'] .p-user, html.term-carta[class*='pcol-'] .p-path
 .prep-t { margin: 0 0 8px; font-size: 0.98rem; color: var(--text); }
 .prep-k { display: block; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .prep .br-sec { margin: 0 0 10px; }
+.prep-goal { margin: 0 0 10px; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); }
+.prep-goal .br-h { color: var(--muted); }
 .prep .br-sec p { margin: 4px 0; }
 .prep .br-h { display: block; font-weight: 700; font-size: 0.82rem; color: var(--text); margin-bottom: 2px; }
 .prep .br-why .br-h { color: var(--cyan); }

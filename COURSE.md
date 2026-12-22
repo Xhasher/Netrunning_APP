@@ -683,6 +683,10 @@ Basato sulla ricerca sull'apprendimento: Dunlosky e colleghi (2013) su ripasso a
 - **Esame simulato A+**: nella sezione Esami c'è la terza simulazione, 90 domande in 90 minuti, con la copertura degli obiettivi. Tre obiettivi sono ancora scoperti (installare e aggiornare Windows, strumenti di macOS, ambiente e smaltimento): arrivano con i prossimi capitoli.
 - **Prossimi capitoli**: W2 PowerShell da zero, W3 Utenti, gruppi e permessi, W4 La rete vista dal supporto, W5 Quando il PC non va, W6 Manutenzione, W7 Active Directory per l'help desk, W8 Windows Server e automazione, W9 Una settimana al supporto.
 
+## Aggiunto nella 1.70.1
+
+- **Spiegazioni degli esercizi più chiare**: nella lezione che precede un esercizio, la scheda dice quale esercizio è ("Esercizio 3 di 6") e, in un riquadro "Cosa ti chiederà", il suo obiettivo. La domanda "Perché lo fai" cita l'obiettivo per esteso ("Secondo te, perché in un lavoro vero serve fare questo: «Mostra il ticket 4101 intero»?"), e quella su cosa deve insospettire nomina l'esercizio, invece di parlare di "questo esercizio" senza dire quale.
+
 ## Aggiunto nella 1.70 (capitolo W9 · Una settimana al supporto)
 
 - **Il finale della campagna Supporto IT Windows**: cinque giorni, dal 18 al 22 dicembre 2045, alla coda dell'help desk dell'Officina Lumen, con LumenDesk, il modulo PowerShell dei ticket (`Get-Ticket`, `Set-Ticket`, `Send-TicketReply`, `Add-TicketNote`, `Move-Ticket`, `Close-Ticket`, `Search-KB`, `Get-KBArticle`, `New-KBArticle`). La priorità non si sceglie: si calcola da impatto e urgenza. Le risposte all'utente vengono controllate (parole tecniche, un tempo, tono da rimprovero) e le chiusure vaghe vengono rifiutate.

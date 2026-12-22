@@ -51,6 +51,7 @@ export function segmentLessons(chapters: readonly Chapter[]): void {
   for (const ch of chapters)
     for (const m of ch.missions) {
       const out: Step[] = [];
+      const tasks = m.steps.filter((x) => x.kind === 'task');
       for (const s of m.steps) {
         if (s.kind === 'lesson') {
           // le spiegazioni degli esercizi si rimettono una per una, davanti a ciascun esercizio
@@ -59,7 +60,7 @@ export function segmentLessons(chapters: readonly Chapter[]): void {
           continue;
         }
         if (s.kind === 'task' && s.brief) {
-          const prep = { title: s.title, brief: s.brief };
+          const prep = { title: s.title, brief: s.brief, goal: s.objective, n: tasks.indexOf(s) + 1, of: tasks.length };
           const prev = out[out.length - 1];
           const len = prev?.kind === 'lesson' ? prev.body.length + (prev.preps ?? []).reduce((a, p) => a + prepLen(p), 0) : Infinity;
           if (prev?.kind === 'lesson' && !(prev.preps ?? []).length && len + prepLen(prep) <= ROOM) prev.preps = [prep];

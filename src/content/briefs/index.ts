@@ -107,11 +107,12 @@ export function attachPreps(chapters: readonly Chapter[]): void {
   for (const ch of chapters)
     for (const m of ch.missions) {
       let lesson: Extract<Step, { kind: 'lesson' }> | null = null;
+      const tasks = m.steps.filter((x) => x.kind === 'task');
       for (const s of m.steps) {
         if (s.kind === 'lesson') {
           lesson = s;
           lesson.preps = [];
-        } else if (s.kind === 'task' && s.brief && lesson) lesson.preps!.push({ title: s.title, brief: s.brief });
+        } else if (s.kind === 'task' && s.brief && lesson) lesson.preps!.push({ title: s.title, brief: s.brief, goal: s.objective, n: tasks.indexOf(s) + 1, of: tasks.length });
       }
     }
 }
